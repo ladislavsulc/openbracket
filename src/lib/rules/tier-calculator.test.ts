@@ -379,20 +379,20 @@ describe("published scenarios", () => {
     expect(criterion(evaluation, "format-openness").score).toBe(9);
   });
 
-  it("scores Red Bull Wololo: Citadel as S-Tier", () => {
-    const evaluation = calculateTier(seedInput("red-bull-wololo-citadel-2026"));
+  it("scores T90 Titans League 6: Platinum League (AoE2) as S-Tier", () => {
+    const evaluation = calculateTier(seedInput("t90-titans-league-6-platinum"));
     expect(evaluation.tier).toBe("S");
     expect(evaluation.totalScore).toBeGreaterThanOrEqual(80);
   });
 
-  it("scores ESL Katowice (SC2) as S-Tier", () => {
-    const evaluation = calculateTier(seedInput("esl-pro-tour-katowice-2026"));
+  it("scores DreamLeague Season 30 (Dota 2) as S-Tier", () => {
+    const evaluation = calculateTier(seedInput("dreamleague-season-30"));
     expect(evaluation.tier).toBe("S");
     expect(evaluation.totalScore).toBeGreaterThanOrEqual(80);
   });
 
-  it("scores PGL Prague (CS2) as S-Tier", () => {
-    const evaluation = calculateTier(seedInput("pgl-prague-masters-2027"));
+  it("scores PGL Major Singapore 2026 (CS2) as S-Tier", () => {
+    const evaluation = calculateTier(seedInput("pgl-major-singapore-2026"));
     expect(evaluation.tier).toBe("S");
     expect(evaluation.totalScore).toBeGreaterThanOrEqual(80);
   });

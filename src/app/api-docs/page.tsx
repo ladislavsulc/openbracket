@@ -619,11 +619,11 @@ export default function ApiDocsPage() {
         <div className="mt-4 grid gap-4 lg:grid-cols-2">
           <CodeBlock
             label="Markdown via Accept header"
-            code={`curl -H "Accept: text/markdown" "${BASE}/api/v1/tournaments/red-bull-wololo-citadel-2026"`}
+            code={`curl -H "Accept: text/markdown" "${BASE}/api/v1/tournaments/pgl-major-singapore-2026"`}
           />
           <CodeBlock
             label="Structured export with Content-Disposition"
-            code={`curl -OJ "${BASE}/api/v1/tournaments/red-bull-wololo-citadel-2026/export?format=markdown"`}
+            code={`curl -OJ "${BASE}/api/v1/tournaments/pgl-major-singapore-2026/export?format=markdown"`}
           />
         </div>
       </Section>

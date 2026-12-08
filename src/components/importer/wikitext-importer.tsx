@@ -10,6 +10,7 @@ import {
   Download,
   Eraser,
   ExternalLink,
+  Globe,
   LoaderCircle,
   Sparkles,
   TriangleAlert,
@@ -205,6 +206,9 @@ function GhostButton({
 
 export function WikitextImporter() {
   const [wikitext, setWikitext] = useState("");
+  const [sourceUrl, setSourceUrl] = useState("");
+  const [fetchingUrl, setFetchingUrl] = useState(false);
+  const [fetchError, setFetchError] = useState<string | null>(null);
   const [gameFallback, setGameFallback] = useState<GameSlug>("aoe2");
   const [tab, setTab] = useState<PreviewTab>("structured");
   const [slugOverride, setSlugOverride] = useState<string | null>(null);
@@ -252,7 +256,50 @@ export function WikitextImporter() {
   const clearAll = () => {
     setSlugOverride(null);
     setPublish({ status: "idle" });
+    setFetchError(null);
+    setSourceUrl("");
     setWikitext("");
+  };
+
+  const handleFetchUrl = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const trimmed = sourceUrl.trim();
+    if (!trimmed || fetchingUrl) return;
+    setFetchingUrl(true);
+    setFetchError(null);
+    setPublish({ status: "idle" });
+    try {
+      const response = await fetch("/api/v1/import/liquipedia", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: trimmed }),
+      });
+      const payload = (await response.json().catch(() => null)) as {
+        wikitext?: string;
+        draft?: TournamentInput;
+        error?: string;
+      } | null;
+      if (!response.ok || !payload?.wikitext) {
+        setFetchError(
+          payload?.error ??
+            `Could not fetch Liquipedia page (HTTP ${response.status}).`
+        );
+        return;
+      }
+      if (payload.draft?.game) {
+        setGameFallback(payload.draft.game);
+      }
+      setSlugOverride(null);
+      setWikitext(payload.wikitext);
+    } catch (error) {
+      setFetchError(
+        error instanceof Error
+          ? error.message
+          : "Network error while fetching Liquipedia page."
+      );
+    } finally {
+      setFetchingUrl(false);
+    }
   };
 
   const attemptPublish = async (slug: string): Promise<PublishState> => {
@@ -366,6 +413,48 @@ export function WikitextImporter() {
             </GhostButton>
           </div>
         </header>
+        <form
+          onSubmit={handleFetchUrl}
+          className="border-b border-line bg-ground/50 px-5 py-3"
+        >
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <label htmlFor="liquipedia-url" className="sr-only">
+              Liquipedia tournament page URL
+            </label>
+            <div className="relative flex-1">
+              <Globe
+                className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-meta"
+                aria-hidden="true"
+              />
+              <input
+                id="liquipedia-url"
+                type="url"
+                value={sourceUrl}
+                onChange={(event) => {
+                  setSourceUrl(event.target.value);
+                  if (fetchError) setFetchError(null);
+                }}
+                placeholder="https://liquipedia.net/ageofempires/The_Garrison/2026"
+                className="w-full rounded-sm border border-line bg-surface py-1.5 pr-3 pl-8 font-mono text-xs text-chalk placeholder:text-meta/80 focus:border-amber focus:outline-none"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={!sourceUrl.trim() || fetchingUrl}
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-sm border border-amber/50 bg-amber/15 px-3 py-1.5 text-xs font-medium text-amber transition-colors hover:bg-amber/25 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              {fetchingUrl ? (
+                <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" />
+              ) : (
+                <Globe className="size-3.5" aria-hidden="true" />
+              )}
+              {fetchingUrl ? "Fetching…" : "Fetch from Liquipedia"}
+            </button>
+          </div>
+          {fetchError ? (
+            <p className="mt-2 text-xs text-crimson">{fetchError}</p>
+          ) : null}
+        </form>
         <label htmlFor="wikitext-source" className="sr-only">
           Liquipedia wikitext source
         </label>

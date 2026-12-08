@@ -95,7 +95,21 @@ describe("players repository", () => {
 
     const sc2 = await listPlayers({ game: "sc2" });
     expect(sc2.map((p) => p.slug).sort()).toEqual(
-      ["serral", "clem", "maru", "oliveira", "reynor", "dark", "hero", "solar"].sort()
+      [
+        "serral",
+        "clem",
+        "maru",
+        "oliveira",
+        "reynor",
+        "dark",
+        "hero",
+        "solar",
+        "rogue",
+        "classic",
+        "byun",
+        "shin",
+        "percival",
+      ].sort()
     );
     expect((await listPlayers({ region: "the world" })).every((p) => p.region === "The World")).toBe(
       true
@@ -161,7 +175,7 @@ describe("players repository", () => {
     expect(r16.entrantB.label).toBe("Nicov");
     expect(r16.entrantB.seed).toBe("W8");
 
-    expect(history.some((a) => a.tournament.slug === "red-bull-wololo-citadel-2026")).toBe(true);
+    expect(history.some((a) => a.tournament.slug === "the-garrison-2026")).toBe(true);
     expect(history.every((a) => a.tournament.game === "aoe2")).toBe(true);
   });
 
@@ -177,19 +191,19 @@ describe("players repository", () => {
     expect(history).toEqual([]);
   });
 
-  it("resolves team entrants, such as the CS2 squads at the PGL Prague Masters", async () => {
+  it("resolves team entrants, such as the CS2 squads at PGL Major Singapore 2026", async () => {
     const spirit = await getPlayerBySlug("team-spirit");
     const history = await getPlayerTournamentHistory(spirit!);
-    const appearance = history.find((a) => a.tournament.slug === "pgl-prague-masters-2027");
-    expect(appearance?.seed).toBe("3");
-    expect(appearance?.matches.map((m) => m.id)).toEqual(["QF-4"]);
+    const appearance = history.find((a) => a.tournament.slug === "pgl-major-singapore-2026");
+    expect(appearance?.seed).toBe("1");
+    expect(appearance?.matches.map((m) => m.id)).toEqual(["QF-1"]);
   });
 
   it("sees the same tournaments as listTournaments", async () => {
     const tournaments = await listTournaments();
     expect(tournaments.some((t) => t.slug === KOE_SLUG)).toBe(true);
-    const serral = await getPlayerBySlug("serral");
-    const history = await getPlayerTournamentHistory(serral!);
-    expect(history.map((a) => a.matches.length).reduce((sum, n) => sum + n, 0)).toBe(2);
+    const solar = await getPlayerBySlug("solar");
+    const history = await getPlayerTournamentHistory(solar!);
+    expect(history.map((a) => a.matches.length).reduce((sum, n) => sum + n, 0)).toBe(3);
   });
 });

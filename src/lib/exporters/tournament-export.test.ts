@@ -31,12 +31,19 @@ function toRecord(
   };
 }
 
+function requireSeed(slug: string): TournamentInput {
+  const match = SEED_TOURNAMENTS.find((entry) => entry.slug === slug);
+  if (!match) {
+    throw new Error(`Missing seed tournament ${slug}`);
+  }
+  return match;
+}
+
 const EXPORTED_AT = "2026-12-08T00:00:00.000Z";
-const koe = toRecord(SEED_TOURNAMENTS[0]!);
-const katowice = toRecord(SEED_TOURNAMENTS[2]!);
-const stockholmInput = SEED_TOURNAMENTS[4]!;
-const stockholm = toRecord(stockholmInput);
-const stockholmAllDay = toRecord(stockholmInput, { schedule: [] });
+const koe = toRecord(requireSeed("king-of-europe-2027"));
+const kungFuCup = toRecord(requireSeed("kung-fu-cup-2026-grand-finals"));
+const dreamLeagueInput = requireSeed("dreamleague-season-30");
+const dreamLeagueAllDay = toRecord(dreamLeagueInput, { schedule: [] });
 
 describe("exportTournamentJson", () => {
   const json = exportTournamentJson(koe, { exportedAt: EXPORTED_AT });
@@ -127,10 +134,10 @@ describe("exportTournamentMarkdown", () => {
   });
 
   it("bolds match winners and handles missing sections", () => {
-    const live = exportTournamentMarkdown(katowice);
-    expect(live).toContain("| 1 | **Serral** | 3–1 | Solar | completed |");
+    const completed = exportTournamentMarkdown(kungFuCup);
+    expect(completed).toContain("| 1 | **Solar** | 3–2 | Classic | completed |");
     const bare = exportTournamentMarkdown(
-      toRecord(stockholmInput, {
+      toRecord(dreamLeagueInput, {
         participants: [],
         mapPool: [],
         prizeDistribution: [],
@@ -142,10 +149,10 @@ describe("exportTournamentMarkdown", () => {
     );
     expect(bare).toContain("_No participants listed._");
     expect(bare).toContain("_No map pool published._");
-    expect(bare).toContain("_US$50,000 prize pool; placement breakdown not published._");
+    expect(bare).toContain("_US$750,000 prize pool; placement breakdown not published._");
     expect(bare).toContain("_No bracket rounds published._");
     expect(bare).toContain("links:\n  {}\n");
-    expect(bare).toContain("## Links\n\n- OpenBracket: https://openbrackets.org/tournaments/stockholm-dota-winter-cup-2026");
+    expect(bare).toContain("## Links\n\n- OpenBracket: https://openbrackets.org/tournaments/dreamleague-season-30");
   });
 });
 
@@ -187,49 +194,49 @@ describe("exportTournamentIcal · schedule slots", () => {
   });
 
   it("uses DTEND when a slot has an end, DURATION otherwise, and skips invalid slots", () => {
-    const special = toRecord(stockholmInput, {
-      name: "Stockholm Winter Cup, Sweden; Tier 3",
+    const special = toRecord(dreamLeagueInput, {
+      name: "DreamLeague Season 30, Europe; Tier 1",
       summary: "A; B, C \\ D",
       schedule: [
-        { id: "a", dayLabel: "Monday 14 December", startsAt: "2026-12-14T15:00:00Z", endsAt: "2026-12-14T17:30:00Z", title: "Semifinal 1", stage: "Semifinals", bestOf: "BO3", streamChannel: "openbracket" },
-        { id: "b", dayLabel: "Tuesday 15 December", startsAt: "not-a-date", title: "Broken slot" },
-        { id: "c", dayLabel: "Wednesday 16 December", startsAt: "2026-12-16T17:00:00.000Z", endsAt: "2026-12-16T16:00:00Z", title: "Grand Final", bestOf: "BO5" },
+        { id: "a", dayLabel: "Wednesday 9 December", startsAt: "2026-12-09T15:00:00Z", endsAt: "2026-12-09T17:30:00Z", title: "Semifinal 1", stage: "Semifinals", bestOf: "BO3", streamChannel: "esl_dota2" },
+        { id: "b", dayLabel: "Thursday 10 December", startsAt: "not-a-date", title: "Broken slot" },
+        { id: "c", dayLabel: "Sunday 13 December", startsAt: "2026-12-13T17:00:00.000Z", endsAt: "2026-12-13T16:00:00Z", title: "Grand Final", bestOf: "BO5" },
       ],
     });
     const out = exportTournamentIcal(special);
     expect(out.match(/BEGIN:VEVENT/g)).toHaveLength(2);
-    expect(out).toContain("SUMMARY:Stockholm Winter Cup\\, Sweden\\; Tier 3 · Semifinal 1\r\n");
-    expect(out).toContain("DTSTART:20261214T150000Z\r\nDTEND:20261214T173000Z\r\n");
-    expect(out).toContain("UID:stockholm-dota-winter-cup-2026-a@openbrackets.org\r\n");
-    expect(out).toContain("DTSTART:20261216T170000Z\r\nDURATION:PT3H\r\n");
-    expect(out).toContain("SUMMARY:Stockholm Winter Cup\\, Sweden\\; Tier 3 · Grand Final\r\n");
+    expect(out).toContain("SUMMARY:DreamLeague Season 30\\, Europe\\; Tier 1 · Semifinal 1\r\n");
+    expect(out).toContain("DTSTART:20261209T150000Z\r\nDTEND:20261209T173000Z\r\n");
+    expect(out).toContain("UID:dreamleague-season-30-a@openbrackets.org\r\n");
+    expect(out).toContain("DTSTART:20261213T170000Z\r\nDURATION:PT3H\r\n");
+    expect(out).toContain("SUMMARY:DreamLeague Season 30\\, Europe\\; Tier 1 · Grand Final\r\n");
   });
 });
 
 describe("exportTournamentIcal · multi-day fallback", () => {
-  const ical = exportTournamentIcal(stockholmAllDay);
+  const ical = exportTournamentIcal(dreamLeagueAllDay);
 
   it("emits an all-day VEVENT with an exclusive DTEND", () => {
     expect(ical.match(/BEGIN:VEVENT/g)).toHaveLength(1);
-    expect(ical).toContain("UID:stockholm-dota-winter-cup-2026@openbrackets.org\r\n");
-    expect(ical).toContain("DTSTART;VALUE=DATE:20261214\r\nDTEND;VALUE=DATE:20261217\r\n");
-    expect(ical).toContain("SUMMARY:Stockholm Winter Cup · Dota 2\r\n");
-    expect(ical).toContain("LOCATION:Online · Western Europe\r\n");
+    expect(ical).toContain("UID:dreamleague-season-30@openbrackets.org\r\n");
+    expect(ical).toContain("DTSTART;VALUE=DATE:20261202\r\nDTEND;VALUE=DATE:20261214\r\n");
+    expect(ical).toContain("SUMMARY:DreamLeague Season 30 · Dota 2\r\n");
+    expect(ical).toContain("LOCATION:Online · Europe\r\n");
     expect(ical).toContain("STATUS:CONFIRMED\r\nTRANSP:TRANSPARENT\r\nCATEGORIES:Esports,Dota 2\r\n");
     expect(ical).not.toContain("DTSTART:2026");
   });
 
   it("cancels cancelled tournaments and tolerates reversed dates", () => {
     const cancelled = exportTournamentIcal(
-      toRecord(stockholmInput, { schedule: [], status: "cancelled", endDate: "2026-12-10" })
+      toRecord(dreamLeagueInput, { schedule: [], status: "cancelled", endDate: "2026-12-01" })
     );
     expect(cancelled).toContain("STATUS:CANCELLED");
-    expect(cancelled).toContain("DTSTART;VALUE=DATE:20261214\r\nDTEND;VALUE=DATE:20261215\r\n");
+    expect(cancelled).toContain("DTSTART;VALUE=DATE:20261202\r\nDTEND;VALUE=DATE:20261203\r\n");
   });
 });
 
 describe("exportCalendarIcal", () => {
-  const feed = exportCalendarIcal([koe, stockholmAllDay], "AoE2 & Dota 2 Feed", "https://example.org/");
+  const feed = exportCalendarIcal([koe, dreamLeagueAllDay], "AoE2 & Dota 2 Feed", "https://example.org/");
 
   it("merges tournaments into one subscribable VCALENDAR", () => {
     expect(feed.startsWith("BEGIN:VCALENDAR\r\nVERSION:2.0\r\n")).toBe(true);
@@ -239,8 +246,8 @@ describe("exportCalendarIcal", () => {
     expect(feed).toContain("X-WR-CALDESC:2 esports tournaments · https://example.org\r\n");
     expect(feed.match(/BEGIN:VEVENT/g)).toHaveLength(8);
     expect(feed).toContain("UID:king-of-europe-2027-s7@openbrackets.org\r\n");
-    expect(feed).toContain("UID:stockholm-dota-winter-cup-2026@openbrackets.org\r\n");
-    expect(feed).toContain("URL:https://example.org/tournaments/stockholm-dota-winter-cup-2026\r\n");
+    expect(feed).toContain("UID:dreamleague-season-30@openbrackets.org\r\n");
+    expect(feed).toContain("URL:https://example.org/tournaments/dreamleague-season-30\r\n");
   });
 
   it("falls back to the default title and base URL", () => {
