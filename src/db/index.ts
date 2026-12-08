@@ -1,5 +1,6 @@
 import type { D1Database } from "@cloudflare/workers-types";
 import { drizzle as drizzleD1 } from "drizzle-orm/d1";
+import { eq } from "drizzle-orm";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 import * as schema from "./schema";
 import { SEED_PLAYERS } from "./players-data";
@@ -99,7 +100,14 @@ const DDL_STATEMENTS = [
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
   )`,
+  `CREATE TABLE IF NOT EXISTS site_meta (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+  )`,
 ];
+
+/** site_meta key written once the organizers and tournaments have been seeded. */
+const TOURNAMENTS_SEEDED_KEY = "tournaments_seeded";
 
 async function getCloudflareD1(): Promise<D1Database | null> {
   try {
@@ -112,95 +120,111 @@ async function getCloudflareD1(): Promise<D1Database | null> {
   }
 }
 
-async function seedIfEmpty(db: AppDb): Promise<void> {
+async function seedTournamentsOnce(db: AppDb): Promise<void> {
+  const marker = await db
+    .select({ key: schema.siteMeta.key })
+    .from(schema.siteMeta)
+    .where(eq(schema.siteMeta.key, TOURNAMENTS_SEEDED_KEY))
+    .limit(1);
+  if (marker.length > 0) return;
+
   const existing = await db
     .select({ slug: schema.tournaments.slug })
-    .from(schema.tournaments);
-  if (existing.length > 0) return;
+    .from(schema.tournaments)
+    .limit(1);
+  if (existing.length === 0) {
+    const now = new Date().toISOString();
 
-  const now = new Date().toISOString();
+    for (const org of SEED_ORGANIZERS) {
+      await db
+        .insert(schema.organizers)
+        .values({
+          slug: org.slug,
+          name: org.name,
+          handle: org.handle,
+          role: org.role,
+          bio: org.bio,
+          verified: org.verified,
+          verifiedReason: org.verifiedReason,
+          website: org.website ?? null,
+          discord: org.discord ?? null,
+          twitch: org.twitch ?? null,
+          x: org.x ?? null,
+          gamesJson: JSON.stringify(org.games),
+          createdAt: now,
+        })
+        .onConflictDoNothing();
+    }
 
-  for (const org of SEED_ORGANIZERS) {
-    await db
-      .insert(schema.organizers)
-      .values({
-        slug: org.slug,
-        name: org.name,
-        handle: org.handle,
-        role: org.role,
-        bio: org.bio,
-        verified: org.verified,
-        verifiedReason: org.verifiedReason,
-        website: org.website ?? null,
-        discord: org.discord ?? null,
-        twitch: org.twitch ?? null,
-        x: org.x ?? null,
-        gamesJson: JSON.stringify(org.games),
-        createdAt: now,
-      })
-      .onConflictDoNothing();
+    for (const t of SEED_TOURNAMENTS) {
+      const evaluation = calculateTier(t);
+      await db
+        .insert(schema.tournaments)
+        .values({
+          id: globalThis.crypto.randomUUID(),
+          slug: t.slug,
+          name: t.name,
+          shortName: t.shortName ?? null,
+          game: t.game,
+          gameVersion: t.gameVersion ?? null,
+          summary: t.summary,
+          location: t.location,
+          isLan: t.isLan,
+          organizerSlug: t.organizerSlug,
+          organizersJson: JSON.stringify(t.organizers),
+          castersJson: JSON.stringify(t.casters),
+          adminsJson: JSON.stringify(t.admins),
+          logoSvg: t.logoSvg ?? null,
+          logoUrl: t.logoUrl ?? null,
+          accentColor: t.accentColor ?? null,
+          startDate: t.startDate,
+          endDate: t.endDate,
+          status: t.status,
+          format: t.format,
+          qualificationModel: t.qualificationModel,
+          participantCount: t.participantCount,
+          topRankedCount: t.topRankedCount,
+          prizePoolUsd: t.prizePoolUsd,
+          crowdfundingEnabled: t.crowdfundingEnabled,
+          crowdfundingGoalUsd: t.crowdfundingGoalUsd ?? null,
+          participantsJson: JSON.stringify(t.participants),
+          bracketJson: JSON.stringify(t.bracket),
+          scheduleJson: JSON.stringify(t.schedule),
+          mapPoolJson: JSON.stringify(t.mapPool),
+          prizeDistributionJson: JSON.stringify(t.prizeDistribution),
+          specialRulesJson: JSON.stringify(t.specialRules),
+          linksJson: JSON.stringify(t.links),
+          verifiedOrganizer: t.verifiedOrganizer,
+          computedTier: evaluation.tier,
+          tierScore: evaluation.totalScore,
+          createdAt: now,
+          updatedAt: now,
+        })
+        .onConflictDoNothing();
+
+      await db
+        .insert(schema.revisions)
+        .values({
+          id: `seed-${t.slug}`,
+          tournamentSlug: t.slug,
+          actor: t.organizers[0] ?? "OpenBracket Seed",
+          action: "create",
+          summary: `Published ${t.name} (${evaluation.tier}-Tier, score ${evaluation.totalScore}/100).`,
+          diffJson: JSON.stringify({
+            tier: evaluation.tier,
+            tierScore: evaluation.totalScore,
+            prizePoolUsd: t.prizePoolUsd,
+          }),
+          createdAt: now,
+        })
+        .onConflictDoNothing();
+    }
   }
 
-  for (const t of SEED_TOURNAMENTS) {
-    const evaluation = calculateTier(t);
-    await db
-      .insert(schema.tournaments)
-      .values({
-        id: globalThis.crypto.randomUUID(),
-        slug: t.slug,
-        name: t.name,
-        shortName: t.shortName ?? null,
-        game: t.game,
-        gameVersion: t.gameVersion ?? null,
-        summary: t.summary,
-        location: t.location,
-        isLan: t.isLan,
-        organizerSlug: t.organizerSlug,
-        organizersJson: JSON.stringify(t.organizers),
-        castersJson: JSON.stringify(t.casters),
-        adminsJson: JSON.stringify(t.admins),
-        logoSvg: t.logoSvg ?? null,
-        logoUrl: t.logoUrl ?? null,
-        accentColor: t.accentColor ?? null,
-        startDate: t.startDate,
-        endDate: t.endDate,
-        status: t.status,
-        format: t.format,
-        qualificationModel: t.qualificationModel,
-        participantCount: t.participantCount,
-        topRankedCount: t.topRankedCount,
-        prizePoolUsd: t.prizePoolUsd,
-        crowdfundingEnabled: t.crowdfundingEnabled,
-        crowdfundingGoalUsd: t.crowdfundingGoalUsd ?? null,
-        participantsJson: JSON.stringify(t.participants),
-        bracketJson: JSON.stringify(t.bracket),
-        scheduleJson: JSON.stringify(t.schedule),
-        mapPoolJson: JSON.stringify(t.mapPool),
-        prizeDistributionJson: JSON.stringify(t.prizeDistribution),
-        specialRulesJson: JSON.stringify(t.specialRules),
-        linksJson: JSON.stringify(t.links),
-        verifiedOrganizer: t.verifiedOrganizer,
-        computedTier: evaluation.tier,
-        tierScore: evaluation.totalScore,
-        createdAt: now,
-        updatedAt: now,
-      })
-      .onConflictDoNothing();
-
-    await db.insert(schema.revisions).values({
-      id: globalThis.crypto.randomUUID(),
-      tournamentSlug: t.slug,
-      actor: t.organizers[0] ?? "OpenBracket Seed",
-      action: "create",
-      summary: `Published ${t.name} (${evaluation.tier}-Tier, score ${evaluation.totalScore}/100).`,
-      diffJson: JSON.stringify({
-        tier: evaluation.tier,
-        tierScore: evaluation.totalScore,
-        prizePoolUsd: t.prizePoolUsd,
-      }),
-      createdAt: now,
-    });
-  }
+  await db
+    .insert(schema.siteMeta)
+    .values({ key: TOURNAMENTS_SEEDED_KEY, value: new Date().toISOString() })
+    .onConflictDoNothing();
 }
 
 async function seedPlayersIfEmpty(db: AppDb): Promise<void> {
@@ -262,7 +286,7 @@ async function getLocalLibsqlDb(): Promise<AppDb> {
       });
       await client.executeMultiple(`${DDL_STATEMENTS.join(";\n")};`);
       const instance = drizzleLibsql(client, { schema }) as unknown as AppDb;
-      await seedIfEmpty(instance);
+      await seedTournamentsOnce(instance);
       await seedPlayersIfEmpty(instance);
       return instance;
     })().catch((err) => {
@@ -279,7 +303,7 @@ export async function getDb(): Promise<AppDb> {
     const instance = drizzleD1(d1, { schema }) as unknown as AppDb;
     if (!d1Bootstrapped) {
       await d1.batch(DDL_STATEMENTS.map((stmt) => d1.prepare(stmt)));
-      await seedIfEmpty(instance);
+      await seedTournamentsOnce(instance);
       await seedPlayersIfEmpty(instance);
       d1Bootstrapped = true;
     }

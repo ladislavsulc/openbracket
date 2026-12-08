@@ -23,7 +23,7 @@ const STATUS_LABELS: Record<TournamentStatus, string> = {
   cancelled: "Cancelled",
 };
 const STATUS_STYLES: Record<TournamentStatus, string> = {
-  live: "border-crimson/50 bg-crimson/15 text-crimson",
+  live: "border-crimson/50 bg-crimson/15 text-[#ff7a80]",
   upcoming: "border-ice/50 bg-ice/15 text-ice",
   completed: "border-line bg-elevated text-pewter",
   cancelled: "border-line bg-elevated text-meta",
@@ -69,6 +69,9 @@ export async function generateMetadata({
   return {
     title: `${config.name} Tournaments`,
     description: `${config.description} Tier benchmarks, homepage lead-time windows, and every ${config.name} tournament on OpenBracket.`,
+    alternates: {
+      canonical: `/games/${slug}`,
+    },
   };
 }
 
@@ -123,7 +126,7 @@ export default async function GameHubPage({ params }: GameHubPageProps) {
         <div className={CONTAINER}>
           <nav
             aria-label="Breadcrumb"
-            className="flex items-center gap-2 pt-6 text-xs text-meta"
+            className="flex items-center gap-2 pt-6 text-xs text-pewter"
           >
             <Link href="/" className="transition-colors hover:text-chalk">
               Explore
@@ -346,7 +349,7 @@ export default async function GameHubPage({ params }: GameHubPageProps) {
               <CalendarPlus className="size-4" />
               Add {config.shortName} iCal feed
             </a>
-            <p className="mt-3 break-all font-mono text-xs text-meta">
+            <p className="mt-3 break-all font-mono text-xs text-pewter">
               {icalHref}
             </p>
           </div>

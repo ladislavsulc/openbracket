@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { parseLiquipediaWikitext } from "@/lib/importers/liquipedia-wikitext";
 import {
+  apiError,
   apiJson,
   internalErrorResponse,
   optionsResponse,
@@ -21,6 +22,7 @@ const WIKI_TO_GAME: Record<string, GameSlug> = {
 
 const LIQUIPEDIA_UA =
   "OpenBracket/1.0 (https://openbrackets.org; contact@openbrackets.org)";
+const LIQUIPEDIA_TIMEOUT_MS = 10_000;
 
 const importBodySchema = z
   .object({
@@ -58,7 +60,13 @@ function parseLiquipediaUrl(
   if (!game) {
     return null;
   }
-  const page = decodeURIComponent(segments.slice(1).join("/")).replace(/ /g, "_");
+  let page: string;
+  try {
+    page = decodeURIComponent(segments.slice(1).join("/")).replace(/ /g, "_");
+  } catch {
+    // Malformed percent-encoding (e.g. "/ageofempires/100%") must not 500.
+    return null;
+  }
   if (!page || page.includes("..")) {
     return null;
   }
@@ -89,27 +97,54 @@ interface MediaWikiQueryResponse {
   };
 }
 
+interface UpstreamFailure {
+  ok: false;
+  status: number;
+  code: string;
+  message: string;
+}
+
 async function fetchLiquipediaWikitext(
   wiki: string,
   page: string
 ): Promise<
   | { ok: true; title: string; wikitext: string }
-  | { ok: false; status: number; message: string }
+  | UpstreamFailure
 > {
   const apiUrl = `https://liquipedia.net/${wiki}/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&format=json&titles=${encodeURIComponent(page)}`;
-  const response = await fetch(apiUrl, {
-    headers: {
-      "User-Agent": LIQUIPEDIA_UA,
-      Accept: "application/json",
-      "Accept-Encoding": "gzip",
-    },
-    cache: "no-store",
-  });
+  let response: Response;
+  try {
+    response = await fetch(apiUrl, {
+      headers: {
+        "User-Agent": LIQUIPEDIA_UA,
+        Accept: "application/json",
+        "Accept-Encoding": "gzip",
+      },
+      cache: "no-store",
+      signal: AbortSignal.timeout(LIQUIPEDIA_TIMEOUT_MS),
+    });
+  } catch (error) {
+    const timedOut = error instanceof Error && error.name === "TimeoutError";
+    return timedOut
+      ? {
+          ok: false,
+          status: 504,
+          code: "upstream_timeout",
+          message: `Liquipedia did not respond within ${LIQUIPEDIA_TIMEOUT_MS / 1000} seconds. Try again shortly or paste the page's wikitext directly.`,
+        }
+      : {
+          ok: false,
+          status: 502,
+          code: "upstream_error",
+          message: "Could not reach liquipedia.net. Paste the page's wikitext directly instead.",
+        };
+  }
 
   if (response.status === 429) {
     return {
       ok: false,
       status: 503,
+      code: "upstream_rate_limited",
       message:
         "Liquipedia's MediaWiki API is temporarily rate-limiting requests. Wait a minute or paste the page's Edit source wikitext directly.",
     };
@@ -118,6 +153,7 @@ async function fetchLiquipediaWikitext(
     return {
       ok: false,
       status: 502,
+      code: "upstream_error",
       message: `Liquipedia returned HTTP ${response.status}. You can paste the page wikitext directly instead.`,
     };
   }
@@ -127,18 +163,30 @@ async function fetchLiquipediaWikitext(
     return {
       ok: false,
       status: 503,
+      code: "upstream_unavailable",
       message:
         "Liquipedia returned a non-JSON response (temporary cooldown). Paste the page's wikitext directly instead.",
     };
   }
 
-  const data = (await response.json()) as MediaWikiQueryResponse;
+  let data: MediaWikiQueryResponse;
+  try {
+    data = (await response.json()) as MediaWikiQueryResponse;
+  } catch {
+    return {
+      ok: false,
+      status: 502,
+      code: "upstream_error",
+      message: "Liquipedia returned an unreadable response. Paste the page's wikitext directly instead.",
+    };
+  }
   const pages = Object.values(data.query?.pages ?? {});
   const entry = pages[0];
   if (!entry || entry.missing !== undefined) {
     return {
       ok: false,
       status: 404,
+      code: "not_found",
       message: `Page "${page}" was not found on liquipedia.net/${wiki}.`,
     };
   }
@@ -148,6 +196,7 @@ async function fetchLiquipediaWikitext(
     return {
       ok: false,
       status: 422,
+      code: "empty_wikitext",
       message: `Page "${entry.title ?? page}" did not return wikitext content.`,
     };
   }
@@ -171,18 +220,16 @@ export async function POST(request: Request) {
     if (parsed.data.url) {
       const target = parseLiquipediaUrl(parsed.data.url);
       if (!target) {
-        return apiJson(
-          {
-            error:
-              "Enter a valid liquipedia.net tournament URL for ageofempires, starcraft2, counterstrike, dota2, or valorant.",
-          },
-          { status: 400 }
+        return apiError(
+          400,
+          "invalid_liquipedia_url",
+          "Enter a valid liquipedia.net tournament URL for ageofempires, starcraft2, counterstrike, dota2, or valorant."
         );
       }
 
       const fetched = await fetchLiquipediaWikitext(target.wiki, target.page);
       if (!fetched.ok) {
-        return apiJson({ error: fetched.message }, { status: fetched.status });
+        return apiError(fetched.status, fetched.code, fetched.message);
       }
       wikitext = fetched.wikitext;
       gameFallback = gameFallback ?? target.game;

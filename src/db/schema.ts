@@ -102,3 +102,8 @@ export const players = sqliteTable("players", {
   createdAt: text("created_at").notNull(),
   updatedAt: text("updated_at").notNull(),
 });
+
+export const siteMeta = sqliteTable("site_meta", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
+});

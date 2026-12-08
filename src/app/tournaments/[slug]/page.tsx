@@ -1,5 +1,4 @@
 import { cache, type ReactNode } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -48,7 +47,10 @@ import {
   type VisibilityEvaluation,
 } from "@/lib/types";
 import { EmbedCodeDialog } from "@/components/bracket/embed-code-dialog";
+import { LiveAutoRefresh } from "@/components/bracket/live-auto-refresh";
 import { TournamentDetailTabs } from "@/components/tournament/tournament-detail-tabs";
+import { TournamentCrest } from "@/components/ui/tournament-crest";
+import { safeMediaUrl, sanitizeLogoSvg } from "@/lib/svg";
 
 export const dynamic = "force-dynamic";
 
@@ -67,6 +69,14 @@ export async function generateMetadata({
   return {
     title: tournament.name,
     description: tournament.summary,
+    alternates: {
+      canonical: `/tournaments/${slug}`,
+    },
+    openGraph: {
+      title: `${tournament.name} · OpenBracket`,
+      description: tournament.summary,
+      url: `https://openbrackets.org/tournaments/${slug}`,
+    },
   };
 }
 
@@ -77,7 +87,7 @@ const STATUS_META: Record<
   live: {
     label: "LIVE",
     live: true,
-    className: "border-crimson/40 bg-crimson/15 text-crimson",
+    className: "border-crimson/40 bg-crimson/15 text-[#ff7a80]",
   },
   upcoming: { label: "Upcoming", className: "border-ice/40 bg-ice/10 text-ice" },
   completed: {
@@ -143,97 +153,6 @@ const MONTH_YEAR = new Intl.DateTimeFormat("en-GB", {
   year: "numeric",
 });
 
-const SVG_ALLOWED_TAGS = new Set([
-  "svg",
-  "g",
-  "path",
-  "rect",
-  "circle",
-  "ellipse",
-  "line",
-  "polyline",
-  "polygon",
-  "text",
-  "tspan",
-  "defs",
-  "lineargradient",
-  "radialgradient",
-  "stop",
-  "clippath",
-  "mask",
-  "pattern",
-  "title",
-  "desc",
-  "filter",
-  "fegaussianblur",
-  "feoffset",
-  "feblend",
-  "fecolormatrix",
-  "fecomposite",
-  "fedropshadow",
-  "feflood",
-  "femerge",
-  "femergenode",
-  "femorphology",
-  "feturbulence",
-  "fedisplacementmap",
-  "fecomponenttransfer",
-  "fefuncr",
-  "fefuncg",
-  "fefuncb",
-  "fefunca",
-  "symbol",
-  "marker",
-]);
-
-const SVG_FORBIDDEN_FRAGMENTS = [
-  "javascript:",
-  "data:",
-  "<script",
-  "<style",
-  "<foreignobject",
-  "<iframe",
-  "<object",
-  "<embed",
-  "<use",
-  "<animate",
-  "<set",
-  "<handler",
-  "<math",
-  "<form",
-  "<image",
-  "<base",
-  "<link",
-  "<meta",
-  "expression(",
-];
-
-const SVG_TAG_PATTERN = /<\s*\/?\s*([a-zA-Z][\w:-]*)/g;
-const SVG_EVENT_ATTRIBUTE = /\s+on[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi;
-const SVG_EXTERNAL_URL = /url\(\s*(?!#)/i;
-const SVG_EXTERNAL_HREF = /(?:xlink:)?href\s*=\s*["']\s*(?!#)/i;
-
-function sanitizeLogoSvg(raw: string | undefined): string | null {
-  if (!raw) return null;
-  const source = raw.trim();
-  if (!/^<svg[\s>]/i.test(source) || !/<\/svg>\s*$/i.test(source)) {
-    return null;
-  }
-  if (/<svg[\s>]/i.test(source.slice(4))) return null;
-  const lowered = source.toLowerCase();
-  if (
-    SVG_FORBIDDEN_FRAGMENTS.some((fragment) => lowered.includes(fragment)) ||
-    SVG_EXTERNAL_URL.test(source) ||
-    SVG_EXTERNAL_HREF.test(source)
-  ) {
-    return null;
-  }
-  for (const tag of source.matchAll(SVG_TAG_PATTERN)) {
-    if (!SVG_ALLOWED_TAGS.has(tag[1].toLowerCase())) return null;
-  }
-  return source.replace(SVG_EVENT_ATTRIBUTE, "");
-}
-
 function formatUsd(amount: number): string {
   return `US$${amount.toLocaleString("en-US")}`;
 }
@@ -287,24 +206,6 @@ function TierBadge({ tier, score }: { tier: Tier; score: number }) {
   );
 }
 
-function GameCrest({ name, accent }: { name: string; accent: string }) {
-  return (
-    <div
-      className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl border border-line bg-elevated"
-      style={{
-        backgroundImage: `radial-gradient(circle at 30% 25%, ${accent}33, transparent 70%)`,
-      }}
-    >
-      <span
-        className="font-display text-lg font-bold tracking-tight"
-        style={{ color: accent }}
-      >
-        {name}
-      </span>
-    </div>
-  );
-}
-
 function MetaItem({
   icon: Icon,
   label,
@@ -315,14 +216,14 @@ function MetaItem({
   children: ReactNode;
 }) {
   return (
-    <div className="flex items-start gap-2.5">
-      <Icon className="mt-0.5 h-4 w-4 shrink-0 text-meta" aria-hidden="true" />
-      <div className="min-w-0">
-        <dt className="text-xs font-semibold tracking-wider text-meta uppercase">
-          {label}
-        </dt>
-        <dd className="mt-0.5 text-sm font-medium text-chalk">{children}</dd>
-      </div>
+    <div className="grid grid-cols-[16px_minmax(0,1fr)] gap-x-2.5">
+      <dt className="col-span-2 flex items-start gap-2.5 text-xs font-semibold tracking-wider text-meta uppercase">
+        <Icon className="mt-0.5 h-4 w-4 shrink-0 text-meta" aria-hidden="true" />
+        <span>{label}</span>
+      </dt>
+      <dd className="col-start-2 mt-0.5 min-w-0 text-sm font-medium text-chalk">
+        {children}
+      </dd>
     </div>
   );
 }
@@ -690,6 +591,7 @@ export default async function TournamentPage({
 
   const game = GAMES[tournament.game];
   const accent = tournament.accentColor ?? game.accent;
+  const logoUrl = safeMediaUrl(tournament.logoUrl);
   const logoSvg = sanitizeLogoSvg(tournament.logoSvg);
   const crowdfundingGoal = tournament.crowdfundingGoalUsd ?? 0;
   const crowdfundingPercent =
@@ -701,8 +603,43 @@ export default async function TournamentPage({
     0
   );
 
+  const sportsEventLd = {
+    "@context": "https://schema.org",
+    "@type": "SportsEvent",
+    name: tournament.name,
+    description: tournament.summary,
+    startDate: tournament.startDate,
+    endDate: tournament.endDate,
+    eventAttendanceMode: tournament.isLan
+      ? "https://schema.org/OfflineEventAttendanceMode"
+      : "https://schema.org/OnlineEventAttendanceMode",
+    eventStatus:
+      tournament.status === "cancelled"
+        ? "https://schema.org/EventCancelled"
+        : "https://schema.org/EventScheduled",
+    location: tournament.isLan
+      ? { "@type": "Place", name: tournament.location }
+      : {
+          "@type": "VirtualLocation",
+          url: `https://openbrackets.org/tournaments/${tournament.slug}`,
+        },
+    organizer: tournament.organizers.map((org) => ({
+      "@type": "Organization",
+      name: org,
+    })),
+    sport: game.name,
+    url: `https://openbrackets.org/tournaments/${tournament.slug}`,
+  };
+
   return (
     <div className="mx-auto w-full max-w-[1380px] px-4 py-8 sm:px-6 lg:px-8">
+      <LiveAutoRefresh active={tournament.status === "live"} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(sportsEventLd).replace(/</g, "\\u003c"),
+        }}
+      />
       <nav
         aria-label="Breadcrumb"
         className="mb-4 flex items-center gap-1.5 text-xs text-meta"
@@ -733,14 +670,10 @@ export default async function TournamentPage({
         />
         <div className="relative grid gap-6 p-6 lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-8 lg:p-8">
           <div>
-            {tournament.logoUrl &&
-            (tournament.logoUrl.startsWith("https://") ||
-              tournament.logoUrl.startsWith("http://") ||
-              tournament.logoUrl.startsWith("/") ||
-              /^data:image\/(?:png|jpeg|webp);base64,/i.test(tournament.logoUrl)) ? (
+            {logoUrl ? (
               <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-line bg-elevated p-2">
                 <img
-                  src={tournament.logoUrl}
+                  src={logoUrl}
                   alt={`${tournament.name} logo`}
                   referrerPolicy="no-referrer"
                   className="h-full w-full object-contain"
@@ -748,11 +681,19 @@ export default async function TournamentPage({
               </div>
             ) : logoSvg ? (
               <div
+                aria-hidden="true"
                 className="h-20 w-20 shrink-0 rounded-2xl border border-line bg-elevated p-2 [&>svg]:h-full [&>svg]:w-full"
                 dangerouslySetInnerHTML={{ __html: logoSvg }}
               />
             ) : (
-              <GameCrest name={game.shortName} accent={accent} />
+              <TournamentCrest
+                name={tournament.name}
+                shortName={tournament.shortName}
+                slug={tournament.slug}
+                game={tournament.game}
+                accentColor={accent}
+                size="lg"
+              />
             )}
           </div>
 
@@ -769,9 +710,11 @@ export default async function TournamentPage({
                 />
                 <span className="font-mono text-xs font-medium tracking-wide text-pewter">
                   {game.name}
-                  {tournament.gameVersion && (
-                    <span className="text-meta"> · {tournament.gameVersion}</span>
-                  )}
+                  {tournament.gameVersion &&
+                    tournament.gameVersion.toLowerCase() !==
+                      game.name.toLowerCase() && (
+                      <span className="text-meta"> · {tournament.gameVersion}</span>
+                    )}
                 </span>
               </span>
               <StatusBadge status={tournament.status} />
@@ -790,7 +733,9 @@ export default async function TournamentPage({
                 {formatDateRange(tournament.startDate, tournament.endDate)}
               </MetaItem>
               <MetaItem icon={MapPin} label="Location">
-                {tournament.location}
+                {tournament.isLan
+                  ? tournament.location.replace(/\s*\(LAN\)\s*$/i, "")
+                  : tournament.location}
                 {tournament.isLan && (
                   <span className="ml-2 rounded border border-amber/40 bg-amber/10 px-1.5 py-px font-mono text-[10px] font-semibold text-amber">
                     LAN

@@ -71,7 +71,7 @@ const STATUS_META: Record<
   live: {
     label: "LIVE",
     live: true,
-    className: "border-crimson/40 bg-crimson/15 text-crimson",
+    className: "border-crimson/40 bg-crimson/15 text-[#ff7a80]",
   },
   upcoming: { label: "Upcoming", className: "border-ice/40 bg-ice/10 text-ice" },
   completed: {
@@ -374,14 +374,14 @@ function MetaItem({
   children: ReactNode;
 }) {
   return (
-    <div className="flex items-start gap-2.5">
-      <Icon className="mt-0.5 h-4 w-4 shrink-0 text-meta" aria-hidden="true" />
-      <div className="min-w-0">
-        <dt className="text-xs font-semibold tracking-wider text-meta uppercase">
-          {label}
-        </dt>
-        <dd className="mt-0.5 text-sm font-medium text-chalk">{children}</dd>
-      </div>
+    <div className="grid grid-cols-[16px_minmax(0,1fr)] gap-x-2.5">
+      <dt className="col-span-2 flex items-start gap-2.5 text-xs font-semibold tracking-wider text-meta uppercase">
+        <Icon className="mt-0.5 h-4 w-4 shrink-0 text-meta" aria-hidden="true" />
+        <span>{label}</span>
+      </dt>
+      <dd className="col-start-2 mt-0.5 min-w-0 text-sm font-medium text-chalk">
+        {children}
+      </dd>
     </div>
   );
 }
@@ -685,12 +685,21 @@ export default async function PlayerPage({
             className="flex h-28 w-28 shrink-0 items-center justify-center rounded-2xl border-2 bg-elevated p-1"
             style={{ borderColor: accent }}
           >
-            {player.avatarUrl ? (
+            {player.avatarUrl &&
+            player.avatarUrl.startsWith("/") &&
+            !player.avatarUrl.startsWith("//") ? (
               <Image
                 src={player.avatarUrl}
                 alt={`Portrait of ${player.name}`}
                 width={MONOGRAM_SIZE}
                 height={MONOGRAM_SIZE}
+                className="size-24 rounded-xl object-cover object-[50%_18%]"
+              />
+            ) : player.avatarUrl && /^https?:\/\//i.test(player.avatarUrl) ? (
+              <img
+                src={player.avatarUrl}
+                alt={`Portrait of ${player.name}`}
+                referrerPolicy="no-referrer"
                 className="size-24 rounded-xl object-cover object-[50%_18%]"
               />
             ) : (
@@ -748,21 +757,25 @@ export default async function PlayerPage({
           <div className="border-b border-line md:border-b-0">
             <Stat label="Tournaments" value={history.length} />
           </div>
-          <div className="border-b border-line md:border-b-0">
+          <div className="border-b border-l border-line md:border-b-0">
             <Stat
               label="Record"
               value={completedMatches > 0 ? `${wins}–${losses}` : "—"}
             />
           </div>
-          <Stat label="Achievements" value={player.achievements.length} />
-          <Stat
-            label="Earnings"
-            value={
-              player.earningsUsd !== undefined
-                ? formatUsd(player.earningsUsd)
-                : "—"
-            }
-          />
+          <div className="md:border-l md:border-line">
+            <Stat label="Achievements" value={player.achievements.length} />
+          </div>
+          <div className="border-l border-line">
+            <Stat
+              label="Earnings"
+              value={
+                player.earningsUsd !== undefined
+                  ? formatUsd(player.earningsUsd)
+                  : "—"
+              }
+            />
+          </div>
         </div>
 
         <div className="relative flex flex-wrap items-center gap-2 border-t border-line bg-ground/50 px-6 py-4 lg:px-8">

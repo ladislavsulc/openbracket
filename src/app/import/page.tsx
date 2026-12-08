@@ -4,13 +4,16 @@ import { WikitextImporter } from "@/components/importer/wikitext-importer";
 export const metadata: Metadata = {
   title: "Import from Liquipedia",
   description:
-    "Paste Liquipedia wikitext and convert it into a validated OpenBracket tournament with a deterministic tier, YAML, JSON and Markdown exports.",
+    "Fetch a Liquipedia tournament URL or paste wikitext to convert it into a validated OpenBracket tournament with a deterministic tier, YAML, JSON and Markdown exports.",
+  alternates: {
+    canonical: "/import",
+  },
 };
 
 const STEPS = [
   {
-    title: "Paste the page source",
-    body: "Copy the wikitext of a Liquipedia tournament page — infobox, participants, maps, prize pool, bracket and broadcast crew.",
+    title: "Fetch a URL or paste source",
+    body: "Enter any liquipedia.net tournament URL or paste its wikitext — infobox, participants, maps, prize pool, bracket and broadcast crew.",
   },
   {
     title: "Review the parsed draft",

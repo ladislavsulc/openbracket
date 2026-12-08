@@ -14,15 +14,15 @@ export function AppChrome({ children }: { children: ReactNode }) {
   }
 
   return (
-    <>
+    <div className="flex min-h-screen flex-col">
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>
       <SiteHeader />
-      <main id="main-content" className="min-h-[calc(100vh-140px)]">
+      <main id="main-content" className="flex-1">
         {children}
       </main>
       <SiteFooter />
-    </>
+    </div>
   );
 }

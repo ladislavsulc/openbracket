@@ -35,9 +35,6 @@ export const metadata: Metadata = {
   description:
     "The open-source esports encyclopedia, tournament calendar, native player profiles, and interactive bracket platform. Transparent tier rules, zero wikitext.",
   applicationName: "OpenBracket",
-  alternates: {
-    canonical: "/",
-  },
   icons: {
     icon: [
       { url: "/icon.svg", type: "image/svg+xml" },
@@ -47,7 +44,6 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
-    url: "https://openbrackets.org",
     siteName: "OpenBracket",
     title: "OpenBracket · The Open Esports Encyclopedia",
     description:

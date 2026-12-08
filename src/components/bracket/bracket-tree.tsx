@@ -105,6 +105,8 @@ const THEME_TOKENS: Record<BracketTheme, Record<string, string>> = {
     "--bt-chip": "#263042",
     "--bt-hover": "#222d40",
     "--bt-connector": "#3a475f",
+    "--bt-accent-text": "var(--bt-accent)",
+    "--bt-live-text": "#f87171",
   },
   light: {
     "--bt-ground": "#f4f1ea",
@@ -117,6 +119,8 @@ const THEME_TOKENS: Record<BracketTheme, Record<string, string>> = {
     "--bt-chip": "#ece7dc",
     "--bt-hover": "#f3efe6",
     "--bt-connector": "#b9b2a3",
+    "--bt-accent-text": "#8a5600",
+    "--bt-live-text": "#b91c1c",
   },
   koe: {
     "--bt-ground": "#0c1720",
@@ -129,6 +133,8 @@ const THEME_TOKENS: Record<BracketTheme, Record<string, string>> = {
     "--bt-chip": "#122430",
     "--bt-hover": "#1d3644",
     "--bt-connector": "#3b4b53",
+    "--bt-accent-text": "#dfc28d",
+    "--bt-live-text": "#f87171",
   },
 };
 
@@ -323,7 +329,7 @@ function formatScore(entrant: Entrant, live: boolean): string {
 
 function LiveIndicator() {
   return (
-    <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold tracking-wider text-[var(--bt-live)]">
+    <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold tracking-wider text-[var(--bt-live-text)]">
       <span className="relative flex h-2 w-2">
         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--bt-live)] motion-reduce:animate-none" />
         <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--bt-live)]" />
@@ -415,7 +421,7 @@ function EntrantRow({
       <span
         className={`w-6 shrink-0 text-right font-mono font-bold tabular-nums ${textSize} ${
           winner
-            ? "text-[var(--bt-accent)]"
+            ? "text-[var(--bt-accent-text)]"
             : lost
               ? "text-[var(--bt-meta)]"
               : "text-[var(--bt-text)]"
@@ -457,7 +463,7 @@ function MatchCard({
         type="button"
         onClick={() => onSelect({ matchId: match.id, side: null })}
         aria-pressed={selected?.matchId === match.id && selected.side === null}
-        aria-label={`Match ${match.id}, best of ${match.bestOf}`}
+        aria-label={`${match.entrantA.label} vs ${match.entrantB.label}, best of ${match.bestOf}`}
         className={`flex w-full items-center justify-between gap-2 border-b border-[color:var(--bt-border)] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--bt-accent)] ${
           compact ? "px-2.5 py-1" : "px-3 py-1.5"
         }`}
@@ -544,7 +550,7 @@ function RoundHeading({
           BO{round.bestOf}
         </span>
         {liveCount > 0 && (
-          <span className="ml-auto inline-flex items-center gap-1 font-mono text-[10px] font-semibold text-[var(--bt-live)]">
+          <span className="ml-auto inline-flex items-center gap-1 font-mono text-[10px] font-semibold text-[var(--bt-live-text)]">
             <span className={`h-1.5 w-1.5 ${corner(square, "rounded-full")} bg-[var(--bt-live)]`} />
             {liveCount} live
           </span>
@@ -730,7 +736,7 @@ export function BracketTree({
               {" "}
               <a
                 href={`/studio/${tournamentSlug}`}
-                className="font-medium text-[var(--bt-accent)] hover:underline"
+                className="font-medium text-[var(--bt-accent-text)] hover:underline"
               >
                 Open in Studio
               </a>
@@ -781,9 +787,10 @@ export function BracketTree({
       <div
         role="region"
         aria-label="Match details"
+        aria-live="polite"
         className={`mb-4 ${corner(square, "rounded-xl")} border border-[color:var(--bt-border)] bg-[var(--bt-panel)] ${
           compact ? "px-3 py-2" : "px-4 py-3"
-        }`}
+        } ${!compact ? "sticky top-20 z-20 shadow-lg shadow-black/25" : ""}`}
       >
         {activeMatch && active ? (
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
@@ -796,11 +803,11 @@ export function BracketTree({
             </div>
             <p className="font-semibold text-[var(--bt-text)]">
               {activeMatch.entrantA.label}
-              <span className="mx-2 font-mono tabular-nums text-[var(--bt-accent)]">
+              <span className="mx-2 font-mono tabular-nums text-[var(--bt-accent-text)]">
                 {formatScore(activeMatch.entrantA, activeMatch.status === "live")}
               </span>
               <span className="text-[var(--bt-meta)]">vs</span>
-              <span className="mx-2 font-mono tabular-nums text-[var(--bt-accent)]">
+              <span className="mx-2 font-mono tabular-nums text-[var(--bt-accent-text)]">
                 {formatScore(activeMatch.entrantB, activeMatch.status === "live")}
               </span>
               {activeMatch.entrantB.label}
@@ -819,7 +826,7 @@ export function BracketTree({
                 href={activeMatch.streamUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-medium text-[var(--bt-live)] hover:underline"
+                className="inline-flex items-center gap-1 font-medium text-[var(--bt-live-text)] hover:underline"
               >
                 <Radio className="h-3.5 w-3.5" aria-hidden="true" />
                 Watch stream
@@ -839,7 +846,7 @@ export function BracketTree({
                 {profileLinks.map((label) => {
                   const href = profileHref(label, compact);
                   const linkClass =
-                    "inline-flex items-center gap-1 font-medium text-[var(--bt-muted)] hover:text-[var(--bt-accent)] hover:underline";
+                    "inline-flex items-center gap-1 font-medium text-[var(--bt-muted)] hover:text-[var(--bt-accent-text)] hover:underline";
                   return compact ? (
                     <a
                       key={label}

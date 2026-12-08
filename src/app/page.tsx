@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { TournamentExplorer } from "@/components/home/tournament-explorer";
 import { listTournaments } from "@/db/repository";
 import { isGameSlug } from "@/lib/games";
@@ -5,6 +6,15 @@ import { evaluateHomepageVisibility } from "@/lib/rules/homepage-visibility";
 import { calculateTier } from "@/lib/rules/tier-calculator";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    url: "https://openbrackets.org",
+  },
+};
 
 interface HomePageProps {
   searchParams: Promise<{ game?: string }>;

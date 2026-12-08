@@ -91,9 +91,15 @@ function FilterButton({ selected, onClick, children, accent }: FilterButtonProps
   );
 }
 
-function Count({ value }: { value: number }) {
+function Count({ value, selected }: { value: number; selected: boolean }) {
   return (
-    <span className="font-mono text-xs tabular-nums text-meta">{value}</span>
+    <span
+      className={`font-mono text-xs tabular-nums ${
+        selected ? "text-chalk/90" : "text-meta"
+      }`}
+    >
+      {value}
+    </span>
   );
 }
 
@@ -111,12 +117,21 @@ function PlayerCard({ entry }: { entry: DirectoryPlayer }) {
           className="shrink-0 rounded-xl border-2 bg-elevated p-0.5"
           style={{ borderColor: config.accent }}
         >
-          {player.avatarUrl ? (
+          {player.avatarUrl &&
+          player.avatarUrl.startsWith("/") &&
+          !player.avatarUrl.startsWith("//") ? (
             <Image
               src={player.avatarUrl}
               alt=""
               width={56}
               height={56}
+              className="size-14 rounded-lg object-cover object-[50%_18%]"
+            />
+          ) : player.avatarUrl && /^https?:\/\//i.test(player.avatarUrl) ? (
+            <img
+              src={player.avatarUrl}
+              alt=""
+              referrerPolicy="no-referrer"
               className="size-14 rounded-lg object-cover object-[50%_18%]"
             />
           ) : (
@@ -308,41 +323,44 @@ export function PlayerDirectory({ players, initialGame }: PlayerDirectoryProps) 
         </div>
       </section>
 
-      <section aria-label="Directory metrics" className="border-b border-line bg-line">
-        <div className={`${CONTAINER} grid grid-cols-2 gap-px md:grid-cols-4`}>
-          <div className="bg-ground py-5 pr-4">
-            <p className="font-mono text-xs tracking-wider text-meta uppercase">
+      <section
+        aria-label="Directory metrics"
+        className="border-b border-line bg-ground"
+      >
+        <dl className={`${CONTAINER} grid grid-cols-2 md:grid-cols-4`}>
+          <div className="flex flex-col justify-between border-b border-line py-5 pr-5 md:border-b-0 md:py-6 md:pr-8">
+            <dt className="font-mono text-[11px] font-medium tracking-[0.14em] text-meta uppercase">
               Players
-            </p>
-            <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-chalk sm:text-3xl">
+            </dt>
+            <dd className="mt-2 font-mono text-2xl leading-none font-semibold tracking-tight tabular-nums text-chalk sm:text-[28px]">
               {metrics.players}
-            </p>
+            </dd>
           </div>
-          <div className="bg-ground py-5 pl-4">
-            <p className="font-mono text-xs tracking-wider text-meta uppercase">
+          <div className="flex flex-col justify-between border-b border-l border-line py-5 pl-5 md:border-b-0 md:px-8 md:py-6">
+            <dt className="font-mono text-[11px] font-medium tracking-[0.14em] text-meta uppercase">
               Games
-            </p>
-            <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-chalk sm:text-3xl">
+            </dt>
+            <dd className="mt-2 font-mono text-2xl leading-none font-semibold tracking-tight tabular-nums text-chalk sm:text-[28px]">
               {metrics.games}
-            </p>
+            </dd>
           </div>
-          <div className="bg-ground py-5 pr-4">
-            <p className="font-mono text-xs tracking-wider text-meta uppercase">
+          <div className="flex flex-col justify-between py-5 pr-5 md:border-l md:border-line md:px-8 md:py-6">
+            <dt className="font-mono text-[11px] font-medium tracking-[0.14em] text-meta uppercase">
               Regions
-            </p>
-            <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-chalk sm:text-3xl">
+            </dt>
+            <dd className="mt-2 font-mono text-2xl leading-none font-semibold tracking-tight tabular-nums text-chalk sm:text-[28px]">
               {metrics.regions}
-            </p>
+            </dd>
           </div>
-          <div className="bg-ground py-5 pl-4">
-            <p className="font-mono text-xs tracking-wider text-meta uppercase">
+          <div className="flex flex-col justify-between border-l border-line py-5 pl-5 md:py-6 md:pl-8">
+            <dt className="font-mono text-[11px] font-medium tracking-[0.14em] text-meta uppercase">
               Tournament entries
-            </p>
-            <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-chalk sm:text-3xl">
+            </dt>
+            <dd className="mt-2 font-mono text-2xl leading-none font-semibold tracking-tight tabular-nums text-chalk sm:text-[28px]">
               {metrics.entries}
-            </p>
+            </dd>
           </div>
-        </div>
+        </dl>
       </section>
 
       <div className={CONTAINER}>
@@ -411,58 +429,75 @@ export function PlayerDirectory({ players, initialGame }: PlayerDirectoryProps) 
                 <div
                   role="group"
                   aria-labelledby="filter-game"
-                  className="flex flex-wrap items-center gap-2"
+                  className="flex items-start gap-3"
                 >
                   <span
                     id="filter-game"
-                    className="w-14 shrink-0 font-mono text-[11px] tracking-wider text-meta uppercase"
+                    className="w-14 shrink-0 pt-2 font-mono text-[11px] tracking-wider text-meta uppercase"
                   >
                     Game
                   </span>
-                  <FilterButton
-                    selected={game === ALL_GAMES}
-                    onClick={() => setGame(ALL_GAMES)}
-                  >
-                    All Games <Count value={players.length} />
-                  </FilterButton>
-                  {GAME_LIST.map((entry) => (
+                  <div className="flex flex-1 flex-wrap items-center gap-2">
                     <FilterButton
-                      key={entry.slug}
-                      selected={game === entry.slug}
-                      onClick={() => setGame(entry.slug)}
-                      accent={entry.accent}
+                      selected={game === ALL_GAMES}
+                      onClick={() => setGame(ALL_GAMES)}
                     >
-                      {entry.shortName} <Count value={gameCounts[entry.slug] ?? 0} />
+                      All Games{" "}
+                      <Count
+                        value={players.length}
+                        selected={game === ALL_GAMES}
+                      />
                     </FilterButton>
-                  ))}
+                    {GAME_LIST.map((entry) => (
+                      <FilterButton
+                        key={entry.slug}
+                        selected={game === entry.slug}
+                        onClick={() => setGame(entry.slug)}
+                        accent={entry.accent}
+                      >
+                        {entry.shortName}{" "}
+                        <Count
+                          value={gameCounts[entry.slug] ?? 0}
+                          selected={game === entry.slug}
+                        />
+                      </FilterButton>
+                    ))}
+                  </div>
                 </div>
 
                 <div
                   role="group"
                   aria-labelledby="filter-region"
-                  className="flex flex-wrap items-center gap-2"
+                  className="flex items-start gap-3"
                 >
                   <span
                     id="filter-region"
-                    className="w-14 shrink-0 font-mono text-[11px] tracking-wider text-meta uppercase"
+                    className="w-14 shrink-0 pt-2 font-mono text-[11px] tracking-wider text-meta uppercase"
                   >
                     Region
                   </span>
-                  <FilterButton
-                    selected={region === ALL_REGIONS}
-                    onClick={() => setRegion(ALL_REGIONS)}
-                  >
-                    All Regions <Count value={inGame.length} />
-                  </FilterButton>
-                  {regionCounts.map(([name, count]) => (
+                  <div className="flex flex-1 flex-wrap items-center gap-2">
                     <FilterButton
-                      key={name}
-                      selected={region === name}
-                      onClick={() => setRegion(name)}
+                      selected={region === ALL_REGIONS}
+                      onClick={() => setRegion(ALL_REGIONS)}
                     >
-                      {name} <Count value={count} />
+                      All Regions{" "}
+                      <Count
+                        value={inGame.length}
+                        selected={region === ALL_REGIONS}
+                      />
                     </FilterButton>
-                  ))}
+                    {regionCounts.map(([name, count]) => (
+                      <FilterButton
+                        key={name}
+                        selected={region === name}
+                        onClick={() => setRegion(name)}
+                      >
+                        {name}{" "}
+                        <Count value={count} selected={region === name} />
+                      </FilterButton>
+                    ))}
+                  </div>
                 </div>
               </div>
             </section>

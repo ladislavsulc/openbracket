@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { ExternalLink } from "lucide-react";
+
+const GITHUB_URL = "https://github.com/ladislavsulc/openbracket";
 
 const FOOTER_COLUMNS = [
   {
@@ -33,9 +36,21 @@ export function SiteFooter() {
             An open-source esports encyclopedia with transparent, deterministic
             tier rules. No wikitext, no editorial gatekeeping.
           </p>
-          <p className="mt-4 font-mono text-xs text-meta">
-            MIT License · Open Source
-          </p>
+          <ul className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-meta">
+            <li>MIT License · Open Source</li>
+            <li aria-hidden="true">·</li>
+            <li>
+              <a
+                href={GITHUB_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 transition-colors hover:text-chalk"
+              >
+                GitHub
+                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              </a>
+            </li>
+          </ul>
         </div>
 
         {FOOTER_COLUMNS.map((column) => (

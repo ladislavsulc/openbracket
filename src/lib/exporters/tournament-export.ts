@@ -304,13 +304,28 @@ export function exportTournamentMarkdown(
 // iCalendar (RFC 5545)
 // ---------------------------------------------------------------------------
 
+// RFC 5545 §3.3.11 forbids these controls inside TEXT values (tab is allowed).
+const ICAL_FORBIDDEN_CONTROLS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
+const ICAL_TOKEN_CONTROLS = /[\u0000-\u001F\u007F]/g;
+const LINE_BREAKS = /\r\n|\r|\n/g;
+
 /** Escapes a TEXT value per RFC 5545 §3.3.11. */
 export function escapeIcalText(value: string): string {
   return value
+    .replace(ICAL_FORBIDDEN_CONTROLS, "")
     .replace(/\\/g, "\\\\")
-    .replace(/\r?\n/g, "\\n")
+    .replace(LINE_BREAKS, "\\n")
     .replace(/;/g, "\\;")
     .replace(/,/g, "\\,");
+}
+
+/** Strips CR/LF and other controls from values interpolated into structured properties (UID). */
+function icalToken(value: string): string {
+  return value.replace(ICAL_TOKEN_CONTROLS, "");
+}
+
+function icalCategories(...values: string[]): string {
+  return values.map(escapeIcalText).join(",");
 }
 
 function utf8CharLength(char: string): number {
@@ -410,8 +425,9 @@ function buildTournamentEvents(
   const gameLabel = GAMES[t.game]?.name ?? t.game;
   const url = `${baseUrl}/tournaments/${t.slug}`;
   const status = t.status === "cancelled" ? "CANCELLED" : "CONFIRMED";
-  const categories = `CATEGORIES:Esports,${escapeIcalText(gameLabel)}`;
+  const categories = `CATEGORIES:${icalCategories("Esports", gameLabel)}`;
   const headline = `${t.name} — ${gameLabel} · ${t.computedTier}-Tier (${t.tierScore}/100)`;
+  const uidSuffix = "@openbrackets.org";
   const overview = [
     headline,
     `Format: ${humanize(t.format)} (${humanize(t.qualificationModel)})`,
@@ -438,7 +454,7 @@ function buildTournamentEvents(
         : [`DURATION:${icalDuration(slot.bestOf)}`];
     slotEvents.push([
       "BEGIN:VEVENT",
-      `UID:${t.slug}-${slot.id}@openbrackets.org`,
+      `UID:${icalToken(t.slug)}-${icalToken(slot.id)}${uidSuffix}`,
       `DTSTAMP:${stamp}`,
       `DTSTART:${toIcalUtc(start)}`,
       ...timing,
@@ -462,7 +478,7 @@ function buildTournamentEvents(
   return [
     [
       "BEGIN:VEVENT",
-      `UID:${t.slug}@openbrackets.org`,
+      `UID:${icalToken(t.slug)}${uidSuffix}`,
       `DTSTAMP:${stamp}`,
       `DTSTART;VALUE=DATE:${start}`,
       `DTEND;VALUE=DATE:${addOneDay(finalDay)}`,

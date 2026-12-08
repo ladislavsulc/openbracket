@@ -2,7 +2,7 @@
 
 import { HelpCircle, X } from "lucide-react";
 import Link from "next/link";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { VisibilityEvaluation } from "@/lib/types";
 
 const PLACEMENT_LABELS: Record<VisibilityEvaluation["placement"], string> = {
@@ -18,13 +18,40 @@ interface VisibilityExplainerProps {
 export function VisibilityExplainer({ visibility }: VisibilityExplainerProps) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
+  const containerRef = useRef<HTMLDivElement>(null);
 
-  const dayLabel =
-    visibility.daysUntilStart === 1 ? "day" : "days";
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    const onPointerDown = (event: MouseEvent) => {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target as Node)
+      ) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("mousedown", onPointerDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("mousedown", onPointerDown);
+    };
+  }, [open]);
+
+  const startsInLabel =
+    visibility.daysUntilStart === 0
+      ? "Today"
+      : visibility.daysUntilStart > 0
+        ? `${visibility.daysUntilStart} ${visibility.daysUntilStart === 1 ? "day" : "days"}`
+        : `${Math.abs(visibility.daysUntilStart)} ${Math.abs(visibility.daysUntilStart) === 1 ? "day" : "days"} ago`;
+  const timingTerm = visibility.daysUntilStart < 0 ? "Started" : "Starts in";
   const withinWindow = visibility.daysUntilStart <= visibility.windowDaysForTier;
 
   return (
-    <div className="relative inline-block">
+    <div ref={containerRef} className="relative inline-block">
       <button
         type="button"
         aria-expanded={open}
@@ -65,10 +92,8 @@ export function VisibilityExplainer({ visibility }: VisibilityExplainerProps) {
               </dd>
             </div>
             <div className="flex items-center justify-between gap-3">
-              <dt className="text-meta">Starts in</dt>
-              <dd className="font-mono text-chalk">
-                {visibility.daysUntilStart} {dayLabel}
-              </dd>
+              <dt className="text-meta">{timingTerm}</dt>
+              <dd className="font-mono text-chalk">{startsInLabel}</dd>
             </div>
             <div className="flex items-center justify-between gap-3">
               <dt className="text-meta">Tier window</dt>

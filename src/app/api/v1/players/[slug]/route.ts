@@ -266,7 +266,7 @@ export function renderPlayerMarkdown(
         const score =
           match.status === "pending"
             ? "—"
-            : `${match.entrantA.score ?? 0}–${match.entrantB.score ?? 0}`;
+            : `${match.entrantA.score ?? "?"}–${match.entrantB.score ?? "?"}`;
         const when = match.scheduledAt ?? appearance.startDate;
         lines.push(
           `| ${mdCell(formatDate(when))} | ${mdCell(roundLabel(match.roundId))} | ${mdCell(match.entrantA.label)} vs ${mdCell(match.entrantB.label)} | Bo${match.bestOf} | ${score} | ${MATCH_STATUS_LABEL[match.status]} |`

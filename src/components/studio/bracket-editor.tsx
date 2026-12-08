@@ -44,6 +44,10 @@ const buttonClass =
   "rounded-md px-3 py-1.5 text-xs font-semibold text-amber transition-colors hover:bg-amber/10 disabled:cursor-not-allowed disabled:text-pewter/50 disabled:hover:bg-transparent";
 const primaryButtonClass =
   "rounded-lg bg-amber px-4 py-2 text-sm font-semibold text-ground transition-colors hover:bg-amber/90";
+const confirmDangerButtonClass =
+  "rounded-lg bg-crimson px-4 py-2 text-sm font-semibold text-chalk transition-colors hover:bg-crimson/90";
+const confirmCancelButtonClass =
+  "rounded-lg border border-line px-4 py-2 text-sm font-semibold text-pewter transition-colors hover:border-ice hover:text-chalk";
 
 function seedRank(participant: Participant): number {
   const seed = Number.parseInt(participant.seed ?? "", 10);
@@ -252,6 +256,12 @@ function MatchCard({ match, nextRoundTitle, onPatch, onScore, onAdvance }: Match
 
 export function BracketEditor({ rounds, participants, onChange }: BracketEditorProps) {
   const [size, setSize] = useState<BracketSize>(defaultSize(participants.length));
+  const [confirmOverwrite, setConfirmOverwrite] = useState(false);
+
+  const generate = () => {
+    onChange(buildSingleEliminationBracket(participants, size));
+    setConfirmOverwrite(false);
+  };
 
   const matchCount = rounds.reduce((sum, round) => sum + round.matches.length, 0);
   const completedCount = rounds.reduce(
@@ -350,14 +360,42 @@ export function BracketEditor({ rounds, participants, onChange }: BracketEditorP
               ))}
             </select>
           </label>
-          <button
-            type="button"
-            onClick={() => onChange(buildSingleEliminationBracket(participants, size))}
-            title="Seeds the roster by seed order, fills empty slots with TBD, and links every match to its next match. Replaces the current bracket."
-            className={primaryButtonClass}
-          >
-            Auto-Generate Single-Elimination Bracket
-          </button>
+          {confirmOverwrite ? (
+            <div
+              role="group"
+              aria-label="Overwrite existing bracket?"
+              className="flex flex-wrap items-center gap-2"
+            >
+              <span className="text-sm font-semibold text-chalk">
+                Overwrite existing bracket?
+              </span>
+              <button type="button" onClick={generate} className={confirmDangerButtonClass}>
+                Confirm
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmOverwrite(false)}
+                className={confirmCancelButtonClass}
+              >
+                Cancel
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                if (rounds.length > 0) {
+                  setConfirmOverwrite(true);
+                  return;
+                }
+                generate();
+              }}
+              title="Seeds the roster by seed order, fills empty slots with TBD, and links every match to its next match. Replaces the current bracket."
+              className={primaryButtonClass}
+            >
+              Auto-Generate Single-Elimination Bracket
+            </button>
+          )}
         </div>
       </div>
 

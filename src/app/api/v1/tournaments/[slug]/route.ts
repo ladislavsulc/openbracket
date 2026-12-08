@@ -69,7 +69,10 @@ export async function GET(request: Request, { params }: RouteContext) {
     }
     const revisions = (await listRevisions(slug)).map(toPublicRevision);
 
-    if (acceptsMarkdown(request)) {
+    if (
+      acceptsMarkdown(request) ||
+      new URL(request.url).searchParams.get("format") === "markdown"
+    ) {
       return new Response(
         renderTournamentMarkdown(
           loaded.tournament,
@@ -120,7 +123,23 @@ export async function PATCH(request: Request, { params }: RouteContext) {
   }
 
   try {
-    const changedKeys = Object.keys(patch);
+    const existing = await getTournamentBySlug(slug);
+    if (!existing) {
+      return apiError(404, "not_found", `No tournament with slug "${slug}".`);
+    }
+
+    const nextStartDate = patch.startDate ?? existing.startDate;
+    const nextEndDate = patch.endDate ?? existing.endDate;
+    if (nextEndDate < nextStartDate) {
+      return apiError(400, "validation_error", "Request validation failed.", [
+        {
+          path: "endDate",
+          message: "endDate must be on or after startDate.",
+        },
+      ]);
+    }
+
+    const changedKeys = Object.keys(patch).filter((key) => key !== "slug");
     const summary = `Updated via API: ${changedKeys.join(", ") || "no fields"}.`;
     const record = await updateTournament(slug, patch, actor, summary);
     if (!record) {
@@ -138,8 +157,10 @@ export async function PATCH(request: Request, { params }: RouteContext) {
       },
       changedKeys,
     };
-    const event = patch.bracket ? "match.score_updated" : "tournament.updated";
-    if (patch.bracket) {
+    const isScoreUpdate =
+      Array.isArray(patch.bracket) && patch.bracket.length > 0;
+    const event = isScoreUpdate ? "match.score_updated" : "tournament.updated";
+    if (isScoreUpdate) {
       payload.matches = record.bracket.flatMap((round) =>
         round.matches.map((match) => ({
           ...match,

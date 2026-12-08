@@ -10,6 +10,7 @@ import {
   internalErrorResponse,
   optionsResponse,
   parseJsonBody,
+  redactWebhookUrl,
   validationErrorResponse,
 } from "@/lib/integrations/external-sync";
 import { GAME_SLUGS } from "@/lib/types";
@@ -25,7 +26,13 @@ const registerBodySchema = z
 export async function GET() {
   try {
     const webhooks = await listWebhooks();
-    return apiJson({ count: webhooks.length, webhooks });
+    return apiJson({
+      count: webhooks.length,
+      webhooks: webhooks.map((webhook) => ({
+        ...webhook,
+        url: redactWebhookUrl(webhook.url),
+      })),
+    });
   } catch (error) {
     return internalErrorResponse(error);
   }

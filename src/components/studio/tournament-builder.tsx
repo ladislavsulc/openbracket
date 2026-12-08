@@ -2,8 +2,8 @@
 
 import { Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
-import type { InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import type { InputHTMLAttributes, KeyboardEvent, ReactNode, TextareaHTMLAttributes } from "react";
 import { GAME_LIST } from "@/lib/games";
 import { evaluateHomepageVisibility } from "@/lib/rules/homepage-visibility";
 import { calculateTier, QUALIFICATION_MODEL_LABEL, TOURNAMENT_FORMAT_LABEL } from "@/lib/rules/tier-calculator";
@@ -544,16 +544,43 @@ function VisibilityPanel({ visibility }: { visibility: VisibilityEvaluation }) {
 }
 
 export function TournamentBuilder({ initialData, mode }: TournamentBuilderProps) {
+  const baseId = useId();
+  const tabRefs = useRef(new Map<TabId, HTMLButtonElement>());
   const [draft, setDraft] = useState<Draft>(() => toDraft(initialData));
   const [activeTab, setActiveTab] = useState<TabId>("basics");
   const [slugTouched, setSlugTouched] = useState(mode === "edit");
   const [organizerSlugTouched, setOrganizerSlugTouched] = useState(mode === "edit");
   const [activeSlug, setActiveSlug] = useState<string | null>(initialData?.slug ?? null);
   const [submitState, setSubmitState] = useState<SubmitState>({ status: "idle" });
+  const [dirty, setDirty] = useState(false);
 
-  const patch = (partial: Partial<Draft>) => setDraft((prev) => ({ ...prev, ...partial }));
+  const patch = (partial: Partial<Draft>) => {
+    setDraft((prev) => ({ ...prev, ...partial }));
+    setDirty(true);
+    setSubmitState((prev) => (prev.status === "success" ? { status: "idle" } : prev));
+  };
   const isEdit = activeSlug !== null;
   const slugLocked = mode === "edit";
+
+  useEffect(() => {
+    if (!dirty || submitState.status === "success") return;
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [dirty, submitState.status]);
+
+  const onTabKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    const delta =
+      event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+    if (delta === 0) return;
+    event.preventDefault();
+    const index = TABS.findIndex((tab) => tab.id === activeTab);
+    const next = TABS[(index + delta + TABS.length) % TABS.length];
+    setActiveTab(next.id);
+    tabRefs.current.get(next.id)?.focus();
+  };
 
   const input = toInput(draft);
   const evaluation = calculateTier(input);
@@ -624,6 +651,7 @@ export function TournamentBuilder({ initialData, mode }: TournamentBuilderProps)
       const slug = readSlug(body) ?? parsed.data.slug;
       setActiveSlug(slug);
       setSlugTouched(true);
+      setDirty(false);
       setSubmitState({
         status: "success",
         slug,
@@ -654,13 +682,23 @@ export function TournamentBuilder({ initialData, mode }: TournamentBuilderProps)
   const updateMap = (index: number, changes: Partial<MapPoolItem>) =>
     patch({ mapPool: draft.mapPool.map((item, i) => (i === index ? { ...item, ...changes } : item)) });
 
+  const submitLabel = submitState.status === "loading"
+    ? isEdit
+      ? "Saving…"
+      : "Publishing…"
+    : isEdit
+      ? "Save Changes"
+      : "Publish Tournament";
+  const submitButtonClass =
+    "rounded-lg bg-amber px-4 py-3 text-sm font-semibold text-ground transition-colors hover:bg-amber/90 disabled:cursor-not-allowed disabled:opacity-60";
+
   return (
     <div className="text-chalk">
       <div className="mx-auto max-w-[1380px] px-4 py-8 sm:px-6 lg:px-8">
         <header className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-6">
           <div>
             <p className="text-xs font-semibold tracking-[0.2em] text-amber uppercase">OpenBracket Studio</p>
-            <h1 className="mt-1 text-2xl font-semibold">
+            <h1 className="font-display mt-1 text-2xl font-semibold">
               {mode === "edit" ? `Edit: ${initialData?.name ?? "Tournament"}` : "Create Tournament"}
             </h1>
             <p className="mt-1 text-sm text-pewter">
@@ -670,14 +708,22 @@ export function TournamentBuilder({ initialData, mode }: TournamentBuilderProps)
           <nav
             role="tablist"
             aria-label="Editor sections"
+            onKeyDown={onTabKeyDown}
             className="flex flex-wrap gap-1 rounded-lg border border-line bg-surface p-1"
           >
             {TABS.map((tab) => (
               <button
                 key={tab.id}
+                ref={(node) => {
+                  if (node) tabRefs.current.set(tab.id, node);
+                  else tabRefs.current.delete(tab.id);
+                }}
                 type="button"
                 role="tab"
+                id={`${baseId}-tab-${tab.id}`}
                 aria-selected={activeTab === tab.id}
+                aria-controls={`${baseId}-panel`}
+                tabIndex={activeTab === tab.id ? 0 : -1}
                 onClick={() => setActiveTab(tab.id)}
                 className={`rounded-md px-3 py-1.5 text-sm transition-colors ${
                   activeTab === tab.id
@@ -694,6 +740,8 @@ export function TournamentBuilder({ initialData, mode }: TournamentBuilderProps)
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
           <div
             role="tabpanel"
+            id={`${baseId}-panel`}
+            aria-labelledby={`${baseId}-tab-${activeTab}`}
             className="min-w-0 space-y-8 rounded-card border border-line bg-surface p-5 sm:p-6"
           >
             {activeTab === "basics" && (
@@ -1039,7 +1087,7 @@ export function TournamentBuilder({ initialData, mode }: TournamentBuilderProps)
             )}
           </div>
 
-          <aside className="space-y-4 lg:sticky lg:top-6">
+          <aside className="space-y-4 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
             <TierPanel evaluation={evaluation} />
             <VisibilityPanel visibility={visibility} />
 
@@ -1048,15 +1096,9 @@ export function TournamentBuilder({ initialData, mode }: TournamentBuilderProps)
                 type="button"
                 onClick={handleSubmit}
                 disabled={submitState.status === "loading"}
-                className="w-full rounded-lg bg-amber px-4 py-3 text-sm font-semibold text-ground transition-colors hover:bg-amber/90 disabled:cursor-not-allowed disabled:opacity-60"
+                className={`w-full ${submitButtonClass}`}
               >
-                {submitState.status === "loading"
-                  ? isEdit
-                    ? "Saving…"
-                    : "Publishing…"
-                  : isEdit
-                    ? "Save Changes"
-                    : "Publish Tournament"}
+                {submitLabel}
               </button>
               <button
                 type="button"
@@ -1081,6 +1123,17 @@ export function TournamentBuilder({ initialData, mode }: TournamentBuilderProps)
               )}
             </section>
           </aside>
+        </div>
+
+        <div className="sticky bottom-0 z-30 -mx-4 border-t border-line bg-ground/95 px-4 py-3 backdrop-blur-md lg:hidden">
+          <button
+            type="button"
+            onClick={handleSubmit}
+            disabled={submitState.status === "loading"}
+            className={`w-full ${submitButtonClass}`}
+          >
+            {submitLabel}
+          </button>
         </div>
       </div>
     </div>

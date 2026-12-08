@@ -252,6 +252,10 @@ export async function updateTournament(
   };
   const evaluation = calculateTier(merged);
   const now = new Date().toISOString();
+  const changedKeys = Object.keys(patch).filter(
+    (key) => key !== "slug" || patch.slug !== existing.slug
+  );
+  const scoreUpdate = Boolean(patch.bracket && patch.bracket.length > 0);
 
   await db
     .update(tournaments)
@@ -294,19 +298,21 @@ export async function updateTournament(
     })
     .where(eq(tournaments.slug, slug));
 
-  await db.insert(revisions).values({
-    id: globalThis.crypto.randomUUID(),
-    tournamentSlug: slug,
-    actor,
-    action: patch.bracket ? "score-update" : "update",
-    summary,
-    diffJson: JSON.stringify({
-      changedKeys: Object.keys(patch),
-      tier: evaluation.tier,
-      tierScore: evaluation.totalScore,
-    }),
-    createdAt: now,
-  });
+  if (changedKeys.length > 0) {
+    await db.insert(revisions).values({
+      id: globalThis.crypto.randomUUID(),
+      tournamentSlug: slug,
+      actor,
+      action: scoreUpdate ? "score-update" : "update",
+      summary,
+      diffJson: JSON.stringify({
+        changedKeys,
+        tier: evaluation.tier,
+        tierScore: evaluation.totalScore,
+      }),
+      createdAt: now,
+    });
+  }
 
   return getTournamentBySlug(slug);
 }
@@ -421,4 +427,16 @@ export async function createWebhook(input: {
     active: true,
     createdAt: now,
   };
+}
+
+export async function deleteWebhook(id: string): Promise<boolean> {
+  const db = await getDb();
+  const [existing] = await db
+    .select({ id: webhooks.id })
+    .from(webhooks)
+    .where(eq(webhooks.id, id))
+    .limit(1);
+  if (!existing) return false;
+  await db.delete(webhooks).where(eq(webhooks.id, id));
+  return true;
 }

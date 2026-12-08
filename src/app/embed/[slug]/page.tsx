@@ -10,6 +10,7 @@ import {
   BracketTree,
   type BracketTheme,
 } from "@/components/bracket/bracket-tree";
+import { LiveAutoRefresh } from "@/components/bracket/live-auto-refresh";
 
 export const dynamic = "force-dynamic";
 
@@ -111,10 +112,17 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const tournament = await getTournamentBySlug(slug);
-  if (!tournament) return { title: "Bracket not found" };
+  if (!tournament) {
+    return {
+      title: "Bracket not found",
+      robots: { index: false, follow: true },
+    };
+  }
   return {
     title: `${tournament.name} bracket`,
     description: `${tournament.name} live bracket powered by OpenBracket.`,
+    robots: { index: false, follow: true },
+    alternates: { canonical: `/tournaments/${slug}` },
   };
 }
 
@@ -134,6 +142,8 @@ export default async function EmbedBracketPage({
   const tier = calculateTier(tournament);
   const game = GAMES[tournament.game];
   const accent = theme === "koe" ? KOE_GOLD : (tournament.accentColor ?? game.accent);
+  const accentText = theme === "light" ? "#7a5408" : accent;
+  const liveText = theme === "light" ? "text-[#b91c1c]" : "text-[#ff7a80]";
   const hideHeader = query.hideHeader === "1";
   const square = theme === "koe";
   const frame = square ? "rounded-none" : "rounded-xl";
@@ -142,6 +152,7 @@ export default async function EmbedBracketPage({
 
   return (
     <div className={`flex min-h-screen flex-col ${palette.page}`}>
+      <LiveAutoRefresh active={isLive} />
       <div className="mx-auto flex w-full max-w-[1400px] flex-1 flex-col gap-3 p-3 sm:p-4">
         {!hideHeader && (
           <header
@@ -150,7 +161,7 @@ export default async function EmbedBracketPage({
             <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
               <span
                 className="inline-flex items-center gap-2 font-mono text-xs font-medium tracking-wide"
-                style={{ color: accent }}
+                style={{ color: accentText }}
               >
                 <span
                   aria-hidden="true"
@@ -168,7 +179,7 @@ export default async function EmbedBracketPage({
                 {tier.tier}-Tier · {tier.totalScore}/100
               </span>
               {isLive && (
-                <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold tracking-wider text-[#e5484d]">
+                <span className={`inline-flex items-center gap-1.5 font-mono text-[11px] font-bold tracking-wider ${liveText}`}>
                   <span className="relative flex h-2 w-2">
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#e5484d] motion-reduce:animate-none" />
                     <span className="relative inline-flex h-2 w-2 rounded-full bg-[#e5484d]" />
@@ -192,7 +203,7 @@ export default async function EmbedBracketPage({
                   href={streamUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 font-medium text-[#e5484d] hover:underline"
+                  className={`inline-flex items-center gap-1.5 font-medium ${liveText} hover:underline`}
                 >
                   <Radio className="h-3.5 w-3.5" aria-hidden="true" />
                   Watch

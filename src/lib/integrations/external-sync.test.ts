@@ -5,6 +5,7 @@ import { listWebhooks } from "@/db/repository";
 import type { WebhookRecord } from "@/lib/types";
 import {
   MATCHERINO_API_URL,
+  MAX_JSON_BODY_BYTES,
   WEBHOOK_DELIVERY_HEADER,
   WEBHOOK_EVENT_HEADER,
   WEBHOOK_EVENTS,
@@ -17,6 +18,8 @@ import {
   isPrivateHostname,
   isWebhookEvent,
   normalizeMatcherinoResponse,
+  parseJsonBody,
+  redactWebhookUrl,
   selectWebhooksForEvent,
   signWebhookPayload,
 } from "./external-sync";
@@ -324,6 +327,20 @@ describe("SSRF-safe webhook URLs", () => {
       "https://[::ffff:127.0.0.1]/hooks",
       "https://[fd00::1]/hooks",
       "https://[fe80::1]/hooks",
+      "https://192.88.99.1/hooks",
+      "https://127.0.0.1.nip.io/hooks",
+      "https://10.0.0.1.sslip.io/hooks",
+      "https://evil.localhost.localtest.me/hooks",
+      "https://nip.io/hooks",
+      "https://[2002:7f00:1::]/hooks",
+      "https://[2002:c0a8:0101::]/hooks",
+      "https://[2001:0:4136:e378:8000:63bf:3fff:fdd2]/hooks",
+      "https://[64:ff9b::7f00:1]/hooks",
+      "https://[64:ff9b:1::a00:1]/hooks",
+      "https://[100::1]/hooks",
+      "https://[::127.0.0.1]/hooks",
+      "https://[fc00::1]/hooks",
+      "https://[::ffff:10.0.0.1]/hooks",
     ];
     for (const url of blocked) {
       expect(checkWebhookUrl(url, { allowPrivate: false }), url).toEqual({
@@ -331,7 +348,7 @@ describe("SSRF-safe webhook URLs", () => {
         reason: "Private, loopback, and link-local webhook targets are not allowed.",
       });
     }
-    for (const hostname of ["localhost", "LOCALHOST.", "127.0.0.1", "[::1]", "10.1.2.3", "172.20.0.1", "192.168.0.1", "169.254.1.1", "100.100.1.1", "192.0.2.1", "198.18.0.1", "224.0.0.1", "metadata.google.internal"]) {
+    for (const hostname of ["localhost", "LOCALHOST.", "127.0.0.1", "[::1]", "10.1.2.3", "172.20.0.1", "192.168.0.1", "169.254.1.1", "100.100.1.1", "192.0.2.1", "198.18.0.1", "224.0.0.1", "metadata.google.internal", "192.88.99.5", "127.0.0.1.nip.io", "localtest.me", "x.sslip.io", "[2002::1]", "[2001::1]", "[64:ff9b::1]", "[100::1]", "[::ffff:192.168.1.1]", "[fe80::1]", "[fec0::1]"]) {
       expect(isPrivateHostname(hostname), hostname).toBe(true);
     }
   });
@@ -343,12 +360,72 @@ describe("SSRF-safe webhook URLs", () => {
       "https://172.32.0.1/hook",
       "https://100.128.0.1/hook",
       "https://[2606:4700::1111]/hook",
+      "https://[2001:4860:4860::8888]/hook",
+      "https://192.88.98.1/hook",
+      "https://[::ffff:8.8.8.8]/hook",
     ]) {
       expect(checkWebhookUrl(url, { allowPrivate: false }), url).toEqual({ ok: true });
     }
-    for (const hostname of ["hooks.example.com", "8.8.8.8", "172.32.0.1", "100.128.0.1", "[2606:4700::1111]", "localhost.example.com"]) {
+    for (const hostname of ["hooks.example.com", "8.8.8.8", "172.32.0.1", "100.128.0.1", "[2606:4700::1111]", "localhost.example.com", "192.88.98.1", "nip.io.example.com", "[2001:4860:4860::8888]", "[::ffff:8.8.8.8]", "[2620:fe::fe]", "[2001:4860::1]"]) {
       expect(isPrivateHostname(hostname), hostname).toBe(false);
     }
+  });
+
+  it("redacts webhook URLs to origin plus the first path segment", () => {
+    expect(redactWebhookUrl("https://hooks.example.com/openbracket/whsec_abc123?token=x")).toBe("https://hooks.example.com/openbracket/\u2022\u2022\u2022\u2022");
+    expect(redactWebhookUrl("https://hooks.example.com:8443/openbracket")).toBe("https://hooks.example.com:8443/openbracket/\u2022\u2022\u2022\u2022");
+    expect(redactWebhookUrl("https://hooks.example.com/openbracket/")).toBe("https://hooks.example.com/openbracket/\u2022\u2022\u2022\u2022");
+    expect(redactWebhookUrl("https://hooks.example.com/?secret=1")).toBe("https://hooks.example.com/\u2022\u2022\u2022\u2022");
+    expect(redactWebhookUrl("not a url")).toBe("\u2022\u2022\u2022\u2022");
+    expect(redactWebhookUrl("https://hooks.example.com/openbracket/whsec_abc123")).not.toContain("whsec_abc123");
+  });
+
+  it("rejects JSON bodies over 1 MB before parsing", async () => {
+    const oversized = JSON.stringify({ wikitext: "x".repeat(MAX_JSON_BODY_BYTES) });
+    expect(Buffer.byteLength(oversized)).toBeGreaterThan(MAX_JSON_BODY_BYTES);
+    const declared = await parseJsonBody(
+      new Request("https://openbrackets.org/api/v1/tournaments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Content-Length": String(MAX_JSON_BODY_BYTES + 1) },
+        body: "{}",
+      })
+    );
+    expect(declared.ok).toBe(false);
+    expect(declared.ok ? null : declared.response.status).toBe(413);
+
+    const streamed = await parseJsonBody(
+      new Request("https://openbrackets.org/api/v1/tournaments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: oversized,
+      })
+    );
+    expect(streamed.ok).toBe(false);
+    expect(streamed.ok ? null : await streamed.response.json()).toEqual({
+      error: "payload_too_large",
+      message: "Request body must be 1 MB or smaller.",
+    });
+
+    const multibyte = await parseJsonBody(
+      new Request("https://openbrackets.org/api/v1/tournaments", {
+        method: "POST",
+        body: JSON.stringify({ text: "\u0160".repeat(MAX_JSON_BODY_BYTES / 2) }),
+      })
+    );
+    expect(multibyte.ok).toBe(false);
+
+    const fits = await parseJsonBody(
+      new Request("https://openbrackets.org/api/v1/tournaments", {
+        method: "POST",
+        headers: { "Content-Length": String(MAX_JSON_BODY_BYTES) },
+        body: JSON.stringify({ ok: true }),
+      })
+    );
+    expect(fits).toEqual({ ok: true, data: { ok: true } });
+
+    const broken = await parseJsonBody(new Request("https://x.example", { method: "POST", body: "{" }));
+    expect(broken.ok).toBe(false);
+    expect(broken.ok ? null : broken.response.status).toBe(400);
   });
 
   it("enforces the production rule unless explicitly allowed", () => {

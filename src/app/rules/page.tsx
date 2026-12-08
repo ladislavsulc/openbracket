@@ -37,6 +37,9 @@ export const metadata: Metadata = {
   title: "Rules, Tier Formula & Transparency Sandbox",
   description:
     "Every OpenBracket tier and homepage placement rule, published in plain English with a live sandbox. Deterministic formula v2026.1: no secret debates, no exceptions.",
+  alternates: {
+    canonical: "/rules",
+  },
 };
 
 const CONTAINER = "mx-auto w-full max-w-[1380px] px-4 sm:px-6 lg:px-8";
@@ -68,57 +71,57 @@ const PRESETS: readonly [SandboxPreset, ...SandboxPreset[]] = [
     },
   },
   {
-    id: "red-bull-wololo",
-    name: "Red Bull Wololo: Citadel",
-    hint: "AoE2 · US$200,000 · castle LAN",
+    id: "ttl-6-platinum",
+    name: "T90 Titans League 6: Platinum",
+    hint: "AoE2 · US$100,000 · 24 players · online",
     input: {
       game: "aoe2",
-      prizePoolUsd: 200_000,
-      participantCount: 16,
-      topRankedCount: 14,
+      prizePoolUsd: 100_000,
+      participantCount: 24,
+      topRankedCount: 20,
       format: "groups-playoffs",
       qualificationModel: "mixed",
-      isLan: true,
+      isLan: false,
       verifiedOrganizer: true,
-      startDate: "2026-12-18",
-      endDate: "2026-12-20",
+      startDate: "2027-02-01",
+      endDate: "2027-03-28",
       status: "upcoming",
     },
   },
   {
-    id: "esl-katowice",
-    name: "ESL Pro Tour: Katowice",
-    hint: "SC2 · US$400,000 · arena LAN · live",
+    id: "dreamleague-s30",
+    name: "DreamLeague Season 30",
+    hint: "Dota 2 · US$750,000 · 24 teams · live",
     input: {
-      game: "sc2",
-      prizePoolUsd: 400_000,
+      game: "dota2",
+      prizePoolUsd: 750_000,
       participantCount: 24,
-      topRankedCount: 20,
-      format: "groups-playoffs",
-      qualificationModel: "open-qualifier",
-      isLan: true,
+      topRankedCount: 16,
+      format: "swiss-playoffs",
+      qualificationModel: "mixed",
+      isLan: false,
       verifiedOrganizer: true,
-      startDate: "2026-12-06",
-      endDate: "2026-12-09",
+      startDate: "2026-12-02",
+      endDate: "2026-12-13",
       status: "live",
     },
   },
   {
-    id: "pgl-prague",
-    name: "PGL Prague Masters 2027",
-    hint: "CS2 · US$1,250,000 · arena LAN",
+    id: "pgl-major-singapore",
+    name: "PGL Major Singapore 2026",
+    hint: "CS2 · US$1,250,000 · arena LAN · live",
     input: {
       game: "cs2",
       prizePoolUsd: 1_250_000,
-      participantCount: 16,
-      topRankedCount: 16,
+      participantCount: 32,
+      topRankedCount: 24,
       format: "swiss-playoffs",
-      qualificationModel: "open-qualifier",
+      qualificationModel: "mixed",
       isLan: true,
       verifiedOrganizer: true,
-      startDate: "2027-01-22",
-      endDate: "2027-01-31",
-      status: "upcoming",
+      startDate: "2026-11-24",
+      endDate: "2026-12-13",
+      status: "live",
     },
   },
   {
@@ -518,7 +521,7 @@ export default function RulesPage() {
                   {(["C", "B", "A", "S"] as const).map((benchmark) => (
                     <th key={benchmark} scope="col" className={`${TH} text-right`}>
                       {benchmark}
-                      <span className="ml-2 text-[#9aa5b6]/70">
+                      <span className="ml-2 text-pewter">
                         {PRIZE_BENCHMARK_POINTS[benchmark]} pts
                       </span>
                     </th>

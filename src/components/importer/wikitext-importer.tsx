@@ -277,11 +277,13 @@ export function WikitextImporter() {
       const payload = (await response.json().catch(() => null)) as {
         wikitext?: string;
         draft?: TournamentInput;
+        message?: string;
         error?: string;
       } | null;
       if (!response.ok || !payload?.wikitext) {
         setFetchError(
-          payload?.error ??
+          payload?.message ??
+            payload?.error ??
             `Could not fetch Liquipedia page (HTTP ${response.status}).`
         );
         return;
@@ -369,9 +371,13 @@ export function WikitextImporter() {
 
   const handleCopy = async () => {
     if (codeOutput === null) return;
-    await navigator.clipboard.writeText(codeOutput);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1500);
+    try {
+      await navigator.clipboard.writeText(codeOutput);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1500);
+    } catch {
+      // Clipboard API unavailable in this context.
+    }
   };
 
   const handleDownload = (format: "yaml" | "json") => {
@@ -435,7 +441,7 @@ export function WikitextImporter() {
                   if (fetchError) setFetchError(null);
                 }}
                 placeholder="https://liquipedia.net/ageofempires/The_Garrison/2026"
-                className="w-full rounded-sm border border-line bg-surface py-1.5 pr-3 pl-8 font-mono text-xs text-chalk placeholder:text-meta/80 focus:border-amber focus:outline-none"
+                className="w-full rounded-sm border border-line bg-surface py-1.5 pr-3 pl-8 font-mono text-xs text-chalk placeholder:text-meta focus:border-amber focus:outline-none"
               />
             </div>
             <button
@@ -452,7 +458,7 @@ export function WikitextImporter() {
             </button>
           </div>
           {fetchError ? (
-            <p className="mt-2 text-xs text-crimson">{fetchError}</p>
+            <p className="mt-2 text-xs text-[#ff7a80]">{fetchError}</p>
           ) : null}
         </form>
         <label htmlFor="wikitext-source" className="sr-only">
@@ -468,7 +474,7 @@ export function WikitextImporter() {
           }}
           placeholder={PLACEHOLDER}
           spellCheck={false}
-          className="block min-h-[640px] w-full resize-none bg-transparent px-5 py-4 font-mono text-[13px] leading-6 text-chalk placeholder:text-meta/70 focus:outline-none"
+          className="block min-h-[640px] w-full resize-none bg-transparent px-5 py-4 font-mono text-[13px] leading-6 text-chalk placeholder:text-meta focus:outline-none"
         />
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-3">
           <label className="flex items-center gap-2 text-xs text-meta">
@@ -536,7 +542,12 @@ export function WikitextImporter() {
           ) : null}
         </header>
 
-        <div className="max-h-[720px] overflow-y-auto">
+        <div
+          id={`panel-${tab}`}
+          role="tabpanel"
+          aria-labelledby={`tab-${tab}`}
+          className="max-h-[720px] overflow-y-auto"
+        >
           {!hasText ? (
             <div className="flex min-h-[520px] flex-col items-center justify-center gap-4 px-8 text-center">
               <Braces className="size-10 text-line" aria-hidden="true" />
@@ -557,7 +568,7 @@ export function WikitextImporter() {
               </button>
             </div>
           ) : tab === "structured" ? (
-            <div id="panel-structured" role="tabpanel" aria-labelledby="tab-structured" className="space-y-6 p-5">
+            <div className="space-y-6 p-5">
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
                   <div className="mb-2 flex flex-wrap items-center gap-2">
@@ -791,7 +802,7 @@ export function WikitextImporter() {
               ) : null}
             </div>
           ) : (
-            <div id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`} className="relative">
+            <div className="relative">
               <pre className="max-h-[720px] overflow-auto p-5 font-mono text-[12.5px] leading-5 text-chalk whitespace-pre">
                 {codeOutput}
               </pre>

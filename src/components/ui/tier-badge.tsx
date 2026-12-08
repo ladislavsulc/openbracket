@@ -24,7 +24,7 @@ export function TierBadge({ tier, score, compact }: TierBadgeProps) {
     >
       {label}
       {score !== undefined ? (
-        <span className="font-normal opacity-70">· {Math.round(score)}</span>
+        <span className="font-normal">· {Math.round(score)}</span>
       ) : null}
     </span>
   );

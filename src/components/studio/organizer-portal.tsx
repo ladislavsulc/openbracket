@@ -16,6 +16,7 @@ import {
   UserRound,
   X,
 } from "lucide-react";
+import Link from "next/link";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { GAMES, GAME_LIST } from "@/lib/games";
 import type {
@@ -44,7 +45,7 @@ const STATUS_BADGE: Record<
   { label: string; className: string }
 > = {
   upcoming: { label: "Upcoming", className: "border-[#263042] text-[#9aa5b6]" },
-  live: { label: "Live", className: "border-[#e5484d]/50 text-[#e5484d]" },
+  live: { label: "Live", className: "border-[#e5484d]/50 text-[#ff7a80]" },
   completed: {
     label: "Completed",
     className: "border-[#2ec27e]/50 text-[#2ec27e]",
@@ -79,6 +80,7 @@ function formatDate(iso: string): string {
     month: "short",
     day: "numeric",
     year: "numeric",
+    timeZone: "UTC",
   });
 }
 
@@ -128,10 +130,12 @@ function hostedTournaments(
 }
 
 function SectionHeading({
+  id,
   eyebrow,
   title,
   description,
 }: {
+  id: string;
   eyebrow: string;
   title: string;
   description: string;
@@ -141,7 +145,10 @@ function SectionHeading({
       <p className="mb-2 font-mono text-[11px] tracking-[0.22em] text-[#e5a93b] uppercase">
         {eyebrow}
       </p>
-      <h2 className="text-2xl font-semibold tracking-tight text-[#f3f1ea] sm:text-3xl">
+      <h2
+        id={id}
+        className="font-display text-2xl font-semibold tracking-tight text-[#f3f1ea] sm:text-3xl"
+      >
         {title}
       </h2>
       <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#9aa5b6]">
@@ -276,14 +283,16 @@ function OrganizerCard({
         {organizer.bio}
       </p>
 
-      <div className="mx-6 mt-4 rounded-lg border-l-2 border-[#2ec27e] bg-[#0b0e13] px-4 py-3">
-        <p className="mb-1 font-mono text-[10px] tracking-[0.2em] text-[#2ec27e] uppercase">
-          Why verified
-        </p>
-        <p className="text-sm leading-relaxed text-[#f3f1ea]">
-          {organizer.verifiedReason}
-        </p>
-      </div>
+      {organizer.verified && organizer.verifiedReason ? (
+        <div className="mx-6 mt-4 rounded-lg border-l-2 border-[#2ec27e] bg-[#0b0e13] px-4 py-3">
+          <p className="mb-1 font-mono text-[10px] tracking-[0.2em] text-[#2ec27e] uppercase">
+            Why verified
+          </p>
+          <p className="text-sm leading-relaxed text-[#f3f1ea]">
+            {organizer.verifiedReason}
+          </p>
+        </div>
+      ) : null}
 
       <div className="mt-4 flex flex-wrap gap-2 px-6">
         {organizer.games.length === 0 && (
@@ -348,23 +357,23 @@ function OrganizerCard({
                       style={{ backgroundColor: GAMES[tournament.game].accent }}
                       aria-hidden="true"
                     />
-                    <a
+                    <Link
                       href={`/tournaments/${tournament.slug}`}
                       className="min-w-0 flex-1 truncate text-sm text-[#f3f1ea] hover:text-[#e5a93b]"
                     >
                       {tournament.name}
-                    </a>
+                    </Link>
                     <span
                       className={`hidden shrink-0 rounded border px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wide sm:inline ${status.className}`}
                     >
                       {status.label}
                     </span>
-                    <a
+                    <Link
                       href={`/studio/${tournament.slug}`}
                       className="inline-flex shrink-0 items-center rounded-md border border-[#263042] px-2 py-1 text-[11px] text-[#9aa5b6] transition-colors hover:border-[#38bdf8]/60 hover:text-[#38bdf8]"
                     >
                       Studio
-                    </a>
+                    </Link>
                   </div>
                 </li>
               );
@@ -475,6 +484,30 @@ function WebhookManager({
     }
   };
 
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  const handleDelete = async (id: string) => {
+    setDeletingId(id);
+    setMessage(null);
+    try {
+      const response = await fetch(`/api/v1/webhooks/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+      });
+      if (!response.ok) {
+        throw new Error(`Could not remove webhook (HTTP ${response.status}).`);
+      }
+      setWebhooks((current) => current.filter((item) => item.id !== id));
+      setMessage({ tone: "success", text: "Webhook removed." });
+    } catch (error) {
+      setMessage({
+        tone: "error",
+        text: error instanceof Error ? error.message : "Failed to remove webhook.",
+      });
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
       <Panel className="h-fit p-6 sm:p-8">
@@ -507,7 +540,7 @@ function WebhookManager({
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               placeholder="https://example.com/hooks/openbracket"
-              className="w-full rounded-lg border border-[#263042] bg-[#1a212e] px-3.5 py-2.5 text-sm text-[#f3f1ea] placeholder:text-[#9aa5b6]/60 outline-none transition-colors focus:border-[#e5a93b]"
+              className="w-full rounded-lg border border-[#263042] bg-[#1a212e] px-3.5 py-2.5 text-sm text-[#f3f1ea] placeholder:text-meta outline-none transition-colors focus:border-[#e5a93b]"
             />
           </div>
 
@@ -544,7 +577,7 @@ function WebhookManager({
               className="mb-1.5 block text-xs font-medium tracking-wide text-[#9aa5b6] uppercase"
             >
               Game filter{" "}
-              <span className="normal-case text-[#9aa5b6]/60">(optional)</span>
+              <span className="normal-case text-meta">(optional)</span>
             </label>
             <select
               id="webhook-game"
@@ -647,6 +680,15 @@ function WebhookManager({
                     <CalendarDays className="h-3 w-3" aria-hidden="true" />
                     {formatDate(webhook.createdAt)}
                   </span>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(webhook.id)}
+                    disabled={deletingId === webhook.id}
+                    aria-label={`Remove webhook for ${hostOf(webhook.url)}`}
+                    className="inline-flex items-center rounded border border-[#263042] px-2 py-0.5 text-[11px] text-[#9aa5b6] transition-colors hover:border-[#ff7a80] hover:text-[#ff7a80] disabled:opacity-40"
+                  >
+                    {deletingId === webhook.id ? "Removing…" : "Remove"}
+                  </button>
                 </div>
                 <p className="mt-2 truncate font-mono text-[11px] text-[#9aa5b6]">
                   {webhook.url}
@@ -691,7 +733,7 @@ export function OrganizerPortal({
           <p className="mb-3 font-mono text-[11px] tracking-[0.22em] text-[#e5a93b] uppercase">
             Organizer portal
           </p>
-          <h1 className="max-w-3xl text-3xl font-semibold tracking-tight text-[#f3f1ea] sm:text-4xl">
+          <h1 className="max-w-3xl font-display text-3xl font-semibold tracking-tight text-[#f3f1ea] sm:text-4xl">
             Verified organizers, transparent standards, live webhooks.
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#9aa5b6]">
@@ -724,6 +766,7 @@ export function OrganizerPortal({
 
         <section aria-labelledby="directory-heading">
           <SectionHeading
+            id="directory-heading"
             eyebrow="Directory"
             title="Verified Organizers Directory"
             description="Each card publishes the exact verification reason on record. No hidden criteria, no reputation-based gatekeeping."
@@ -763,6 +806,7 @@ export function OrganizerPortal({
 
         <section aria-labelledby="webhooks-heading" className="mt-16">
           <SectionHeading
+            id="webhooks-heading"
             eyebrow="Integrations"
             title="Webhook Subscription Manager"
             description="Register an HTTPS endpoint to receive tournament and match events in real time. Filter by game or subscribe to everything."

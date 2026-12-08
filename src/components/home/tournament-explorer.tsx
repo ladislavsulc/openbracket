@@ -16,8 +16,10 @@ import type { CSSProperties } from "react";
 import { useEffect, useMemo, useState } from "react";
 import { GamePill } from "@/components/ui/game-pill";
 import { TierBadge } from "@/components/ui/tier-badge";
+import { TournamentCrest } from "@/components/ui/tournament-crest";
 import { VisibilityExplainer } from "@/components/ui/visibility-explainer";
-import { GAME_LIST, GAMES } from "@/lib/games";
+import { GAME_LIST } from "@/lib/games";
+import { safeMediaUrl, sanitizeLogoSvg } from "@/lib/svg";
 import type {
   BracketMatch,
   GameSlug,
@@ -53,25 +55,11 @@ const STATUS_RANK: Record<TournamentStatus, number> = {
   cancelled: 3,
 };
 const STATUS_STYLES: Record<TournamentStatus, string> = {
-  live: "border-crimson/50 bg-crimson/15 text-crimson",
+  live: "border-crimson/50 bg-crimson/15 text-[#ff7a80]",
   upcoming: "border-ice/50 bg-ice/15 text-ice",
   completed: "border-line bg-elevated text-pewter",
   cancelled: "border-line bg-elevated text-meta",
 };
-
-const FORBIDDEN_SVG_PATTERNS = [
-  /<script/i,
-  /javascript:/i,
-  /\son[a-z]+\s*=/i,
-  /<foreignObject/i,
-  /<iframe/i,
-  /<embed/i,
-  /<object/i,
-  /<image/i,
-  /<use/i,
-  /xlink:href/i,
-  /data:text\/html/i,
-];
 
 export interface ExplorerItem {
   tournament: TournamentRecord;
@@ -125,19 +113,6 @@ function formatDateRange(start: string, end: string): string {
     : `${formatDay(start)}, ${formatYear(start)} – ${formatDay(end)}, ${formatYear(end)}`;
 }
 
-function sanitizeLogoSvg(raw: string | undefined): string | null {
-  if (!raw) {
-    return null;
-  }
-  const trimmed = raw.trim();
-  if (!trimmed.startsWith("<svg") || !trimmed.endsWith("</svg>")) {
-    return null;
-  }
-  return FORBIDDEN_SVG_PATTERNS.some((pattern) => pattern.test(trimmed))
-    ? null
-    : trimmed;
-}
-
 function compareItems(a: ExplorerItem, b: ExplorerItem): number {
   const rank =
     STATUS_RANK[a.tournament.status] - STATUS_RANK[b.tournament.status];
@@ -156,6 +131,7 @@ function matchesQuery(tournament: TournamentRecord, query: string): boolean {
     tournament.location,
     tournament.slug,
     ...tournament.organizers,
+    ...tournament.participants.map((participant) => participant.name),
   ]
     .join(" ")
     .toLowerCase();
@@ -186,6 +162,24 @@ function findLatestResult(
     }
   }
   return latest;
+}
+
+function findUpcomingMatches(
+  tournament: TournamentRecord
+): LiveMatchPreview[] {
+  const upcoming: LiveMatchPreview[] = [];
+  for (const round of tournament.bracket) {
+    for (const match of round.matches) {
+      if (
+        match.status === "pending" &&
+        !/^(winner|loser|tbd)\b/i.test(match.entrantA.label) &&
+        !/^(winner|loser|tbd)\b/i.test(match.entrantB.label)
+      ) {
+        upcoming.push({ match, roundTitle: round.title });
+      }
+    }
+  }
+  return upcoming;
 }
 
 interface FilterButtonProps {
@@ -224,24 +218,36 @@ function FilterButton({
   );
 }
 
-function Count({ value }: { value: number }) {
+function Count({ value, selected = false }: { value: number; selected?: boolean }) {
   return (
-    <span className="font-mono text-xs tabular-nums text-meta">{value}</span>
+    <span
+      className={`font-mono text-xs tabular-nums ${
+        selected ? "text-chalk/90" : "text-meta"
+      }`}
+    >
+      {value}
+    </span>
   );
 }
 
 function Scoreline({ match, roundTitle }: LiveMatchPreview) {
+  const isPending = match.status === "pending";
   return (
     <div className="rounded-md border border-line bg-elevated px-3 py-2">
       <p className="font-mono text-[11px] tracking-wider text-meta uppercase">
         {roundTitle} · Bo{match.bestOf}
+        {isPending ? " · Up next" : ""}
       </p>
       <p className="mt-1 grid grid-cols-[1fr_auto_1fr] items-center gap-3 text-sm">
-        <span className="truncate text-chalk">{match.entrantA.label}</span>
-        <span className="font-mono font-semibold tabular-nums text-chalk">
-          {match.entrantA.score ?? 0} – {match.entrantB.score ?? 0}
+        <span className="truncate font-medium text-chalk">
+          {match.entrantA.label}
         </span>
-        <span className="truncate text-right text-chalk">
+        <span className="font-mono text-xs font-semibold tabular-nums text-pewter">
+          {isPending
+            ? "vs"
+            : `${match.entrantA.score ?? "?"} – ${match.entrantB.score ?? "?"}`}
+        </span>
+        <span className="truncate text-right font-medium text-chalk">
           {match.entrantB.label}
         </span>
       </p>
@@ -265,24 +271,9 @@ function StatusChip({ status }: { status: TournamentStatus }) {
   );
 }
 
-function safeLogoUrl(raw: string | undefined): string | null {
-  if (!raw) return null;
-  const trimmed = raw.trim();
-  if (
-    trimmed.startsWith("https://") ||
-    trimmed.startsWith("http://") ||
-    trimmed.startsWith("/") ||
-    /^data:image\/(?:png|jpeg|webp);base64,/i.test(trimmed)
-  ) {
-    return trimmed;
-  }
-  return null;
-}
-
 function Logo({ tournament }: { tournament: TournamentRecord }) {
-  const logoUrl = safeLogoUrl(tournament.logoUrl);
+  const logoUrl = safeMediaUrl(tournament.logoUrl);
   const svg = sanitizeLogoSvg(tournament.logoSvg);
-  const config = GAMES[tournament.game];
 
   if (logoUrl) {
     return (
@@ -308,13 +299,14 @@ function Logo({ tournament }: { tournament: TournamentRecord }) {
   }
 
   return (
-    <div
-      aria-hidden="true"
-      className="flex size-12 shrink-0 items-center justify-center rounded-md border border-line font-display text-lg font-semibold"
-      style={{ backgroundColor: config.accentSoft, color: config.accent }}
-    >
-      {tournament.name.slice(0, 1).toUpperCase()}
-    </div>
+    <TournamentCrest
+      name={tournament.name}
+      shortName={tournament.shortName}
+      slug={tournament.slug}
+      game={tournament.game}
+      accentColor={tournament.accentColor}
+      size="sm"
+    />
   );
 }
 
@@ -441,7 +433,7 @@ function TournamentCard({ item }: { item: ExplorerItem }) {
           href={`/tournaments/${tournament.slug}`}
           className="inline-flex items-center gap-1.5 rounded-md bg-amber px-3.5 py-1.5 text-xs font-semibold text-ground transition-colors hover:bg-amber/85"
         >
-          View Bracket
+          {tournament.bracket.length > 0 ? "View Bracket" : "View Event"}
         </Link>
         <div className="flex items-center gap-2">
           <Link
@@ -470,9 +462,14 @@ function LiveSpotlight({ liveItems }: { liveItems: ExplorerItem[] }) {
     return null;
   }
   const { tournament, tier } = featured;
-  const previews = findLiveMatches(tournament).slice(0, 2);
+  const livePreviews = findLiveMatches(tournament).slice(0, 2);
+  const upcomingPreviews =
+    livePreviews.length === 0 ? findUpcomingMatches(tournament).slice(0, 2) : [];
   const latestResult =
-    previews.length === 0 ? findLatestResult(tournament) : null;
+    livePreviews.length === 0 && upcomingPreviews.length === 0
+      ? findLatestResult(tournament)
+      : null;
+  const previews = livePreviews.length > 0 ? livePreviews : upcomingPreviews;
   const others = liveItems.slice(1, 4);
   const hiddenCount = liveItems.length - 1 - others.length;
 
@@ -483,7 +480,7 @@ function LiveSpotlight({ liveItems }: { liveItems: ExplorerItem[] }) {
     >
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-center">
         <div className="min-w-0">
-          <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-[0.2em] text-crimson uppercase">
+          <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-[0.2em] text-[#ff7a80] uppercase">
             <span className="relative flex size-2.5">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-crimson opacity-60" />
               <span className="relative inline-flex size-2.5 rounded-full bg-crimson" />
@@ -792,7 +789,7 @@ export function TournamentExplorer({
                   selected={game === ALL_GAMES}
                   onClick={() => setGame(ALL_GAMES)}
                 >
-                  All Games <Count value={items.length} />
+                  All Games <Count value={items.length} selected={game === ALL_GAMES} />
                 </FilterButton>
                 {GAME_LIST.map((entry) => (
                   <FilterButton
@@ -802,7 +799,10 @@ export function TournamentExplorer({
                     accent={entry.accent}
                   >
                     {entry.shortName}{" "}
-                    <Count value={gameCounts[entry.slug] ?? 0} />
+                    <Count
+                      value={gameCounts[entry.slug] ?? 0}
+                      selected={game === entry.slug}
+                    />
                   </FilterButton>
                 ))}
               </div>

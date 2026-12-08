@@ -94,17 +94,41 @@ export function optionsResponse(methods: string): Response {
   });
 }
 
+export const MAX_JSON_BODY_BYTES = 1_048_576;
+
+const utf8Encoder = new TextEncoder();
+
 export async function parseJsonBody(
   request: Request
 ): Promise<{ ok: true; data: unknown } | { ok: false; response: Response }> {
+  const declaredLength = request.headers.get("content-length");
+  if (
+    declaredLength &&
+    /^\d+$/.test(declaredLength) &&
+    Number(declaredLength) > MAX_JSON_BODY_BYTES
+  ) {
+    return { ok: false, response: payloadTooLargeResponse() };
+  }
   try {
-    return { ok: true, data: await request.json() };
+    const text = await request.text();
+    if (utf8Encoder.encode(text).length > MAX_JSON_BODY_BYTES) {
+      return { ok: false, response: payloadTooLargeResponse() };
+    }
+    return { ok: true, data: JSON.parse(text) };
   } catch {
     return {
       ok: false,
       response: apiError(400, "invalid_json", "Request body must be valid JSON."),
     };
   }
+}
+
+function payloadTooLargeResponse(): Response {
+  return apiError(
+    413,
+    "payload_too_large",
+    "Request body must be 1 MB or smaller."
+  );
 }
 
 export function validationErrorResponse(error: ZodError): Response {
@@ -537,7 +561,7 @@ export function selectWebhooksForEvent(
 
 function isPrivateIPv4(address: string): boolean {
   if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(address)) return false;
-  const [a = 0, b = 0] = address.split(".").map(Number);
+  const [a = 0, b = 0, c = 0] = address.split(".").map(Number);
   return (
     a === 0 ||
     a === 10 ||
@@ -545,28 +569,90 @@ function isPrivateIPv4(address: string): boolean {
     (a === 100 && b >= 64 && b <= 127) ||
     (a === 169 && b === 254) ||
     (a === 172 && b >= 16 && b <= 31) ||
-    (a === 192 && (b === 168 || (b === 0 && (address.startsWith("192.0.0.") || address.startsWith("192.0.2."))))) ||
+    (a === 192 && (b === 168 || (b === 0 && (address.startsWith("192.0.0.") || address.startsWith("192.0.2."))) || (b === 88 && c === 99))) ||
     (a === 198 && (b === 18 || b === 19 || (b === 51 && address.startsWith("198.51.100.")))) ||
     (a === 203 && address.startsWith("203.0.113.")) ||
     a >= 224
   );
 }
 
-function isPrivateIPv6(address: string): boolean {
-  const value = address.slice(1, -1).toLowerCase();
-  if (value === "::" || value === "::1") return true;
-  if (value.startsWith("::ffff:")) {
-    const mapped = value.slice(7);
-    return /^\d{1,3}(\.\d{1,3}){3}$/.test(mapped) ? isPrivateIPv4(mapped) : true;
-  }
-  const firstGroup = parseInt(value.split(":")[0] ?? "", 16);
-  return (
-    (firstGroup & 0xfe00) === 0xfc00 ||
-    (firstGroup & 0xffc0) === 0xfe80 ||
-    value.startsWith("64:ff9b::") ||
-    value.startsWith("2001:db8:")
-  );
+/** Expands an IPv6 address (including `::` compression and embedded IPv4) into 8 numeric groups. */
+function ipv6Groups(address: string): number[] | null {
+  const [body] = address.split("%");
+  const halves = body.split("::");
+  if (halves.length > 2) return null;
+  const parseHalf = (half: string): number[] | null => {
+    if (!half) return [];
+    const parts = half.split(":");
+    const last = parts[parts.length - 1] ?? "";
+    if (last.includes(".")) {
+      const octets = last.split(".").map(Number);
+      if (octets.length !== 4 || octets.some((o) => !Number.isInteger(o) || o < 0 || o > 255)) return null;
+      parts.splice(parts.length - 1, 1, ((octets[0]! << 8) | octets[1]!).toString(16), ((octets[2]! << 8) | octets[3]!).toString(16));
+    }
+    const groups: number[] = [];
+    for (const part of parts) {
+      if (!/^[0-9a-fA-F]{1,4}$/.test(part)) return null;
+      groups.push(Number.parseInt(part, 16));
+    }
+    return groups;
+  };
+  const head = parseHalf(halves[0] ?? "");
+  const tail = halves.length === 2 ? parseHalf(halves[1] ?? "") : [];
+  if (!head || !tail) return null;
+  const missing = 8 - head.length - tail.length;
+  if (missing < 0 || (halves.length === 1 && missing !== 0)) return null;
+  return [...head, ...Array<number>(missing).fill(0), ...tail];
 }
+
+function matchesIpv6Prefix(groups: number[], prefix: string, bits: number): boolean {
+  const base = ipv6Groups(prefix);
+  if (!base) return false;
+  const full = Math.floor(bits / 16);
+  const remainder = bits % 16;
+  for (let i = 0; i < full; i += 1) {
+    if (groups[i] !== base[i]) return false;
+  }
+  if (remainder === 0) return true;
+  const mask = (0xffff << (16 - remainder)) & 0xffff;
+  return (groups[full]! & mask) === (base[full]! & mask);
+}
+
+const IPV6_EMBEDDED_IPV4_PREFIXES: Array<[string, number]> = [
+  ["::ffff:0:0", 96],
+  ["::", 96],
+];
+
+const PRIVATE_IPV6_RANGES: Array<[string, number]> = [
+  ["fc00::", 7], // unique local
+  ["fe80::", 10], // link local
+  ["fec0::", 10], // site local (deprecated)
+  ["64:ff9b::", 96], // NAT64 well-known prefix
+  ["64:ff9b:1::", 48], // NAT64 local-use prefix
+  ["100::", 64], // discard only
+  ["2001::", 32], // Teredo
+  ["2001:db8::", 32], // documentation
+  ["2002::", 16], // 6to4
+];
+
+function isPrivateIPv6(address: string): boolean {
+  const groups = ipv6Groups(address.slice(1, -1).toLowerCase());
+  if (!groups) return true;
+  if (groups.every((group) => group === 0)) return true;
+  if (groups[7] === 1 && groups.slice(0, 7).every((group) => group === 0)) {
+    return true;
+  }
+  for (const [prefix, bits] of IPV6_EMBEDDED_IPV4_PREFIXES) {
+    if (matchesIpv6Prefix(groups, prefix, bits)) {
+      const embedded = `${groups[6]! >> 8}.${groups[6]! & 0xff}.${groups[7]! >> 8}.${groups[7]! & 0xff}`;
+      return isPrivateIPv4(embedded);
+    }
+  }
+  return PRIVATE_IPV6_RANGES.some(([prefix, bits]) => matchesIpv6Prefix(groups, prefix, bits));
+}
+
+// wildcard DNS services that resolve arbitrary names to 127.0.0.1 or LAN IPs
+const WILDCARD_DNS_SUFFIXES = ["localtest.me", "nip.io", "sslip.io"];
 
 export function isPrivateHostname(hostname: string): boolean {
   const host = hostname.toLowerCase().replace(/\.$/, "");
@@ -576,7 +662,8 @@ export function isPrivateHostname(hostname: string): boolean {
     host.endsWith(".local") ||
     host.endsWith(".internal") ||
     host.endsWith(".lan") ||
-    host.endsWith(".home.arpa")
+    host.endsWith(".home.arpa") ||
+    WILDCARD_DNS_SUFFIXES.some((suffix) => host === suffix || host.endsWith(`.${suffix}`))
   ) {
     return true;
   }
@@ -588,6 +675,23 @@ export function isPrivateWebhookAllowed(): boolean {
   const flag = process.env[WEBHOOK_ALLOW_PRIVATE_ENV];
   if (flag === "1" || flag === "true") return true;
   return process.env.NODE_ENV !== "production";
+}
+
+const WEBHOOK_REDACTED_SEGMENT = "\u2022\u2022\u2022\u2022";
+
+/**
+ * Keeps the origin and first path segment of a webhook URL so subscriptions
+ * stay recognizable while bearer secrets in the path are never exposed.
+ */
+export function redactWebhookUrl(url: string): string {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return WEBHOOK_REDACTED_SEGMENT;
+  }
+  const segment = parsed.pathname.split("/").find(Boolean);
+  return `${parsed.origin}/${segment ? `${segment}/` : ""}${WEBHOOK_REDACTED_SEGMENT}`;
 }
 
 export interface WebhookUrlCheck {

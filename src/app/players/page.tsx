@@ -11,6 +11,9 @@ export const metadata: Metadata = {
   title: "Players",
   description:
     "Search the open esports player directory across Age of Empires II, StarCraft II, Counter-Strike 2, Dota 2, and VALORANT. Every profile has a public JSON and Markdown endpoint.",
+  alternates: {
+    canonical: "/players",
+  },
 };
 
 function profileSlugOf(url: string | undefined): string | null {

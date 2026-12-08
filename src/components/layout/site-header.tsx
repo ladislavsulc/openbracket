@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { CommandSearch } from "./command-search";
 
 const NAV_LINKS = [
   { href: "/", label: "Explore" },
@@ -19,6 +21,24 @@ const NAV_LINKS_WIDE = [
 ] as const;
 
 const MOBILE_LINKS = [...NAV_LINKS, ...NAV_LINKS_WIDE];
+
+const NAV_LINK_BASE =
+  "rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-elevated hover:text-chalk";
+const NAV_LINK_IDLE = "text-pewter";
+const NAV_LINK_ACTIVE = "bg-elevated text-chalk";
+
+function isActive(pathname: string, href: string): boolean {
+  if (href === "/") return pathname === "/";
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+function navLinkProps(pathname: string, href: string) {
+  const active = isActive(pathname, href);
+  return {
+    "aria-current": active ? ("page" as const) : undefined,
+    className: `${NAV_LINK_BASE} ${active ? NAV_LINK_ACTIVE : NAV_LINK_IDLE}`,
+  };
+}
 
 function Emblem() {
   return (
@@ -39,11 +59,36 @@ function Emblem() {
 }
 
 export function SiteHeader() {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const menuId = useId();
+  const headerRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      if (!headerRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [open]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-line bg-ground/90 backdrop-blur-md">
+    <header
+      ref={headerRef}
+      className="sticky top-0 z-50 border-b border-line bg-ground/90 backdrop-blur-md"
+    >
       <div className="mx-auto flex h-16 max-w-[1380px] items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
@@ -58,11 +103,7 @@ export function SiteHeader() {
 
         <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
           {NAV_LINKS.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="rounded-md px-3 py-2 text-sm font-medium text-pewter transition-colors hover:bg-elevated hover:text-chalk"
-            >
+            <Link key={link.href} href={link.href} {...navLinkProps(pathname, link.href)}>
               {link.label}
             </Link>
           ))}
@@ -70,7 +111,8 @@ export function SiteHeader() {
             <Link
               key={link.href}
               href={link.href}
-              className="hidden rounded-md px-3 py-2 text-sm font-medium text-pewter transition-colors hover:bg-elevated hover:text-chalk lg:inline-flex"
+              {...navLinkProps(pathname, link.href)}
+              className={`${navLinkProps(pathname, link.href).className} hidden lg:inline-flex`}
             >
               {link.label}
             </Link>
@@ -78,6 +120,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-3">
+          <CommandSearch />
           <Link
             href="/studio"
             className="hidden rounded-md bg-amber px-4 py-2 text-sm font-semibold text-ground transition-colors hover:bg-amber/85 sm:inline-flex"
@@ -109,7 +152,8 @@ export function SiteHeader() {
                 <Link
                   href={link.href}
                   onClick={() => setOpen(false)}
-                  className="block rounded-md px-3 py-2.5 text-sm font-medium text-pewter transition-colors hover:bg-elevated hover:text-chalk"
+                  {...navLinkProps(pathname, link.href)}
+                  className={`block ${navLinkProps(pathname, link.href).className}`}
                 >
                   {link.label}
                 </Link>

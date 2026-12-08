@@ -258,6 +258,61 @@ describe("exportCalendarIcal", () => {
   });
 });
 
+describe("iCal injection hardening", () => {
+  const injected = toRecord(dreamLeagueInput, {
+    name: "Cup\r\nX-Injected: yes\r\nBEGIN:VALARM\r\nTRIGGER:-PT15M",
+    schedule: [
+      {
+        id: "s1\r\nX-Slot-Evil: 1\r\n",
+        dayLabel: "Wednesday 9 December\r\nX-Day-Evil: 1",
+        startsAt: "2026-12-09T15:00:00Z",
+        title: "Semifinal\nX-Title-Evil: 1",
+        stage: "SF\rX-Stage-Evil: 1",
+        bestOf: "BO3\r\nX-BestOf-Evil: 1",
+        streamChannel: "esl\r\nX-Stream-Evil: 1",
+      },
+      { id: "s2\u0000\u000B\u001F\u007F", dayLabel: "Day 2", startsAt: "2026-12-10T15:00:00Z", title: "Final" },
+    ],
+  });
+  const ical = exportTournamentIcal(injected);
+  const propertyLines = ical.split("\r\n").filter((line) => line !== "" && !line.startsWith(" "));
+  const KNOWN_PROPERTIES = new Set([
+    "BEGIN", "END", "VERSION", "PRODID", "CALSCALE", "METHOD", "X-WR-CALNAME",
+    "X-WR-TIMEZONE", "X-WR-CALDESC", "UID", "DTSTAMP", "DTSTART", "DTEND",
+    "DURATION", "SUMMARY", "DESCRIPTION", "LOCATION", "URL", "STATUS", "TRANSP", "CATEGORIES",
+  ]);
+
+  it("cannot inject a second property or component through slot ids, names, or labels", () => {
+    expect(propertyLines.map((line) => line.split(/[:;]/)[0]).every((name) => KNOWN_PROPERTIES.has(name ?? ""))).toBe(true);
+    expect(ical).not.toMatch(/\r\n(?:X-[A-Za-z]+-?[Ee]vil|X-Injected|BEGIN:VALARM|END:VALARM|TRIGGER)/);
+    expect(ical.match(/BEGIN:VEVENT/g)).toHaveLength(2);
+    expect(ical.match(/END:VEVENT/g)).toHaveLength(2);
+    expect(propertyLines.filter((line) => /^(BEGIN|END):VALARM|^TRIGGER/.test(line))).toEqual([]);
+    expect(propertyLines.filter((line) => /^UID:/.test(line))).toHaveLength(2);
+    for (const line of ical.split("\r\n")) {
+      expect(icalOctetLength(line)).toBeLessThanOrEqual(75);
+    }
+  });
+
+  it("strips controls from UID components and escapes text line breaks as literal \\n", () => {
+    const unfolded = ical.replaceAll("\r\n ", "");
+    expect(unfolded).toContain("UID:dreamleague-season-30-s1X-Slot-Evil: 1@openbrackets.org\r\n");
+    expect(unfolded).toContain("UID:dreamleague-season-30-s2@openbrackets.org\r\n");
+    expect(unfolded).toContain("SUMMARY:Cup\\nX-Injected: yes\\nBEGIN:VALARM\\nTRIGGER:-PT15M · Semifinal\\nX-Title-Evil: 1\r\n");
+    expect(unfolded).toContain("LOCATION:https://twitch.tv/esl\\nX-Stream-Evil: 1\r\n");
+    expect(unfolded).toContain(`DESCRIPTION:Cup\\nX-Injected: yes\\nBEGIN:VALARM\\nTRIGGER:-PT15M — Dota 2 · ${injected.computedTier}-Tier (${injected.tierScore}/100)\\nSemifinal\\nX-Title-Evil: 1 · SF\\nX-Stage-Evil: 1 · BO3\\nX-BestOf-Evil: 1\\nPrize pool: US$750\\,000\\n`);
+    expect(ical.replace(/\r\n/g, "")).not.toMatch(/[\r\n]/);
+  });
+
+  it("normalizes every line-break form and drops forbidden controls in escapeIcalText", () => {
+    expect(escapeIcalText("a\r\nb\rc\nd")).toBe("a\\nb\\nc\\nd");
+    expect(escapeIcalText("a\r")).toBe("a\\n");
+    expect(escapeIcalText("x\u0000\u000B\u000C\u000E\u001F\u007Fy\tz")).toBe("xy\tz");
+    expect(escapeIcalText("a\\\r\nb;c,d")).toBe("a\\\\\\nb\\;c\\,d");
+    expect(escapeIcalText("a\u0000\u0008b")).toBe("ab");
+  });
+});
+
 describe("iCal primitives", () => {
   it("escapes TEXT values per RFC 5545", () => {
     expect(escapeIcalText("a,b;c\nd\\e")).toBe("a\\,b\\;c\\nd\\\\e");

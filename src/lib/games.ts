@@ -50,15 +50,15 @@ export const GAMES: Record<GameSlug, GameConfig> = {
     name: "StarCraft II",
     shortName: "SC2",
     genre: "Real-Time Strategy",
-    accent: "#4e9af1",
-    accentSoft: "rgba(78, 154, 241, 0.16)",
+    accent: "#67a9f5",
+    accentSoft: "rgba(103, 169, 245, 0.13)",
     description:
       "High-speed competitive sci-fi RTS powered by global circuit majors, regional qualifiers, and community cups.",
     prizeBenchmarksUsd: { S: 100000, A: 15000, B: 3000, C: 500 },
     homepageWindowDays: { S: 90, A: 45, B: 21, C: 14, Community: 7 },
     officialSite: "https://starcraft2.blizzard.com/",
     statsProviders: [
-      { label: "Aligulac", url: "http://aligulac.com/" },
+      { label: "Aligulac", url: "https://aligulac.com/" },
     ],
   },
   cs2: {
@@ -82,8 +82,8 @@ export const GAMES: Record<GameSlug, GameConfig> = {
     name: "Dota 2",
     shortName: "Dota 2",
     genre: "MOBA",
-    accent: "#e05347",
-    accentSoft: "rgba(224, 83, 71, 0.16)",
+    accent: "#f27468",
+    accentSoft: "rgba(242, 116, 104, 0.12)",
     description:
       "5v5 strategic MOBA featuring massive international LAN brackets, regional leagues, and community tournaments.",
     prizeBenchmarksUsd: { S: 250000, A: 40000, B: 10000, C: 2000 },
@@ -99,8 +99,8 @@ export const GAMES: Record<GameSlug, GameConfig> = {
     name: "VALORANT",
     shortName: "VAL",
     genre: "Tactical FPS",
-    accent: "#ff4655",
-    accentSoft: "rgba(255, 70, 85, 0.16)",
+    accent: "#ff6b78",
+    accentSoft: "rgba(255, 107, 120, 0.12)",
     description:
       "Agent-based tactical shooter spanning international Masters LANs, Challengers circuits, and off-season invitationals.",
     prizeBenchmarksUsd: { S: 200000, A: 30000, B: 7500, C: 1500 },

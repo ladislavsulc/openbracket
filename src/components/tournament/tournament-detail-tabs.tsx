@@ -199,12 +199,14 @@ function BracketPanel({ tournament }: { tournament: TournamentRecord }) {
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="text-lg font-semibold text-chalk">Bracket</h3>
-          <p className="text-sm text-pewter">
-            {tournament.bracket.length} rounds · {matchCount} matches
-            {liveCount > 0 && (
-              <span className="text-crimson"> · {liveCount} live</span>
-            )}
-          </p>
+          {tournament.bracket.length > 0 && (
+            <p className="text-sm text-pewter">
+              {tournament.bracket.length} rounds · {matchCount} matches
+              {liveCount > 0 && (
+                <span className="text-crimson"> · {liveCount} live</span>
+              )}
+            </p>
+          )}
         </div>
         <EmbedCodeDialog
           tournamentSlug={tournament.slug}
@@ -364,14 +366,23 @@ function ParticipantsPanel({ tournament }: { tournament: TournamentRecord }) {
   const confirmedCount = tournament.participants.filter(
     (participant) => participant.confirmed
   ).length;
+  const rosterPending =
+    tournament.participants.length === 0 && tournament.participantCount > 0;
 
   return (
     <div>
       <h3 className="text-lg font-semibold text-chalk">Participants</h3>
       <p className="text-sm text-pewter">
-        {tournament.participants.length} entrants · {confirmedCount} confirmed
-        {tournament.topRankedCount > 0 && (
-          <span> · {tournament.topRankedCount} top-ranked in field</span>
+        {rosterPending ? (
+          `${tournament.participantCount} expected · roster not yet published`
+        ) : (
+          <>
+            {tournament.participants.length} entrants · {confirmedCount}{" "}
+            confirmed
+            {tournament.topRankedCount > 0 && (
+              <span> · {tournament.topRankedCount} top-ranked in field</span>
+            )}
+          </>
         )}
       </p>
 
@@ -715,7 +726,15 @@ export function TournamentDetailTabs({
 }: TournamentDetailTabsProps) {
   const baseId = useId();
   const tabRefs = useRef(new Map<TabKey, HTMLButtonElement>());
-  const [tab, setTab] = useState<TabKey>("bracket");
+  const [tab, setTab] = useState<TabKey>(() =>
+    tournament.bracket.length > 0
+      ? "bracket"
+      : tournament.schedule.length > 0
+        ? "schedule"
+        : tournament.participants.length > 0
+          ? "participants"
+          : "bracket"
+  );
 
   const tabs: TabDefinition[] = [
     { key: "bracket", label: "Bracket", icon: GitFork },

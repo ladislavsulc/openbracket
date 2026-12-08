@@ -47,6 +47,29 @@ const SLUG_SCHEMA: Schema = {
   maxLength: 96,
 };
 
+const PLAYER_SLUG_SCHEMA: Schema = {
+  type: "string",
+  pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+  minLength: 1,
+  maxLength: 64,
+};
+
+const ID_SCHEMA: Schema = {
+  type: "string",
+  pattern: "^[A-Za-z0-9._-]+$",
+  minLength: 1,
+  maxLength: 80,
+};
+
+const ISO_DATE_SCHEMA: Schema = {
+  type: "string",
+  format: "date",
+  pattern: "^\\d{4}-\\d{2}-\\d{2}$",
+  description: "Calendar date in YYYY-MM-DD form.",
+};
+
+const URL_SCHEMA = { type: "string", maxLength: 2000 };
+
 const slugPath: Schema = {
   name: "slug",
   in: "path",
@@ -73,17 +96,22 @@ const tournamentInputProperties: Schema = {
   game: enumOf(GAMES_ENUM),
   gameVersion: { type: "string", maxLength: 80 },
   summary: { type: "string", minLength: 10, maxLength: 1000 },
-  location: { type: "string", default: "Online" },
+  location: { type: "string", maxLength: 160, default: "Online" },
   isLan: { type: "boolean", default: false },
   organizerSlug: { type: "string" },
   organizers: { type: "array", items: { type: "string" }, minItems: 1 },
   casters: { type: "array", items: { type: "string" }, default: [] },
   admins: { type: "array", items: { type: "string" }, default: [] },
-  logoSvg: { type: "string" },
-  logoUrl: { type: "string" },
-  accentColor: { type: "string" },
-  startDate: { type: "string", minLength: 8 },
-  endDate: { type: "string", minLength: 8 },
+  logoSvg: {
+    type: "string",
+    maxLength: 200000,
+    description:
+      "Inline SVG logo. Must be a single <svg> document built only from svg, g, path, circle, ellipse, rect, line, polyline, polygon, defs, linearGradient, radialGradient, stop, clipPath, mask, title, and desc. Scripts, styles, event handlers, external references, and active content are rejected.",
+  },
+  logoUrl: URL_SCHEMA,
+  accentColor: { type: "string", maxLength: 32 },
+  startDate: ISO_DATE_SCHEMA,
+  endDate: { ...ISO_DATE_SCHEMA, description: "Must be on or after startDate." },
   status: { type: "string", enum: STATUS_ENUM, default: "upcoming" },
   format: {
     type: "string",
@@ -100,9 +128,9 @@ const tournamentInputProperties: Schema = {
   prizePoolUsd: { type: "number", minimum: 0, default: 0 },
   crowdfundingEnabled: { type: "boolean", default: false },
   crowdfundingGoalUsd: { type: "number", minimum: 0 },
-  participants: { type: "array", items: ref("Participant"), default: [] },
-  bracket: { type: "array", items: ref("BracketRound"), default: [] },
-  schedule: { type: "array", items: ref("ScheduleSlot"), default: [] },
+  participants: { type: "array", items: ref("Participant"), maxItems: 512, default: [] },
+  bracket: { type: "array", items: ref("BracketRound"), maxItems: 16, default: [] },
+  schedule: { type: "array", items: ref("ScheduleSlot"), maxItems: 256, default: [] },
   mapPool: { type: "array", items: ref("MapPoolItem"), default: [] },
   prizeDistribution: { type: "array", items: ref("PrizeDistributionRow"), default: [] },
   specialRules: { type: "array", items: { type: "string" }, default: [] },
@@ -134,6 +162,13 @@ const schemas: Schema = {
           "validation_error",
           "immutable_slug",
           "invalid_webhook_url",
+          "payload_too_large",
+          "invalid_liquipedia_url",
+          "empty_wikitext",
+          "upstream_error",
+          "upstream_rate_limited",
+          "upstream_unavailable",
+          "upstream_timeout",
           "not_found",
           "conflict",
           "internal_error",
@@ -200,16 +235,16 @@ const schemas: Schema = {
     type: "object",
     required: ["id", "roundId", "order", "entrantA", "entrantB"],
     properties: {
-      id: { type: "string" },
-      roundId: { type: "string" },
+      id: ID_SCHEMA,
+      roundId: ID_SCHEMA,
       order: { type: "number" },
       bestOf: { type: "number" },
       scheduledAt: { type: "string" },
       status: { type: "string", enum: ["pending", "live", "completed"] },
       entrantA: ref("Entrant"),
       entrantB: ref("Entrant"),
-      nextMatchId: { type: "string" },
-      streamUrl: { type: "string" },
+      nextMatchId: ID_SCHEMA,
+      streamUrl: URL_SCHEMA,
       note: { type: "string" },
     },
   },
@@ -228,7 +263,7 @@ const schemas: Schema = {
     type: "object",
     required: ["id", "title", "matches"],
     properties: {
-      id: { type: "string" },
+      id: ID_SCHEMA,
       title: { type: "string" },
       dateLabel: { type: "string" },
       bestOf: { type: "number" },
@@ -239,7 +274,7 @@ const schemas: Schema = {
     type: "object",
     required: ["id", "dayLabel", "startsAt", "title"],
     properties: {
-      id: { type: "string" },
+      id: ID_SCHEMA,
       dayLabel: { type: "string" },
       startsAt: { type: "string" },
       endsAt: { type: "string" },
@@ -272,18 +307,19 @@ const schemas: Schema = {
   ExternalLinks: {
     type: "object",
     properties: {
-      website: { type: "string" },
-      matcherinoId: { type: "string" },
-      matcherinoUrl: { type: "string" },
-      twitch: { type: "string" },
-      youtube: { type: "string" },
-      discord: { type: "string" },
-      liquipediaUrl: { type: "string" },
-      rulebookUrl: { type: "string" },
+      website: URL_SCHEMA,
+      matcherinoId: { type: "string", maxLength: 64 },
+      matcherinoUrl: URL_SCHEMA,
+      twitch: { type: "string", maxLength: 200 },
+      youtube: URL_SCHEMA,
+      discord: URL_SCHEMA,
+      liquipediaUrl: URL_SCHEMA,
+      rulebookUrl: URL_SCHEMA,
     },
   },
   TournamentInput: {
     type: "object",
+    description: "Full tournament payload. endDate must be on or after startDate.",
     required: ["slug", "name", "game", "summary", "organizerSlug", "organizers", "startDate", "endDate"],
     properties: tournamentInputProperties,
   },
@@ -363,6 +399,75 @@ const schemas: Schema = {
       },
     ],
   },
+  PlayerLinks: {
+    type: "object",
+    properties: {
+      website: URL_SCHEMA,
+      twitch: { type: "string", maxLength: 200, description: "Handle or full URL." },
+      youtube: URL_SCHEMA,
+      x: URL_SCHEMA,
+      statsUrl: URL_SCHEMA,
+      statsLabel: { type: "string", maxLength: 80 },
+    },
+  },
+  PlayerInput: {
+    type: "object",
+    description: "Player profile. Unknown fields are ignored.",
+    required: ["slug", "name", "game", "country", "countryName", "region", "bio"],
+    properties: {
+      slug: PLAYER_SLUG_SCHEMA,
+      name: { type: "string", minLength: 1, maxLength: 80 },
+      fullName: { type: "string", maxLength: 120 },
+      game: enumOf(GAMES_ENUM),
+      country: { type: "string", minLength: 2, maxLength: 4, description: "ISO 3166-1 alpha-2 or similar short code." },
+      countryName: { type: "string", minLength: 2, maxLength: 80 },
+      region: { type: "string", minLength: 2, maxLength: 60 },
+      team: { type: "string", maxLength: 80 },
+      role: { type: "string", maxLength: 80 },
+      bio: { type: "string", minLength: 10, maxLength: 1000 },
+      achievements: { type: "array", items: { type: "string", maxLength: 300 }, maxItems: 50, default: [] },
+      earningsUsd: { type: "number", minimum: 0 },
+      avatarUrl: URL_SCHEMA,
+      links: { ...ref("PlayerLinks"), description: "External profile links." },
+    },
+  },
+  Player: {
+    allOf: [
+      ref("PlayerInput"),
+      {
+        type: "object",
+        required: ["createdAt", "updatedAt"],
+        properties: { createdAt: { type: "string" }, updatedAt: { type: "string" } },
+      },
+    ],
+  },
+  PlayerAppearance: {
+    type: "object",
+    description: "One tournament the player is entered in, with every bracket match that names them.",
+    required: ["slug", "name", "game", "startDate", "endDate", "status", "tier", "prizePoolUsd", "seed", "region", "confirmed", "matches"],
+    properties: {
+      slug: SLUG_SCHEMA,
+      name: { type: "string" },
+      game: enumOf(GAMES_ENUM),
+      startDate: ISO_DATE_SCHEMA,
+      endDate: ISO_DATE_SCHEMA,
+      status: { type: "string", enum: STATUS_ENUM },
+      tier: enumOf(TIER_ENUM),
+      prizePoolUsd: { type: "number" },
+      seed: { type: ["string", "null"] },
+      region: { type: ["string", "null"] },
+      confirmed: { type: "boolean" },
+      matches: { type: "array", items: ref("BracketMatch") },
+    },
+  },
+  PlayerDetail: {
+    type: "object",
+    required: ["player", "tournaments"],
+    properties: {
+      player: ref("Player"),
+      tournaments: { type: "array", items: ref("PlayerAppearance") },
+    },
+  },
   Game: {
     type: "object",
     required: ["slug", "name", "shortName", "genre", "prizeBenchmarksUsd", "homepageWindowDays", "tournamentCount"],
@@ -397,8 +502,8 @@ const schemas: Schema = {
     required: ["game", "startDate", "endDate"],
     properties: {
       game: enumOf(GAMES_ENUM),
-      startDate: { type: "string", minLength: 8 },
-      endDate: { type: "string", minLength: 8 },
+      startDate: ISO_DATE_SCHEMA,
+      endDate: ISO_DATE_SCHEMA,
       status: { type: "string", enum: STATUS_ENUM, default: "upcoming" },
       prizePoolUsd: { type: "number", minimum: 0, default: 0 },
       participantCount: { type: "number", minimum: 2, maximum: 512, default: 16 },
@@ -422,9 +527,17 @@ const schemas: Schema = {
   },
   LiquipediaImportRequest: {
     type: "object",
-    required: ["wikitext"],
+    description:
+      "Provide either wikitext or a liquipedia.net page URL. When both are sent, the wikitext fetched from the URL is used.",
     properties: {
-      wikitext: { type: "string", minLength: 1, maxLength: 200000 },
+      wikitext: { type: "string", minLength: 1, maxLength: 200000, description: "Raw {{Infobox league}} wikitext." },
+      url: {
+        type: "string",
+        format: "uri",
+        maxLength: 500,
+        description:
+          "liquipedia.net tournament page for ageofempires, starcraft2, counterstrike, dota2, or valorant. The page wikitext is fetched with a 10s timeout.",
+      },
       gameFallback: enumOf(GAMES_ENUM),
     },
   },
@@ -437,14 +550,19 @@ const schemas: Schema = {
       detectedTemplates: { type: "array", items: { type: "string" } },
       rawFieldsCount: { type: "number" },
       tierEvaluation: ref("TierEvaluation"),
+      wikitext: { type: "string", description: "Raw wikitext fetched from Liquipedia; only present when a url was supplied." },
+      sourceUrl: { type: "string", format: "uri", description: "Canonical liquipedia.net URL; only present when a url was supplied." },
+      resolvedTitle: { type: "string", description: "Liquipedia page title; only present when a url was supplied." },
     },
   },
   Webhook: {
     type: "object",
     required: ["id", "url", "events", "active", "createdAt"],
+    description:
+      "Subscription record. GET /api/v1/webhooks redacts url to the origin plus first path segment (…/••••) so bearer secrets are never exposed; POST returns the full url.",
     properties: {
       id: { type: "string" },
-      url: { type: "string" },
+      url: { type: "string", description: "Full URL on registration; redacted when listed." },
       events: { type: "array", items: enumOf(WEBHOOK_EVENT_ENUM) },
       gameFilter: { type: ["string", "null"] },
       active: { type: "boolean" },
@@ -484,6 +602,7 @@ const schemas: Schema = {
 
 const tags = [
   { name: "tournaments", description: "Tournament directory, detail, edits, and exports." },
+  { name: "players", description: "Player directory, profiles, and tournament history." },
   { name: "calendar", description: "RFC 5545 iCal subscription feeds." },
   { name: "games", description: "Supported games and live tournament counts." },
   { name: "rules", description: "Tier and homepage visibility evaluation." },
@@ -525,6 +644,7 @@ const paths: Record<string, Record<string, unknown>> = {
         201: jsonResponse("Created. Location header points at the new resource.", ref("Tournament")),
         400: errorResponse("Validation failed or JSON is malformed."),
         409: errorResponse("A tournament with the same slug already exists."),
+        413: errorResponse("Request body exceeds 1 MB."),
       },
     },
   },
@@ -565,6 +685,7 @@ const paths: Record<string, Record<string, unknown>> = {
         200: jsonResponse("Updated tournament.", ref("Tournament")),
         400: errorResponse("Validation failed, unknown field, or slug change attempted."),
         404: notFound,
+        413: errorResponse("Request body exceeds 1 MB."),
       },
     },
     delete: {
@@ -610,6 +731,76 @@ const paths: Record<string, Record<string, unknown>> = {
           },
         },
         400: errorResponse("Unknown format."),
+        404: notFound,
+      },
+    },
+  },
+  "/api/v1/players": {
+    get: {
+      tags: ["players"],
+      summary: "List players",
+      description: "Every player profile sorted by name.",
+      parameters: [
+        queryParam("game", enumOf(GAMES_ENUM), "Filter by game slug."),
+        queryParam("region", { type: "string" }, "Exact region match, case-insensitive (e.g. Europe, The World)."),
+        queryParam("q", { type: "string" }, "Search name, slug, and full name."),
+      ],
+      responses: {
+        200: jsonResponse("Players.", {
+          type: "object",
+          required: ["count", "players"],
+          properties: { count: { type: "number" }, players: { type: "array", items: ref("Player") } },
+        }),
+        400: errorResponse("Unknown filter value."),
+      },
+    },
+    post: {
+      tags: ["players"],
+      summary: "Create or update a player",
+      description:
+        "Upserts the profile by slug: 201 with a Location header when the slug is new, 200 when an existing profile was replaced.",
+      requestBody: jsonBody("Player profile.", ref("PlayerInput")),
+      responses: {
+        200: jsonResponse("Existing profile updated.", ref("Player")),
+        201: jsonResponse("Profile created.", ref("Player")),
+        400: errorResponse("Validation failed or JSON is malformed."),
+        413: errorResponse("Request body exceeds 1 MB."),
+      },
+    },
+  },
+  "/api/v1/players/{slug}": {
+    parameters: [
+      {
+        name: "slug",
+        in: "path",
+        required: true,
+        schema: PLAYER_SLUG_SCHEMA,
+        description: "Lowercase kebab-case player slug.",
+      },
+    ],
+    get: {
+      tags: ["players"],
+      summary: "Get a player",
+      description:
+        "Returns the profile with its tournament appearances and matches. Send `Accept: text/markdown` or `?format=markdown` to receive an agent-friendly Markdown dossier instead of JSON.",
+      parameters: [
+        {
+          name: "Accept",
+          in: "header",
+          required: false,
+          schema: { type: "string", enum: ["application/json", "text/markdown"] },
+          description: "Content negotiation. Responses carry `Vary: Accept`.",
+        },
+        queryParam("format", enumOf(["markdown"]), "Force the Markdown dossier, e.g. for a plain browser link."),
+      ],
+      responses: {
+        200: {
+          description: "Player detail as JSON, or Markdown when requested.",
+          content: {
+            "application/json": { schema: ref("PlayerDetail") },
+            "text/markdown": { example: "# TheViper (AoE2)\n" },
+          },
+        },
         404: notFound,
       },
     },
@@ -661,11 +852,17 @@ const paths: Record<string, Record<string, unknown>> = {
       tags: ["import"],
       summary: "Convert Liquipedia wikitext",
       description:
-        "Parses `{{Infobox league}}` wikitext into a structured tournament draft and previews its tier score. Nothing is saved.",
-      requestBody: jsonBody("Wikitext payload.", ref("LiquipediaImportRequest")),
+        "Parses `{{Infobox league}}` wikitext into a structured tournament draft and previews its tier score. Nothing is saved. Send `wikitext` directly, or a `url` on liquipedia.net to have the page wikitext fetched (10s timeout) and returned alongside the draft.",
+      requestBody: jsonBody("Wikitext or page URL.", ref("LiquipediaImportRequest")),
       responses: {
         200: jsonResponse("Parsed draft.", ref("LiquipediaImportResponse")),
-        400: errorResponse("Validation failed."),
+        400: errorResponse("Validation failed or the url is not a supported liquipedia.net page."),
+        404: errorResponse("The Liquipedia page does not exist."),
+        413: errorResponse("Request body exceeds 1 MB."),
+        422: errorResponse("The page exists but returned no wikitext."),
+        502: errorResponse("Liquipedia returned an error or an unreadable response."),
+        503: errorResponse("Liquipedia is rate-limiting or cooling down."),
+        504: errorResponse("Liquipedia did not respond within 10 seconds."),
       },
     },
   },
@@ -690,6 +887,8 @@ const paths: Record<string, Record<string, unknown>> = {
     get: {
       tags: ["webhooks"],
       summary: "List webhook subscriptions",
+      description:
+        "Returns every subscription with its url redacted to the origin plus first path segment (…/••••). Register a webhook to receive the full url.",
       responses: {
         200: jsonResponse("Subscriptions.", {
           type: "object",
@@ -704,8 +903,33 @@ const paths: Record<string, Record<string, unknown>> = {
         "Registers an HTTPS endpoint for one or more events. Deliveries POST a WebhookDelivery body with a 3s timeout and are not retried.",
       requestBody: jsonBody("Subscription request.", ref("WebhookRegisterRequest")),
       responses: {
-        201: jsonResponse("Registered.", ref("WebhookRegisterResponse")),
+        201: jsonResponse("Registered. The full url is returned once, here.", ref("WebhookRegisterResponse")),
         400: errorResponse("Validation failed or URL is not an allowed public HTTPS endpoint."),
+        413: errorResponse("Request body exceeds 1 MB."),
+      },
+    },
+  },
+  "/api/v1/webhooks/{id}": {
+    parameters: [
+      {
+        name: "id",
+        in: "path",
+        required: true,
+        schema: { type: "string" },
+        description: "Webhook id returned by POST /api/v1/webhooks.",
+      },
+    ],
+    delete: {
+      tags: ["webhooks"],
+      summary: "Delete a webhook subscription",
+      description: "Unregisters the endpoint. No further deliveries are attempted.",
+      responses: {
+        200: jsonResponse("Deleted.", {
+          type: "object",
+          required: ["deleted", "id"],
+          properties: { deleted: { type: "boolean" }, id: { type: "string" } },
+        }),
+        404: errorResponse("Webhook not found."),
       },
     },
   },

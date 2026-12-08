@@ -1,6 +1,14 @@
 "use client";
 
-import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import {
   CalendarClock,
   ChevronDown,
@@ -812,6 +820,33 @@ function Segmented<T extends string>({
   options: readonly { value: T; label: string }[];
 }) {
   const labelId = useId();
+  const buttonRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const activeIndex = Math.max(
+    0,
+    options.findIndex((option) => option.value === value)
+  );
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    let nextIndex = activeIndex;
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+      nextIndex = (activeIndex + 1) % options.length;
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+      nextIndex = (activeIndex - 1 + options.length) % options.length;
+    } else if (event.key === "Home") {
+      nextIndex = 0;
+    } else if (event.key === "End") {
+      nextIndex = options.length - 1;
+    } else {
+      return;
+    }
+    event.preventDefault();
+    const target = options[nextIndex];
+    if (target) {
+      onChange(target.value);
+      buttonRefs.current[nextIndex]?.focus();
+    }
+  };
+
   return (
     <div>
       <p id={labelId} className="mb-2 text-sm font-medium text-[#f3f1ea]">
@@ -820,16 +855,21 @@ function Segmented<T extends string>({
       <div
         role="radiogroup"
         aria-labelledby={labelId}
+        onKeyDown={handleKeyDown}
         className="grid grid-cols-4 overflow-hidden rounded-sm border border-[#263042]"
       >
-        {options.map((option) => {
+        {options.map((option, index) => {
           const active = option.value === value;
           return (
             <button
               key={option.value}
+              ref={(el) => {
+                buttonRefs.current[index] = el;
+              }}
               type="button"
               role="radio"
               aria-checked={active}
+              tabIndex={active ? 0 : -1}
               onClick={() => onChange(option.value)}
               className={`px-2 py-2 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#38bdf8] ${
                 active

@@ -5,7 +5,9 @@ import { listPlayers } from "@/db/players-repository";
 
 export const dynamic = "force-dynamic";
 
-const BASE = "https://openbrackets.org";
+const BASE = (
+  process.env.NEXT_PUBLIC_SITE_URL || "https://openbrackets.org"
+).replace(/\/+$/, "");
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [tournaments, players] = await Promise.all([
@@ -17,8 +19,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE}/`, changeFrequency: "hourly", priority: 1 },
     { url: `${BASE}/players`, changeFrequency: "daily", priority: 0.9 },
     { url: `${BASE}/rules`, changeFrequency: "weekly", priority: 0.8 },
-    { url: `${BASE}/studio`, changeFrequency: "weekly", priority: 0.8 },
-    { url: `${BASE}/import`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${BASE}/organizers`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${BASE}/api-docs`, changeFrequency: "weekly", priority: 0.7 },
   ];

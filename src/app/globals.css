@@ -34,6 +34,13 @@
   --radius-card: 10px;
 }
 
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--amber);
+    outline-offset: 2px;
+  }
+}
+
 html {
   color-scheme: dark;
   scroll-behavior: smooth;
@@ -49,12 +56,6 @@ body {
 ::selection {
   background-color: color-mix(in srgb, var(--amber) 35%, transparent);
   color: var(--chalk);
-}
-
-:focus-visible {
-  outline: 2px solid var(--amber);
-  outline-offset: 2px;
-  border-radius: 4px;
 }
 
 * {
