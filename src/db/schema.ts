@@ -1,4 +1,4 @@
-import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { integer, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 export const organizers = sqliteTable("organizers", {
   slug: text("slug").primaryKey(),
@@ -60,7 +60,7 @@ export const tournaments = sqliteTable("tournaments", {
     .notNull()
     .default(false),
   computedTier: text("computed_tier").notNull().default("B"),
-  tierScore: integer("tier_score").notNull().default(0),
+  tierScore: real("tier_score").notNull().default(0),
   createdAt: text("created_at").notNull(),
   updatedAt: text("updated_at").notNull(),
 });

@@ -1,0 +1,37 @@
+import { TournamentExplorer } from "@/components/home/tournament-explorer";
+import { listTournaments } from "@/db/repository";
+import { isGameSlug } from "@/lib/games";
+import { evaluateHomepageVisibility } from "@/lib/rules/homepage-visibility";
+import { calculateTier } from "@/lib/rules/tier-calculator";
+
+export const dynamic = "force-dynamic";
+
+interface HomePageProps {
+  searchParams: Promise<{ game?: string }>;
+}
+
+export default async function HomePage({ searchParams }: HomePageProps) {
+  const [{ game }, tournaments] = await Promise.all([
+    searchParams,
+    listTournaments(),
+  ]);
+
+  const items = tournaments.map((tournament) => {
+    const tier = calculateTier(tournament);
+    const visibility = evaluateHomepageVisibility({
+      game: tournament.game,
+      tier: tier.tier,
+      startDate: tournament.startDate,
+      endDate: tournament.endDate,
+      status: tournament.status,
+    });
+    return { tournament, tier, visibility };
+  });
+
+  return (
+    <TournamentExplorer
+      items={items}
+      initialGame={game && isGameSlug(game) ? game : undefined}
+    />
+  );
+}

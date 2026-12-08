@@ -13,7 +13,9 @@ function ensureDataDir(url: string): void {
   if (!url.startsWith("file:")) return;
   const filePath = url.slice("file:".length);
   if (filePath === ":memory:") return;
-  const dir = path.dirname(path.resolve(process.cwd(), filePath));
+  const dir = path.dirname(
+    path.resolve(/*turbopackIgnore: true*/ process.cwd(), filePath)
+  );
   fs.mkdirSync(dir, { recursive: true });
 }
 
@@ -82,7 +84,7 @@ async function bootstrapDatabase(): Promise<void> {
       links_json TEXT NOT NULL DEFAULT '{}',
       verified_organizer INTEGER NOT NULL DEFAULT 0,
       computed_tier TEXT NOT NULL DEFAULT 'B',
-      tier_score INTEGER NOT NULL DEFAULT 0,
+      tier_score REAL NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL
     );

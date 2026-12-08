@@ -1,0 +1,67 @@
+import { z } from "zod";
+import { createWebhook, listWebhooks } from "@/db/repository";
+import {
+  WEBHOOK_EVENTS,
+  WEBHOOK_SIGNATURE_HEADER,
+  apiError,
+  apiJson,
+  checkWebhookUrl,
+  getWebhookSecret,
+  internalErrorResponse,
+  optionsResponse,
+  parseJsonBody,
+  validationErrorResponse,
+} from "@/lib/integrations/external-sync";
+import { GAME_SLUGS } from "@/lib/types";
+
+const registerBodySchema = z
+  .object({
+    url: z.string().trim().url(),
+    events: z.array(z.enum(WEBHOOK_EVENTS)).min(1).max(10),
+    gameFilter: z.enum(GAME_SLUGS).nullable().optional(),
+  })
+  .strict();
+
+export async function GET() {
+  try {
+    const webhooks = await listWebhooks();
+    return apiJson({ count: webhooks.length, webhooks });
+  } catch (error) {
+    return internalErrorResponse(error);
+  }
+}
+
+export async function POST(request: Request) {
+  const body = await parseJsonBody(request);
+  if (!body.ok) return body.response;
+
+  const parsed = registerBodySchema.safeParse(body.data);
+  if (!parsed.success) return validationErrorResponse(parsed.error);
+
+  const urlCheck = checkWebhookUrl(parsed.data.url);
+  if (!urlCheck.ok) {
+    return apiError(400, "invalid_webhook_url", urlCheck.reason ?? "Invalid webhook URL.");
+  }
+
+  try {
+    const webhook = await createWebhook({
+      url: parsed.data.url,
+      events: parsed.data.events,
+      gameFilter: parsed.data.gameFilter ?? null,
+    });
+    return apiJson(
+      {
+        webhook,
+        signatureHeader: WEBHOOK_SIGNATURE_HEADER,
+        signatureEnabled: Boolean(getWebhookSecret()),
+      },
+      { status: 201 }
+    );
+  } catch (error) {
+    return internalErrorResponse(error);
+  }
+}
+
+export async function OPTIONS() {
+  return optionsResponse("GET, POST, OPTIONS");
+}

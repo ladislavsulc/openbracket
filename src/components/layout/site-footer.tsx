@@ -1,0 +1,61 @@
+import Link from "next/link";
+
+const FOOTER_COLUMNS = [
+  {
+    title: "Platform",
+    links: [
+      { href: "/rules", label: "Tier & Visibility Rules" },
+      { href: "/import", label: "Import Tournaments" },
+      { href: "/organizers", label: "Organizer Directory" },
+    ],
+  },
+  {
+    title: "Open Data",
+    links: [
+      { href: "/api-docs", label: "API Reference" },
+      { href: "/llms.txt", label: "llms.txt" },
+      { href: "/api/v1/calendar.ics", label: "Calendar (.ics)" },
+    ],
+  },
+] as const;
+
+export function SiteFooter() {
+  return (
+    <footer className="border-t border-line bg-surface">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-3 lg:px-8">
+        <div>
+          <p className="font-display text-lg font-semibold text-chalk">
+            OpenBracket
+          </p>
+          <p className="mt-2 max-w-xs text-sm leading-relaxed text-meta">
+            An open-source esports encyclopedia with transparent, deterministic
+            tier rules. No wikitext, no editorial gatekeeping.
+          </p>
+          <p className="mt-4 font-mono text-xs text-meta">
+            MIT License · Open Source
+          </p>
+        </div>
+
+        {FOOTER_COLUMNS.map((column) => (
+          <nav key={column.title} aria-label={column.title}>
+            <p className="text-xs font-semibold tracking-wider text-pewter uppercase">
+              {column.title}
+            </p>
+            <ul className="mt-3 space-y-2">
+              {column.links.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="text-sm text-meta transition-colors hover:text-chalk"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
+      </div>
+    </footer>
+  );
+}
