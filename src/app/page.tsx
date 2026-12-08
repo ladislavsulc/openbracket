@@ -17,11 +17,11 @@ export const metadata: Metadata = {
 };
 
 interface HomePageProps {
-  searchParams: Promise<{ game?: string }>;
+  searchParams: Promise<{ game?: string; view?: string }>;
 }
 
 export default async function HomePage({ searchParams }: HomePageProps) {
-  const [{ game }, tournaments] = await Promise.all([
+  const [{ game, view }, tournaments] = await Promise.all([
     searchParams,
     listTournaments(),
   ]);
@@ -42,6 +42,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     <TournamentExplorer
       items={items}
       initialGame={game && isGameSlug(game) ? game : undefined}
+      initialView={view === "table" ? "table" : view === "cards" ? "cards" : undefined}
     />
   );
 }

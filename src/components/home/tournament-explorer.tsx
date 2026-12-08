@@ -5,6 +5,8 @@ import {
   CalendarPlus,
   Code,
   ExternalLink,
+  LayoutGrid,
+  List,
   MapPin,
   Search,
   SearchX,
@@ -24,11 +26,20 @@ import type {
   BracketMatch,
   GameSlug,
   Tier,
-  TierEvaluation,
   TournamentRecord,
   TournamentStatus,
-  VisibilityEvaluation,
 } from "@/lib/types";
+import { TournamentTable } from "./tournament-table";
+import {
+  type ExplorerItem,
+  type ExplorerView,
+  formatDateRange,
+  formatLocationLabel,
+  formatUsd,
+  STATUS_LABELS,
+  STATUS_STYLES,
+  VIEW_STORAGE_KEY,
+} from "./tournament-format";
 
 const CONTAINER = "mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-8";
 
@@ -42,75 +53,80 @@ type StatusFilter = TournamentStatus | typeof ALL_STATUSES;
 
 const TIER_FILTERS: Tier[] = ["S", "A", "B", "C", "Community"];
 const STATUS_FILTERS: TournamentStatus[] = ["live", "upcoming", "completed"];
-const STATUS_LABELS: Record<TournamentStatus, string> = {
-  upcoming: "Upcoming",
-  live: "Live",
-  completed: "Completed",
-  cancelled: "Cancelled",
-};
 const STATUS_RANK: Record<TournamentStatus, number> = {
   live: 0,
   upcoming: 1,
   completed: 2,
   cancelled: 3,
 };
-const STATUS_STYLES: Record<TournamentStatus, string> = {
-  live: "border-crimson/50 bg-crimson/15 text-[#ff7a80]",
-  upcoming: "border-ice/50 bg-ice/15 text-ice",
-  completed: "border-line bg-elevated text-pewter",
-  cancelled: "border-line bg-elevated text-meta",
-};
-
-export interface ExplorerItem {
-  tournament: TournamentRecord;
-  tier: TierEvaluation;
-  visibility: VisibilityEvaluation;
-}
+const DEFAULT_VIEW: ExplorerView = "cards";
 
 export interface TournamentExplorerProps {
   items: ExplorerItem[];
   initialGame?: GameSlug;
+  initialView?: ExplorerView;
+}
+
+interface ViewOption {
+  view: ExplorerView;
+  label: string;
+  icon: typeof LayoutGrid;
+}
+
+const VIEW_OPTIONS: ViewOption[] = [
+  { view: "cards", label: "Cards", icon: LayoutGrid },
+  { view: "table", label: "Table", icon: List },
+];
+
+function readStoredView(): ExplorerView | null {
+  try {
+    const stored = window.localStorage.getItem(VIEW_STORAGE_KEY);
+    return stored === "table" || stored === "cards" ? stored : null;
+  } catch {
+    return null;
+  }
+}
+
+function ViewSwitcher({
+  view,
+  onChange,
+}: {
+  view: ExplorerView;
+  onChange: (view: ExplorerView) => void;
+}) {
+  return (
+    <div
+      role="group"
+      aria-label="Tournament view"
+      className="inline-flex shrink-0 items-center rounded-lg border border-line bg-ground/70 p-0.5"
+    >
+      {VIEW_OPTIONS.map((option) => {
+        const active = view === option.view;
+        const Icon = option.icon;
+        return (
+          <button
+            key={option.view}
+            type="button"
+            aria-pressed={active}
+            onClick={() => onChange(option.view)}
+            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+              active
+                ? "bg-elevated text-chalk shadow-sm ring-1 ring-amber/40"
+                : "text-pewter hover:text-chalk"
+            }`}
+          >
+            <Icon className="size-3.5" aria-hidden="true" />
+            {option.label}
+          </button>
+        );
+      })}
+    </div>
+  );
 }
 
 interface LiveMatchPreview {
   match: BracketMatch;
   roundTitle: string;
-}
-
-const usd = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  maximumFractionDigits: 0,
-});
-
-function formatUsd(value: number): string {
-  return usd.format(value);
-}
-
-function formatDay(iso: string): string {
-  const parsed = new Date(`${iso.slice(0, 10)}T00:00:00Z`);
-  if (Number.isNaN(parsed.getTime())) {
-    return iso;
-  }
-  return parsed.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  });
-}
-
-function formatYear(iso: string): string {
-  return iso.slice(0, 4);
-}
-
-function formatDateRange(start: string, end: string): string {
-  if (start === end) {
-    return `${formatDay(start)}, ${formatYear(start)}`;
-  }
-  const sameYear = formatYear(start) === formatYear(end);
-  return sameYear
-    ? `${formatDay(start)} – ${formatDay(end)}, ${formatYear(end)}`
-    : `${formatDay(start)}, ${formatYear(start)} – ${formatDay(end)}, ${formatYear(end)}`;
 }
 
 function compareItems(a: ExplorerItem, b: ExplorerItem): number {
@@ -308,13 +324,6 @@ function Logo({ tournament }: { tournament: TournamentRecord }) {
       size="sm"
     />
   );
-}
-
-function formatLocationLabel(location: string, isLan: boolean): string {
-  if (isLan) {
-    return location.replace(/\s*\(LAN\)\s*$/i, "").trim();
-  }
-  return location;
 }
 
 function formatEventCount(count: number): string {
@@ -554,17 +563,34 @@ function LiveSpotlight({ liveItems }: { liveItems: ExplorerItem[] }) {
 export function TournamentExplorer({
   items,
   initialGame,
+  initialView,
 }: TournamentExplorerProps) {
   const [lastInitialGame, setLastInitialGame] = useState(initialGame);
   const [game, setGame] = useState<GameFilter>(initialGame ?? ALL_GAMES);
   const [tier, setTier] = useState<TierFilter>(ALL_TIERS);
   const [status, setStatus] = useState<StatusFilter>(ALL_STATUSES);
   const [query, setQuery] = useState("");
+  const [lastInitialView, setLastInitialView] = useState(initialView);
+  const [view, setView] = useState<ExplorerView>(initialView ?? DEFAULT_VIEW);
 
   if (initialGame !== lastInitialGame) {
     setLastInitialGame(initialGame);
     setGame(initialGame ?? ALL_GAMES);
   }
+
+  if (initialView !== lastInitialView) {
+    setLastInitialView(initialView);
+    setView(initialView ?? DEFAULT_VIEW);
+  }
+
+  useEffect(() => {
+    if (initialView === undefined) {
+      const stored = readStoredView();
+      if (stored) {
+        setView(stored);
+      }
+    }
+  }, [initialView]);
 
   useEffect(() => {
     const url = new URL(window.location.href);
@@ -575,6 +601,22 @@ export function TournamentExplorer({
     }
     window.history.replaceState(null, "", url);
   }, [game]);
+
+  function selectView(next: ExplorerView) {
+    setView(next);
+    try {
+      window.localStorage.setItem(VIEW_STORAGE_KEY, next);
+    } catch {
+      // Storage can be unavailable (private mode, blocked); the view still switches.
+    }
+    const url = new URL(window.location.href);
+    if (next === "cards") {
+      url.searchParams.delete("view");
+    } else {
+      url.searchParams.set("view", next);
+    }
+    window.history.replaceState(null, "", url);
+  }
 
   const gameCounts = useMemo(() => {
     const counts: Partial<Record<GameSlug, number>> = {};
@@ -874,22 +916,25 @@ export function TournamentExplorer({
         <LiveSpotlight liveItems={liveItems} />
 
         <section aria-labelledby="tournaments-heading" className="mt-10">
-          <div className="flex items-baseline justify-between gap-4">
+          <div className="flex items-center justify-between gap-4">
             <h2
               id="tournaments-heading"
               className="font-display text-xl font-semibold text-chalk"
             >
               Tournaments
             </h2>
-            {hasFilters ? (
-              <button
-                type="button"
-                onClick={clearFilters}
-                className="text-sm font-medium text-amber hover:underline"
-              >
-                Clear filters
-              </button>
-            ) : null}
+            <div className="flex items-center gap-4">
+              {hasFilters ? (
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="text-sm font-medium text-amber hover:underline"
+                >
+                  Clear filters
+                </button>
+              ) : null}
+              <ViewSwitcher view={view} onChange={selectView} />
+            </div>
           </div>
 
           {filtered.length === 0 ? (
@@ -910,6 +955,8 @@ export function TournamentExplorer({
                 Clear filters
               </button>
             </div>
+          ) : view === "table" ? (
+            <TournamentTable items={filtered} />
           ) : (
             <ul className="mt-5 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
               {filtered.map((item) => (

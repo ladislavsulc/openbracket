@@ -7,7 +7,7 @@ interface TournamentCrestProps {
   slug: string;
   game: GameSlug;
   accentColor?: string;
-  size?: "sm" | "lg";
+  size?: "sm" | "lg" | number;
 }
 
 function monogramFor(name: string, shortName?: string): string {
@@ -173,14 +173,22 @@ export function TournamentCrest({
   const boxClass =
     size === "lg"
       ? "relative flex size-20 shrink-0 items-center justify-center rounded-xl border border-line bg-elevated/90"
-      : "relative flex size-12 shrink-0 items-center justify-center rounded-md border border-line bg-elevated/90";
+      : typeof size === "number"
+        ? "relative flex shrink-0 items-center justify-center rounded-md border border-line bg-elevated/90"
+        : "relative flex size-12 shrink-0 items-center justify-center rounded-md border border-line bg-elevated/90";
+  const boxStyle =
+    typeof size === "number" ? { width: size, height: size } : undefined;
   const textClass =
     size === "lg"
       ? "relative z-10 font-mono text-base font-bold tracking-wider"
       : "relative z-10 font-mono text-[11px] font-bold tracking-wider";
+  const textStyle =
+    typeof size === "number"
+      ? { color: "#f3f1ea", fontSize: Math.round(size * 0.32) }
+      : { color: "#f3f1ea" };
 
   return (
-    <div aria-hidden="true" className={boxClass}>
+    <div aria-hidden="true" className={boxClass} style={boxStyle}>
       <svg
         viewBox="0 0 48 48"
         className="absolute inset-0 h-full w-full p-1"
@@ -188,7 +196,7 @@ export function TournamentCrest({
       >
         <CrestGeometry game={game} variant={variant} accent={accent} />
       </svg>
-      <span className={textClass} style={{ color: "#f3f1ea" }}>
+      <span className={textClass} style={textStyle}>
         {label}
       </span>
     </div>
