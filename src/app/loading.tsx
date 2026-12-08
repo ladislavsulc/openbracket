@@ -1,6 +1,7 @@
 export default function Loading() {
   return (
     <div
+      role="status"
       aria-busy="true"
       aria-label="Loading page"
       className="mx-auto max-w-[1380px] px-4 py-12 sm:px-6 lg:px-8"
