@@ -12,6 +12,7 @@ import {
   type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
+import Link from "next/link";
 import {
   Clock,
   Columns3,
@@ -21,11 +22,17 @@ import {
   Trophy,
   X,
 } from "lucide-react";
-import type { BracketMatch, BracketRound } from "@/lib/types";
+import {
+  playerSlugFromName,
+  type BracketMatch,
+  type BracketRound,
+} from "@/lib/types";
+
+export type BracketTheme = "dark" | "light" | "koe";
 
 export interface BracketTreeProps {
   rounds: BracketRound[];
-  theme?: "dark" | "light";
+  theme?: BracketTheme;
   accentColor?: string;
   compact?: boolean;
   tournamentSlug?: string;
@@ -73,17 +80,20 @@ interface MatchCardProps {
   selected: Selection | null;
   compact: boolean;
   connectable: boolean;
+  square: boolean;
   onHover: (selection: Selection | null) => void;
   onSelect: (selection: Selection) => void;
 }
 
 const DEFAULT_ACCENT = "#e5a93b";
+const KOE_GOLD = "#dfc28d";
+const KOE_ORIGIN = "https://openbrackets.org";
 const LIVE_COLOR = "#e5484d";
 const SIDES: readonly Side[] = ["A", "B"];
 const TRAILING_BEST_OF = /\s*[·•-]\s*BO\s*\d+\s*$/i;
 const PLACEHOLDER_LABEL = /^(winner|loser|tbd|to be determined)\b/i;
 
-const THEME_TOKENS: Record<"dark" | "light", Record<string, string>> = {
+const THEME_TOKENS: Record<BracketTheme, Record<string, string>> = {
   dark: {
     "--bt-ground": "#0b0e13",
     "--bt-panel": "#121720",
@@ -91,7 +101,7 @@ const THEME_TOKENS: Record<"dark" | "light", Record<string, string>> = {
     "--bt-border": "#263042",
     "--bt-text": "#f3f1ea",
     "--bt-muted": "#9aa5b6",
-    "--bt-meta": "#6e7b8f",
+    "--bt-meta": "#93a3ba",
     "--bt-chip": "#263042",
     "--bt-hover": "#222d40",
     "--bt-connector": "#3a475f",
@@ -103,12 +113,32 @@ const THEME_TOKENS: Record<"dark" | "light", Record<string, string>> = {
     "--bt-border": "#d9d3c6",
     "--bt-text": "#15181e",
     "--bt-muted": "#5a6373",
-    "--bt-meta": "#8a93a3",
+    "--bt-meta": "#596272",
     "--bt-chip": "#ece7dc",
     "--bt-hover": "#f3efe6",
     "--bt-connector": "#b9b2a3",
   },
+  koe: {
+    "--bt-ground": "#0c1720",
+    "--bt-panel": "#122430",
+    "--bt-card": "#172c3a",
+    "--bt-border": "#3b4b53",
+    "--bt-text": "#f0ede4",
+    "--bt-muted": "#aebbc1",
+    "--bt-meta": "#9fb2bd",
+    "--bt-chip": "#122430",
+    "--bt-hover": "#1d3644",
+    "--bt-connector": "#3b4b53",
+  },
 };
+
+const corner = (square: boolean, rounded: string): string =>
+  square ? "rounded-none" : rounded;
+
+function profileHref(label: string, compact: boolean): string {
+  const path = `/players/${playerSlugFromName(label)}`;
+  return compact ? `${KOE_ORIGIN}${path}` : path;
+}
 
 const UTC_CLOCK = new Intl.DateTimeFormat("en-GB", {
   timeZone: "UTC",
@@ -309,6 +339,7 @@ function EntrantRow({
   path,
   selected,
   compact,
+  square,
   onHover,
   onSelect,
 }: {
@@ -317,6 +348,7 @@ function EntrantRow({
   path: HighlightPath;
   selected: Selection | null;
   compact: boolean;
+  square: boolean;
   onHover: (selection: Selection | null) => void;
   onSelect: (selection: Selection) => void;
 }) {
@@ -347,7 +379,7 @@ function EntrantRow({
       }}
       aria-pressed={isSelected}
       aria-label={`${entrant.label}${entrant.seed ? `, seed ${entrant.seed}` : ""}${entrant.country ? `, ${entrant.country}` : ""} — score ${score}`}
-      className={`relative flex w-full items-center gap-2 rounded-md px-2 text-left transition-colors ${
+      className={`relative flex w-full items-center gap-2 ${corner(square, "rounded-md")} px-2 text-left transition-colors ${
         compact ? "py-0.5" : "py-1.5"
       } ${
         highlighted
@@ -358,11 +390,11 @@ function EntrantRow({
       {winner && (
         <span
           aria-hidden="true"
-          className="absolute inset-y-1 left-0 w-[3px] rounded-full bg-[var(--bt-accent)]"
+          className={`absolute inset-y-1 left-0 w-[3px] ${corner(square, "rounded-full")} bg-[var(--bt-accent)]`}
         />
       )}
       {entrant.seed && (
-        <span className="min-w-[2.25rem] rounded bg-[var(--bt-chip)] px-1 py-px text-center font-mono text-[10px] font-semibold text-[var(--bt-muted)] tabular-nums">
+        <span className={`min-w-[2.25rem] ${corner(square, "rounded")} bg-[var(--bt-chip)] px-1 py-px text-center font-mono text-[10px] font-semibold text-[var(--bt-muted)] tabular-nums`}>
           {entrant.seed}
         </span>
       )}
@@ -402,6 +434,7 @@ function MatchCard({
   selected,
   compact,
   connectable,
+  square,
   onHover,
   onSelect,
 }: MatchCardProps) {
@@ -414,7 +447,7 @@ function MatchCard({
   return (
     <article
       data-match-id={connectable ? match.id : undefined}
-      className={`relative w-full rounded-lg border transition-[background-color,border-color,opacity,box-shadow] duration-150 ${
+      className={`relative w-full ${corner(square, "rounded-lg")} border transition-[background-color,border-color,opacity,box-shadow] duration-150 ${
         lit
           ? "border-[color:var(--bt-accent)] bg-[var(--bt-card-active)] shadow-[0_0_0_1px_var(--bt-accent)]"
           : "border-[color:var(--bt-border)] bg-[var(--bt-card)]"
@@ -444,7 +477,7 @@ function MatchCard({
               {UTC_CLOCK.format(date)}
             </time>
           )}
-          <span className="rounded border border-[color:var(--bt-border)] px-1 py-px font-mono text-[10px] font-medium text-[var(--bt-muted)]">
+          <span className={`${corner(square, "rounded")} border border-[color:var(--bt-border)] px-1 py-px font-mono text-[10px] font-medium text-[var(--bt-muted)]`}>
             BO{match.bestOf}
           </span>
         </span>
@@ -456,6 +489,7 @@ function MatchCard({
           path={path}
           selected={selected}
           compact={compact}
+          square={square}
           onHover={onHover}
           onSelect={onSelect}
         />
@@ -465,6 +499,7 @@ function MatchCard({
           path={path}
           selected={selected}
           compact={compact}
+          square={square}
           onHover={onHover}
           onSelect={onSelect}
         />
@@ -481,10 +516,12 @@ function MatchCard({
 function RoundHeading({
   round,
   compact,
+  square,
   liveCount,
 }: {
   round: BracketRound;
   compact: boolean;
+  square: boolean;
   liveCount: number;
 }) {
   const dateLabel = round.dateLabel?.replace(TRAILING_BEST_OF, "").trim();
@@ -503,12 +540,12 @@ function RoundHeading({
             {dateLabel}
           </span>
         )}
-        <span className="rounded-full border border-[color:var(--bt-border)] px-1.5 py-px font-mono text-[10px] text-[var(--bt-muted)]">
+        <span className={`${corner(square, "rounded-full")} border border-[color:var(--bt-border)] px-1.5 py-px font-mono text-[10px] text-[var(--bt-muted)]`}>
           BO{round.bestOf}
         </span>
         {liveCount > 0 && (
           <span className="ml-auto inline-flex items-center gap-1 font-mono text-[10px] font-semibold text-[var(--bt-live)]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[var(--bt-live)]" />
+            <span className={`h-1.5 w-1.5 ${corner(square, "rounded-full")} bg-[var(--bt-live)]`} />
             {liveCount} live
           </span>
         )}
@@ -517,9 +554,15 @@ function RoundHeading({
   );
 }
 
-function BestOfPill({ bestOf }: { bestOf: number }) {
+function BestOfPill({
+  bestOf,
+  square,
+}: {
+  bestOf: number;
+  square: boolean;
+}) {
   return (
-    <span className="rounded border border-[color:var(--bt-border)] px-1 py-px font-mono text-[10px] text-[var(--bt-muted)]">
+    <span className={`${corner(square, "rounded")} border border-[color:var(--bt-border)] px-1 py-px font-mono text-[10px] text-[var(--bt-muted)]`}>
       BO{bestOf}
     </span>
   );
@@ -541,6 +584,8 @@ export function BracketTree({
   const [activeRound, setActiveRound] = useState(0);
   const [fullScroll, setFullScroll] = useState(false);
   const mounted = useMounted();
+  const square = theme === "koe";
+  const accent = theme === "koe" ? KOE_GOLD : accentColor;
 
   const columns = useMemo(
     () =>
@@ -584,13 +629,13 @@ export function BracketTree({
   const style = useMemo(() => {
     const tokens: Record<string, string> = {
       ...THEME_TOKENS[theme],
-      "--bt-accent": accentColor,
+      "--bt-accent": accent,
       "--bt-live": LIVE_COLOR,
       "--bt-accent-soft": "color-mix(in srgb, var(--bt-accent) 16%, transparent)",
-      "--bt-card-active": `color-mix(in srgb, var(--bt-accent) 9%, ${theme === "light" ? "#ffffff" : "#1a212e"})`,
+      "--bt-card-active": `color-mix(in srgb, var(--bt-accent) 9%, ${theme === "light" ? "#ffffff" : THEME_TOKENS[theme]["--bt-card"]})`,
     };
     return tokens as CSSProperties;
-  }, [theme, accentColor]);
+  }, [theme, accent]);
 
   const safeRound = Math.min(activeRound, Math.max(0, columns.length - 1));
   const activeColumn = columns[safeRound];
@@ -669,7 +714,7 @@ export function BracketTree({
     return (
       <div
         style={style}
-        className="flex flex-col items-center justify-center gap-3 rounded-xl border border-[color:var(--bt-border)] bg-[var(--bt-panel)] px-6 py-14 text-center"
+        className={`flex flex-col items-center justify-center gap-3 ${corner(square, "rounded-xl")} border border-[color:var(--bt-border)] bg-[var(--bt-panel)] px-6 py-14 text-center`}
       >
         <Trophy
           className="h-8 w-8 text-[var(--bt-accent)]"
@@ -721,13 +766,22 @@ export function BracketTree({
   const nextMatch =
     activeMatch?.nextMatchId ? (byId.get(activeMatch.nextMatchId) ?? null) : null;
   const activeDate = parseDate(activeMatch?.scheduledAt);
+  const profileLinks = activeMatch
+    ? [
+        ...new Set(
+          [activeMatch.entrantA.label, activeMatch.entrantB.label].filter(
+            (label) => !PLACEHOLDER_LABEL.test(label)
+          )
+        ),
+      ]
+    : [];
 
   return (
     <div style={style} className="text-[var(--bt-text)]">
       <div
         role="region"
         aria-label="Match details"
-        className={`mb-4 rounded-xl border border-[color:var(--bt-border)] bg-[var(--bt-panel)] ${
+        className={`mb-4 ${corner(square, "rounded-xl")} border border-[color:var(--bt-border)] bg-[var(--bt-panel)] ${
           compact ? "px-3 py-2" : "px-4 py-3"
         }`}
       >
@@ -738,7 +792,7 @@ export function BracketTree({
                 {activeMatch.id}
               </span>
               {activeMatch.status === "live" && <LiveIndicator />}
-              <BestOfPill bestOf={activeMatch.bestOf} />
+              <BestOfPill bestOf={activeMatch.bestOf} square={square} />
             </div>
             <p className="font-semibold text-[var(--bt-text)]">
               {activeMatch.entrantA.label}
@@ -777,6 +831,39 @@ export function BracketTree({
                 <span className="text-[var(--bt-text)]">{nextMatch.id}</span>
               </p>
             )}
+            {profileLinks.length > 0 && (
+              <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                <span className="font-mono text-[var(--bt-meta)]">
+                  Profiles
+                </span>
+                {profileLinks.map((label) => {
+                  const href = profileHref(label, compact);
+                  const linkClass =
+                    "inline-flex items-center gap-1 font-medium text-[var(--bt-muted)] hover:text-[var(--bt-accent)] hover:underline";
+                  return compact ? (
+                    <a
+                      key={label}
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={linkClass}
+                    >
+                      {label}
+                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                      <span className="sr-only">
+                        OpenBracket profile (opens in new tab)
+                      </span>
+                    </a>
+                  ) : (
+                    <Link key={label} href={href} className={linkClass}>
+                      {label}
+                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                      <span className="sr-only">OpenBracket profile</span>
+                    </Link>
+                  );
+                })}
+              </p>
+            )}
             {compact && tournamentSlug && (
               <a
                 href={`/tournaments/${tournamentSlug}#bracket`}
@@ -798,7 +885,7 @@ export function BracketTree({
                 type="button"
                 onClick={clearSelection}
                 aria-label="Clear selection"
-                className="ml-auto inline-flex items-center gap-1 rounded-md border border-[color:var(--bt-border)] px-2 py-1 text-xs text-[var(--bt-muted)] hover:bg-[var(--bt-hover)] hover:text-[var(--bt-text)]"
+                className={`ml-auto inline-flex items-center gap-1 ${corner(square, "rounded-md")} border border-[color:var(--bt-border)] px-2 py-1 text-xs text-[var(--bt-muted)] hover:bg-[var(--bt-hover)] hover:text-[var(--bt-text)]}`}
               >
                 <X className="h-3 w-3" aria-hidden="true" />
                 Clear
@@ -875,6 +962,7 @@ export function BracketTree({
                 <RoundHeading
                   round={round}
                   compact={compact}
+                  square={square}
                   liveCount={liveCount}
                 />
                 <div className="flex flex-1 flex-col justify-around">
@@ -887,6 +975,7 @@ export function BracketTree({
                         selected={selected}
                         compact={compact}
                         connectable
+                        square={square}
                         onHover={setHovered}
                         onSelect={toggleSelection}
                       />
@@ -905,7 +994,7 @@ export function BracketTree({
             role="tablist"
             aria-label="Bracket rounds"
             onKeyDown={onTabKeyDown}
-            className="flex min-w-0 flex-1 gap-1 overflow-x-auto rounded-lg border border-[color:var(--bt-border)] bg-[var(--bt-panel)] p-1"
+            className={`flex min-w-0 flex-1 gap-1 overflow-x-auto ${corner(square, "rounded-lg")} border border-[color:var(--bt-border)] bg-[var(--bt-panel)] p-1`}
           >
             {columns.map((round, index) => {
               const isActive = index === safeRound;
@@ -928,7 +1017,7 @@ export function BracketTree({
                   }
                   tabIndex={isActive ? 0 : -1}
                   onClick={() => setActiveRound(index)}
-                  className={`shrink-0 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                  className={`shrink-0 ${corner(square, "rounded-md")} px-3 py-1.5 text-xs font-medium transition-colors ${
                     isActive
                       ? "bg-[var(--bt-accent)] text-[#0b0e13]"
                       : "text-[var(--bt-muted)] hover:bg-[var(--bt-hover)]"
@@ -938,7 +1027,7 @@ export function BracketTree({
                   {liveCount > 0 && (
                     <span
                       aria-label={`${liveCount} live`}
-                      className="ml-1.5 inline-block h-1.5 w-1.5 rounded-full bg-[var(--bt-live)] align-middle"
+                      className={`ml-1.5 inline-block h-1.5 w-1.5 ${corner(square, "rounded-full")} bg-[var(--bt-live)] align-middle`}
                     />
                   )}
                 </button>
@@ -949,7 +1038,7 @@ export function BracketTree({
             type="button"
             onClick={() => setFullScroll((value) => !value)}
             aria-pressed={fullScroll}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[color:var(--bt-border)] px-2.5 py-1.5 text-xs font-medium text-[var(--bt-muted)] hover:bg-[var(--bt-hover)] hover:text-[var(--bt-text)]"
+            className={`inline-flex shrink-0 items-center gap-1.5 ${corner(square, "rounded-lg")} border border-[color:var(--bt-border)] px-2.5 py-1.5 text-xs font-medium text-[var(--bt-muted)] hover:bg-[var(--bt-hover)] hover:text-[var(--bt-text)]}`}
           >
             {fullScroll ? (
               <Columns3 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -971,6 +1060,7 @@ export function BracketTree({
                 <RoundHeading
                   round={round}
                   compact={compact}
+                  square={square}
                   liveCount={round.matches.filter(
                     (match) => match.status === "live"
                   ).length}
@@ -985,6 +1075,7 @@ export function BracketTree({
                       selected={selected}
                       compact={compact}
                       connectable={false}
+                      square={square}
                       onHover={setHovered}
                       onSelect={toggleSelection}
                     />
@@ -1002,6 +1093,7 @@ export function BracketTree({
             <RoundHeading
               round={activeColumn}
               compact={compact}
+              square={square}
               liveCount={activeColumn.matches.filter(
                 (match) => match.status === "live"
               ).length}
@@ -1016,6 +1108,7 @@ export function BracketTree({
                   selected={selected}
                   compact={compact}
                   connectable={false}
+                  square={square}
                   onHover={setHovered}
                   onSelect={toggleSelection}
                 />

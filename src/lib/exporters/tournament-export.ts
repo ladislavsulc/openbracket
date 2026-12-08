@@ -9,7 +9,7 @@ import type {
 
 export const EXPORT_SCHEMA_VERSION = 1;
 export const ICAL_PRODID = "-//OpenBracket//Esports Calendar//EN";
-export const DEFAULT_BASE_URL = "https://openbracket.org";
+export const DEFAULT_BASE_URL = "https://openbrackets.org";
 
 /** RFC 5545 §3.1: content lines longer than 75 octets must be folded. */
 const ICAL_LINE_LIMIT = 75;
@@ -438,7 +438,7 @@ function buildTournamentEvents(
         : [`DURATION:${icalDuration(slot.bestOf)}`];
     slotEvents.push([
       "BEGIN:VEVENT",
-      `UID:${t.slug}-${slot.id}@openbracket.org`,
+      `UID:${t.slug}-${slot.id}@openbrackets.org`,
       `DTSTAMP:${stamp}`,
       `DTSTART:${toIcalUtc(start)}`,
       ...timing,
@@ -462,7 +462,7 @@ function buildTournamentEvents(
   return [
     [
       "BEGIN:VEVENT",
-      `UID:${t.slug}@openbracket.org`,
+      `UID:${t.slug}@openbrackets.org`,
       `DTSTAMP:${stamp}`,
       `DTSTART;VALUE=DATE:${start}`,
       `DTEND;VALUE=DATE:${addOneDay(finalDay)}`,

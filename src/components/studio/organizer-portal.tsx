@@ -160,7 +160,7 @@ function Panel({
 }) {
   return (
     <div
-      className={`rounded-2xl border border-[#263042] bg-[#121720] ${className}`}
+      className={`min-w-0 rounded-2xl border border-[#263042] bg-[#121720] ${className}`}
     >
       {children}
     </div>
@@ -519,7 +519,7 @@ function WebhookManager({
               {WEBHOOK_EVENTS.map((event) => (
                 <label
                   key={event}
-                  className="flex cursor-pointer items-center gap-3 rounded-lg border border-[#263042] bg-[#1a212e] px-3.5 py-2.5 text-sm transition-colors hover:border-[#38bdf8]/50"
+                  className="flex cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-[#263042] bg-[#1a212e] px-3.5 py-2.5 text-sm transition-colors hover:border-[#38bdf8]/50"
                 >
                   <input
                     type="checkbox"

@@ -383,7 +383,7 @@ function ExportMenu({ slug }: { slug: string }) {
           aria-hidden="true"
         />
       </summary>
-      <div className="absolute left-0 top-full z-20 mt-1 w-44 rounded-lg border border-line bg-elevated p-1 shadow-xl shadow-ground/60">
+      <div className="absolute left-0 top-full z-40 mt-1.5 w-44 rounded-lg border border-line bg-elevated p-1 shadow-2xl shadow-black/70">
         {formats.map((format) => (
           <a
             key={format.id}
@@ -408,7 +408,7 @@ function QuickLinks({
   links: ExternalLinks;
 }) {
   return (
-    <div className="relative flex flex-wrap items-center gap-2 border-t border-line bg-ground/50 px-6 py-4 lg:px-8">
+    <div className="relative z-30 flex flex-wrap items-center gap-2 rounded-b-2xl border-t border-line bg-ground/50 px-6 py-4 lg:px-8">
       <QuickLink href={`/studio/${tournament.slug}`} icon={Pencil}>
         Edit in Studio
       </QuickLink>
@@ -723,10 +723,10 @@ export default async function TournamentPage({
         </span>
       </nav>
 
-      <header className="relative overflow-hidden rounded-2xl border border-line bg-surface">
+      <header className="relative z-20 rounded-2xl border border-line bg-surface">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
+          className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl"
           style={{
             backgroundImage: `radial-gradient(55% 90% at 0% 0%, ${accent}24, transparent 60%)`,
           }}

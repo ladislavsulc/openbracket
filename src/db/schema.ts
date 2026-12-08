@@ -83,3 +83,22 @@ export const webhooks = sqliteTable("webhooks", {
   active: integer("active", { mode: "boolean" }).notNull().default(true),
   createdAt: text("created_at").notNull(),
 });
+
+export const players = sqliteTable("players", {
+  slug: text("slug").primaryKey(),
+  name: text("name").notNull(),
+  fullName: text("full_name"),
+  game: text("game").notNull(),
+  country: text("country").notNull(),
+  countryName: text("country_name").notNull(),
+  region: text("region").notNull(),
+  team: text("team"),
+  role: text("role"),
+  bio: text("bio").notNull(),
+  achievementsJson: text("achievements_json").notNull().default("[]"),
+  earningsUsd: integer("earnings_usd"),
+  avatarUrl: text("avatar_url"),
+  linksJson: text("links_json").notNull().default("{}"),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+});

@@ -1,6 +1,5 @@
-import crypto from "node:crypto";
 import { desc, eq } from "drizzle-orm";
-import { db, ensureDbReady } from "./index";
+import { getDb } from "./index";
 import { organizers, revisions, tournaments, webhooks } from "./schema";
 import { calculateTier } from "@/lib/rules/tier-calculator";
 import type {
@@ -95,7 +94,7 @@ export async function listTournaments(filters?: {
   status?: TournamentStatus;
   search?: string;
 }): Promise<TournamentRecord[]> {
-  await ensureDbReady();
+  const db = await getDb();
   const rows = await db
     .select()
     .from(tournaments)
@@ -129,7 +128,7 @@ export async function listTournaments(filters?: {
 export async function getTournamentBySlug(
   slug: string
 ): Promise<TournamentRecord | null> {
-  await ensureDbReady();
+  const db = await getDb();
   const [row] = await db
     .select()
     .from(tournaments)
@@ -143,10 +142,10 @@ export async function createTournament(
   actor = "Organizer",
   action: RevisionRecord["action"] = "create"
 ): Promise<TournamentRecord> {
-  await ensureDbReady();
+  const db = await getDb();
   const now = new Date().toISOString();
   const evaluation = calculateTier(input);
-  const id = crypto.randomUUID();
+  const id = globalThis.crypto.randomUUID();
 
   await db.insert(tournaments).values({
     id,
@@ -190,7 +189,7 @@ export async function createTournament(
   });
 
   await db.insert(revisions).values({
-    id: crypto.randomUUID(),
+    id: globalThis.crypto.randomUUID(),
     tournamentSlug: input.slug,
     actor,
     action,
@@ -216,7 +215,7 @@ export async function updateTournament(
   actor = "Organizer",
   summary = "Updated tournament details"
 ): Promise<TournamentRecord | null> {
-  await ensureDbReady();
+  const db = await getDb();
   const existing = await getTournamentBySlug(slug);
   if (!existing) return null;
 
@@ -270,7 +269,7 @@ export async function updateTournament(
     .where(eq(tournaments.slug, slug));
 
   await db.insert(revisions).values({
-    id: crypto.randomUUID(),
+    id: globalThis.crypto.randomUUID(),
     tournamentSlug: slug,
     actor,
     action: patch.bracket ? "score-update" : "update",
@@ -290,13 +289,13 @@ export async function deleteTournament(
   slug: string,
   actor = "Organizer"
 ): Promise<boolean> {
-  await ensureDbReady();
+  const db = await getDb();
   const existing = await getTournamentBySlug(slug);
   if (!existing) return false;
 
   await db.delete(tournaments).where(eq(tournaments.slug, slug));
   await db.insert(revisions).values({
-    id: crypto.randomUUID(),
+    id: globalThis.crypto.randomUUID(),
     tournamentSlug: slug,
     actor,
     action: "delete",
@@ -308,7 +307,7 @@ export async function deleteTournament(
 }
 
 export async function listOrganizers(): Promise<OrganizerRecord[]> {
-  await ensureDbReady();
+  const db = await getDb();
   const rows = await db.select().from(organizers);
   return rows.map((row) => ({
     slug: row.slug,
@@ -331,7 +330,7 @@ export async function listRevisions(
   tournamentSlug?: string,
   limit = 50
 ): Promise<RevisionRecord[]> {
-  await ensureDbReady();
+  const db = await getDb();
   const rows = tournamentSlug
     ? await db
         .select()
@@ -357,7 +356,7 @@ export async function listRevisions(
 }
 
 export async function listWebhooks(): Promise<WebhookRecord[]> {
-  await ensureDbReady();
+  const db = await getDb();
   const rows = await db
     .select()
     .from(webhooks)
@@ -377,8 +376,8 @@ export async function createWebhook(input: {
   events: string[];
   gameFilter?: string | null;
 }): Promise<WebhookRecord> {
-  await ensureDbReady();
-  const id = crypto.randomUUID();
+  const db = await getDb();
+  const id = globalThis.crypto.randomUUID();
   const now = new Date().toISOString();
   await db.insert(webhooks).values({
     id,

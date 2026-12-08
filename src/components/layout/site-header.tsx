@@ -6,12 +6,19 @@ import { useId, useState } from "react";
 
 const NAV_LINKS = [
   { href: "/", label: "Explore" },
+  { href: "/players", label: "Players" },
   { href: "/studio", label: "Studio" },
-  { href: "/import", label: "Import" },
   { href: "/rules", label: "Rules" },
+] as const;
+
+// Shown on the desktop bar from lg up so the primary links never crowd it.
+const NAV_LINKS_WIDE = [
+  { href: "/import", label: "Import" },
   { href: "/organizers", label: "Organizers" },
   { href: "/api-docs", label: "API" },
 ] as const;
+
+const MOBILE_LINKS = [...NAV_LINKS, ...NAV_LINKS_WIDE];
 
 function Emblem() {
   return (
@@ -59,6 +66,15 @@ export function SiteHeader() {
               {link.label}
             </Link>
           ))}
+          {NAV_LINKS_WIDE.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className="hidden rounded-md px-3 py-2 text-sm font-medium text-pewter transition-colors hover:bg-elevated hover:text-chalk lg:inline-flex"
+            >
+              {link.label}
+            </Link>
+          ))}
         </nav>
 
         <div className="flex items-center gap-3">
@@ -88,7 +104,7 @@ export function SiteHeader() {
           className="border-t border-line bg-surface px-4 py-3 md:hidden"
         >
           <ul className="flex flex-col gap-1">
-            {NAV_LINKS.map((link) => (
+            {MOBILE_LINKS.map((link) => (
               <li key={link.href}>
                 <Link
                   href={link.href}

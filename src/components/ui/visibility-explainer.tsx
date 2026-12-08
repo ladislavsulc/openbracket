@@ -41,7 +41,7 @@ export function VisibilityExplainer({ visibility }: VisibilityExplainerProps) {
           id={panelId}
           role="region"
           aria-label="Visibility explanation"
-          className="absolute top-full right-0 z-20 mt-2 w-72 rounded-card border border-line bg-elevated p-4 shadow-xl shadow-ground/60"
+          className="absolute top-full left-0 z-40 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-card border border-line bg-elevated p-4 shadow-2xl shadow-black/70 sm:left-auto sm:right-0"
         >
           <div className="flex items-start justify-between gap-3">
             <p className="text-xs font-semibold tracking-wider text-meta uppercase">

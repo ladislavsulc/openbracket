@@ -16,7 +16,7 @@ export interface EmbedCodeDialogProps {
   className?: string;
 }
 
-type EmbedTheme = "dark" | "light";
+type EmbedTheme = "dark" | "light" | "koe";
 type CopyState = "idle" | "copied" | "manual";
 
 interface SegmentedOption<T extends string | number> {
@@ -27,7 +27,10 @@ interface SegmentedOption<T extends string | number> {
 const THEME_OPTIONS: SegmentedOption<EmbedTheme>[] = [
   { value: "dark", label: "Dark" },
   { value: "light", label: "Light" },
+  { value: "koe", label: "King of Europe (Midnight & Gold)" },
 ];
+
+const DEFAULT_EMBED_ORIGIN = "https://openbrackets.org";
 
 const HEIGHT_OPTIONS: SegmentedOption<number>[] = [
   { value: 520, label: "520px" },
@@ -38,6 +41,7 @@ const HEIGHT_OPTIONS: SegmentedOption<number>[] = [
 const THEME_BACKGROUND: Record<EmbedTheme, string> = {
   dark: "#0b0e13",
   light: "#f4f1ea",
+  koe: "#0c1720",
 };
 
 const PREVIEW_MAX_HEIGHT = 600;
@@ -62,7 +66,7 @@ function Segmented<T extends string | number>({
   onChange: (value: T) => void;
 }) {
   return (
-    <div className="flex items-center justify-between gap-4">
+    <div className="flex flex-wrap items-center justify-between gap-4">
       <span className="text-sm font-medium text-[#f3f1ea]">{label}</span>
       <div
         role="radiogroup"
@@ -140,7 +144,7 @@ export function EmbedCodeDialog({
   }, [open]);
 
   const openDialog = () => {
-    setOrigin(window.location.origin);
+    setOrigin(window.location.origin || DEFAULT_EMBED_ORIGIN);
     setCopyState("idle");
     setOpen(true);
   };

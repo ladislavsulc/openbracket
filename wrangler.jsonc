@@ -1,0 +1,38 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "openbracket",
+  "account_id": "af84a14bc4f1b4ea5dca386c5e6e4f95",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-01-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "openbracket"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "openbracket-db",
+      "database_id": "2d0c9734-4b46-492b-a589-7961b7e4ef5e"
+    }
+  ],
+  "routes": [
+    {
+      "pattern": "openbrackets.org",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.openbrackets.org",
+      "custom_domain": true
+    }
+  ],
+  "vars": {
+    "NEXT_PUBLIC_SITE_URL": "https://openbrackets.org"
+  }
+}

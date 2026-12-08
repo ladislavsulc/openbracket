@@ -10,6 +10,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
+import Link from "next/link";
 import {
   CalendarDays,
   ChevronDown,
@@ -23,6 +24,7 @@ import {
   Users,
   type LucideIcon,
 } from "lucide-react";
+import { playerSlugFromName } from "@/lib/types";
 import type {
   Participant,
   RevisionRecord,
@@ -391,46 +393,62 @@ function ParticipantsPanel({ tournament }: { tournament: TournamentRecord }) {
                 </span>
               </h4>
               <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                {participants.map((participant) => (
-                  <li
-                    key={participant.id}
-                    className="flex items-center gap-3 rounded-lg border border-line bg-elevated p-3"
-                  >
-                    <span className="flex h-9 w-12 shrink-0 items-center justify-center rounded-md bg-line font-mono text-xs font-semibold text-amber tabular-nums">
-                      {participant.seed ?? "–"}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate font-medium text-chalk">
-                        {participant.name}
-                      </p>
-                      <p className="truncate text-xs text-pewter">
-                        {[participant.country, participant.team]
-                          .filter(Boolean)
-                          .join(" · ") || region}
-                      </p>
-                    </div>
-                    {participant.confirmed ? (
-                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald/30 bg-emerald/10 px-2 py-px text-[10px] font-semibold text-emerald">
-                        Confirmed
+                {participants.map((participant) => {
+                  const profileHref = `/players/${playerSlugFromName(participant.name)}`;
+                  const externalUrl = participant.profileUrl?.startsWith("http")
+                    ? participant.profileUrl
+                    : null;
+                  return (
+                    <li
+                      key={participant.id}
+                      className="flex items-center gap-3 rounded-lg border border-line bg-elevated p-3"
+                    >
+                      <span className="flex h-9 w-12 shrink-0 items-center justify-center rounded-md bg-line font-mono text-xs font-semibold text-amber tabular-nums">
+                        {participant.seed ?? "–"}
                       </span>
-                    ) : (
-                      <span className="shrink-0 rounded-full border border-line px-2 py-px text-[10px] font-medium text-meta">
-                        Unconfirmed
-                      </span>
-                    )}
-                    {participant.profileUrl && (
-                      <a
-                        href={participant.profileUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`${participant.name} profile`}
-                        className="shrink-0 rounded-md p-1.5 text-meta transition-colors hover:bg-line hover:text-chalk"
-                      >
-                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                      </a>
-                    )}
-                  </li>
-                ))}
+                      <div className="min-w-0 flex-1">
+                        <Link
+                          href={profileHref}
+                          className="block truncate font-medium text-chalk transition-colors hover:text-amber hover:underline"
+                        >
+                          {participant.name}
+                        </Link>
+                        <p className="truncate text-xs text-pewter">
+                          {[participant.country, participant.team]
+                            .filter(Boolean)
+                            .join(" · ") || region}
+                        </p>
+                        <Link
+                          href={profileHref}
+                          className="inline-flex items-center gap-1 text-xs text-meta transition-colors hover:text-amber hover:underline"
+                        >
+                          OpenBracket profile
+                          <span aria-hidden="true">→</span>
+                        </Link>
+                      </div>
+                      {participant.confirmed ? (
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald/30 bg-emerald/10 px-2 py-px text-[10px] font-semibold text-emerald">
+                          Confirmed
+                        </span>
+                      ) : (
+                        <span className="shrink-0 rounded-full border border-line px-2 py-px text-[10px] font-medium text-meta">
+                          Unconfirmed
+                        </span>
+                      )}
+                      {externalUrl && (
+                        <a
+                          href={externalUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`${participant.name} external profile`}
+                          className="shrink-0 rounded-md p-1.5 text-meta transition-colors hover:bg-line hover:text-chalk"
+                        >
+                          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                        </a>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             </section>
           ))}

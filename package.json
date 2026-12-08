@@ -13,10 +13,13 @@
     "test:watch": "vitest",
     "db:push": "drizzle-kit push",
     "db:seed": "tsx src/db/seed-cli.ts",
-    "validate": "pnpm typecheck && pnpm test && pnpm build"
+    "validate": "pnpm typecheck && pnpm test && pnpm build",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:deploy": "opennextjs-cloudflare build && wrangler deploy"
   },
   "dependencies": {
     "@libsql/client": "^0.15.15",
+    "@opennextjs/cloudflare": "^1.20.20",
     "drizzle-orm": "^0.45.1",
     "lucide-react": "^0.577.0",
     "next": "^16.4.5",
@@ -26,6 +29,7 @@
     "zod": "^4.3.6"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261203.1",
     "@tailwindcss/postcss": "^4.1.18",
     "@types/node": "^24.10.1",
     "@types/react": "^19.2.14",
@@ -34,6 +38,7 @@
     "tailwindcss": "^4.1.18",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3",
-    "vitest": "^4.0.18"
+    "vitest": "^4.0.18",
+    "wrangler": "^4.171.0"
   }
 }

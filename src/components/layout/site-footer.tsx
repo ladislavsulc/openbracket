@@ -5,6 +5,7 @@ const FOOTER_COLUMNS = [
     title: "Platform",
     links: [
       { href: "/rules", label: "Tier & Visibility Rules" },
+      { href: "/players", label: "Player Directory" },
       { href: "/import", label: "Import Tournaments" },
       { href: "/organizers", label: "Organizer Directory" },
     ],
@@ -15,6 +16,7 @@ const FOOTER_COLUMNS = [
       { href: "/api-docs", label: "API Reference" },
       { href: "/llms.txt", label: "llms.txt" },
       { href: "/api/v1/calendar.ics", label: "Calendar (.ics)" },
+      { href: "/api/v1/players", label: "Players API (JSON)" },
     ],
   },
 ] as const;

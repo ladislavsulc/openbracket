@@ -50,7 +50,7 @@ describe("exportTournamentJson", () => {
       schemaVersion: 1,
       tierFormulaVersion: TIER_FORMULA_VERSION,
       exportedAt: EXPORTED_AT,
-      documentation: "https://openbracket.org/api-docs",
+      documentation: "https://openbrackets.org/api-docs",
       generator: "OpenBracket",
     });
     expect(parsed.tournament.slug).toBe("king-of-europe-2027");
@@ -123,7 +123,7 @@ describe("exportTournamentMarkdown", () => {
     expect(md).toContain("## Special Rules\n\n- Europe representatives draft exclusively");
     expect(md).toContain("- Default 3D terrain required for all players; flat green/2D terrain mods prohibited.\n");
     expect(md).toContain("## Links\n\n- website: https://kingofeurope.site/\n- matcherinoId: 227509");
-    expect(md).toContain(`- OpenBracket: https://openbracket.org/tournaments/king-of-europe-2027`);
+    expect(md).toContain(`- OpenBracket: https://openbrackets.org/tournaments/king-of-europe-2027`);
   });
 
   it("bolds match winners and handles missing sections", () => {
@@ -145,12 +145,12 @@ describe("exportTournamentMarkdown", () => {
     expect(bare).toContain("_US$50,000 prize pool; placement breakdown not published._");
     expect(bare).toContain("_No bracket rounds published._");
     expect(bare).toContain("links:\n  {}\n");
-    expect(bare).toContain("## Links\n\n- OpenBracket: https://openbracket.org/tournaments/stockholm-dota-winter-cup-2026");
+    expect(bare).toContain("## Links\n\n- OpenBracket: https://openbrackets.org/tournaments/stockholm-dota-winter-cup-2026");
   });
 });
 
 describe("exportTournamentIcal · schedule slots", () => {
-  const ical = exportTournamentIcal(koe, "https://openbracket.org/");
+  const ical = exportTournamentIcal(koe, "https://openbrackets.org/");
 
   it("is a CRLF-only RFC 5545 calendar with folded lines", () => {
     expect(ical.startsWith("BEGIN:VCALENDAR\r\n")).toBe(true);
@@ -167,9 +167,9 @@ describe("exportTournamentIcal · schedule slots", () => {
   it("describes the calendar and emits one VEVENT per slot", () => {
     expect(ical).toContain("VERSION:2.0\r\nPRODID:-//OpenBracket//Esports Calendar//EN\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\n");
     expect(ical).toContain("X-WR-CALNAME:King of Europe 2027 · OpenBracket\r\n");
-    expect(ical).toContain("X-WR-CALDESC:1 esports tournament · https://openbracket.org\r\n");
+    expect(ical).toContain("X-WR-CALDESC:1 esports tournament · https://openbrackets.org\r\n");
     expect(ical.match(/BEGIN:VEVENT/g)).toHaveLength(7);
-    expect(ical).toContain("UID:king-of-europe-2027-s1@openbracket.org\r\n");
+    expect(ical).toContain("UID:king-of-europe-2027-s1@openbrackets.org\r\n");
     expect(ical).toContain("DTSTART:20270108T120000Z\r\n");
     expect(ical).toContain("DURATION:PT2H\r\n");
     expect(ical).not.toContain("DTSTART;VALUE=DATE");
@@ -178,12 +178,12 @@ describe("exportTournamentIcal · schedule slots", () => {
   it("escapes text, links to the tournament and tags the game", () => {
     expect(ical).toContain("SUMMARY:King of Europe 2027 · Lewis vs ACCM · TaToH vs Sora Kuma\r\n");
     expect(ical).toContain("LOCATION:https://twitch.tv/twestaoe\r\n");
-    expect(ical).toContain("URL:https://openbracket.org/tournaments/king-of-europe-2027\r\n");
+    expect(ical).toContain("URL:https://openbrackets.org/tournaments/king-of-europe-2027\r\n");
     expect(ical).toContain("STATUS:CONFIRMED\r\nTRANSP:OPAQUE\r\n");
     expect(ical).toContain("CATEGORIES:Esports,Age of Empires II: DE\r\n");
     expect(ical).toContain("DESCRIPTION:King of Europe 2027 — Age of Empires II: DE · ");
     const unfolded = ical.replaceAll("\r\n ", "");
-    expect(unfolded).toMatch(/\\nLewis vs ACCM · TaToH vs Sora Kuma · Round of 16 · BO3\\nPrize pool: US\$5\\,800\\nhttps:\/\/openbracket\.org\/tournaments\/king-of-europe-2027\r\nLOCATION/);
+    expect(unfolded).toMatch(/\\nLewis vs ACCM · TaToH vs Sora Kuma · Round of 16 · BO3\\nPrize pool: US\$5\\,800\\nhttps:\/\/openbrackets\.org\/tournaments\/king-of-europe-2027\r\nLOCATION/);
   });
 
   it("uses DTEND when a slot has an end, DURATION otherwise, and skips invalid slots", () => {
@@ -200,7 +200,7 @@ describe("exportTournamentIcal · schedule slots", () => {
     expect(out.match(/BEGIN:VEVENT/g)).toHaveLength(2);
     expect(out).toContain("SUMMARY:Stockholm Winter Cup\\, Sweden\\; Tier 3 · Semifinal 1\r\n");
     expect(out).toContain("DTSTART:20261214T150000Z\r\nDTEND:20261214T173000Z\r\n");
-    expect(out).toContain("UID:stockholm-dota-winter-cup-2026-a@openbracket.org\r\n");
+    expect(out).toContain("UID:stockholm-dota-winter-cup-2026-a@openbrackets.org\r\n");
     expect(out).toContain("DTSTART:20261216T170000Z\r\nDURATION:PT3H\r\n");
     expect(out).toContain("SUMMARY:Stockholm Winter Cup\\, Sweden\\; Tier 3 · Grand Final\r\n");
   });
@@ -211,7 +211,7 @@ describe("exportTournamentIcal · multi-day fallback", () => {
 
   it("emits an all-day VEVENT with an exclusive DTEND", () => {
     expect(ical.match(/BEGIN:VEVENT/g)).toHaveLength(1);
-    expect(ical).toContain("UID:stockholm-dota-winter-cup-2026@openbracket.org\r\n");
+    expect(ical).toContain("UID:stockholm-dota-winter-cup-2026@openbrackets.org\r\n");
     expect(ical).toContain("DTSTART;VALUE=DATE:20261214\r\nDTEND;VALUE=DATE:20261217\r\n");
     expect(ical).toContain("SUMMARY:Stockholm Winter Cup · Dota 2\r\n");
     expect(ical).toContain("LOCATION:Online · Western Europe\r\n");
@@ -238,15 +238,15 @@ describe("exportCalendarIcal", () => {
     expect(feed).toContain("X-WR-CALNAME:AoE2 & Dota 2 Feed\r\n");
     expect(feed).toContain("X-WR-CALDESC:2 esports tournaments · https://example.org\r\n");
     expect(feed.match(/BEGIN:VEVENT/g)).toHaveLength(8);
-    expect(feed).toContain("UID:king-of-europe-2027-s7@openbracket.org\r\n");
-    expect(feed).toContain("UID:stockholm-dota-winter-cup-2026@openbracket.org\r\n");
+    expect(feed).toContain("UID:king-of-europe-2027-s7@openbrackets.org\r\n");
+    expect(feed).toContain("UID:stockholm-dota-winter-cup-2026@openbrackets.org\r\n");
     expect(feed).toContain("URL:https://example.org/tournaments/stockholm-dota-winter-cup-2026\r\n");
   });
 
   it("falls back to the default title and base URL", () => {
     const out = exportCalendarIcal([]);
     expect(out).toContain("X-WR-CALNAME:OpenBracket Esports Calendar\r\n");
-    expect(out).toContain("X-WR-CALDESC:0 esports tournaments · https://openbracket.org\r\n");
+    expect(out).toContain("X-WR-CALDESC:0 esports tournaments · https://openbrackets.org\r\n");
     expect(out).not.toContain("BEGIN:VEVENT");
   });
 });

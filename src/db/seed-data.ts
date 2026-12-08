@@ -1,3 +1,4 @@
+import { playerSlugFromName } from "@/lib/types";
 import type { OrganizerRecord, TournamentInput } from "@/lib/types";
 
 export const SEED_ORGANIZERS: Omit<OrganizerRecord, "createdAt">[] = [
@@ -65,7 +66,7 @@ export const SEED_ORGANIZERS: Omit<OrganizerRecord, "createdAt">[] = [
     verified: true,
     verifiedReason:
       "Verified community operator with open qualifier signups and audited prize disbursements.",
-    website: "https://openbracket.org/organizers",
+    website: "https://openbrackets.org/organizers",
     twitch: "https://twitch.tv/openbracket",
     games: ["dota2", "valorant"],
   },
@@ -102,22 +103,22 @@ export const SEED_TOURNAMENTS: TournamentInput[] = [
     crowdfundingGoalUsd: 15000,
     verifiedOrganizer: true,
     participants: [
-      { id: "e1", name: "Liereyy", seed: "E1", region: "Europe", country: "AT", confirmed: true, profileUrl: "https://vitality.gg/pages/athletes/liereyy" },
-      { id: "e2", name: "TheViper", seed: "E2", region: "Europe", country: "NO", confirmed: true, profileUrl: "https://liquipedia.net/ageofempires/TheViper" },
-      { id: "e3", name: "TaToH", seed: "E3", region: "Europe", country: "ES", confirmed: true, profileUrl: "https://liquipedia.net/ageofempires/TaToH" },
-      { id: "e4", name: "MbL", seed: "E4", region: "Europe", country: "NO", confirmed: true, profileUrl: "https://liquipedia.net/ageofempires/MbL" },
-      { id: "e5", name: "Lewis", seed: "E5", region: "Europe", country: "GB", confirmed: true, profileUrl: "https://liquipedia.net/ageofempires/Lewis" },
-      { id: "e6", name: "FreakinAndy", seed: "E6", region: "Europe", country: "AT", confirmed: true, profileUrl: "https://liquipedia.net/ageofempires/FreakinAndy" },
-      { id: "e7", name: "Sitaux", seed: "E7", region: "Europe", country: "FR", confirmed: true, profileUrl: "https://liquipedia.net/ageofempires/Sitaux" },
-      { id: "e8", name: "DauT", seed: "E8", region: "Europe", country: "RS", confirmed: true, profileUrl: "https://liquipedia.net/ageofempires/DauT" },
-      { id: "w1", name: "Hera", seed: "W1", region: "The World", country: "CA", confirmed: true, profileUrl: "https://vitality.gg/pages/athletes/hera" },
-      { id: "w2", name: "Sebastian", seed: "W2", region: "The World", country: "UY", confirmed: true, profileUrl: "https://sebastian2002.vercel.app/home" },
-      { id: "w3", name: "Vinchester", seed: "W3", region: "The World", country: "RU", confirmed: true, profileUrl: "https://liquipedia.net/ageofempires/Vinchester" },
-      { id: "w4", name: "ACCM", seed: "W4", region: "The World", country: "VN", confirmed: true, profileUrl: "https://liquipedia.net/ageofempires/ACCM" },
-      { id: "w5", name: "Hearttt", seed: "W5", region: "The World", country: "PE", confirmed: true, profileUrl: "https://vitality.gg/pages/athletes/hearttt" },
-      { id: "w6", name: "Sora Kuma", seed: "W6", region: "The World", country: "TW", confirmed: true, profileUrl: "https://liquipedia.net/ageofempires/Sora_Kuma" },
-      { id: "w7", name: "Lucho", seed: "W7", region: "The World", country: "AR", confirmed: true, profileUrl: "https://liquipedia.net/ageofempires/Lucho" },
-      { id: "w8", name: "Nicov", seed: "W8", region: "The World", country: "AR", confirmed: true, profileUrl: "https://liquipedia.net/ageofempires/Nicov" },
+      { id: "e1", name: "Liereyy", seed: "E1", region: "Europe", country: "AT", confirmed: true, profileUrl: `/players/${playerSlugFromName("Liereyy")}` },
+      { id: "e2", name: "TheViper", seed: "E2", region: "Europe", country: "NO", confirmed: true, profileUrl: `/players/${playerSlugFromName("TheViper")}` },
+      { id: "e3", name: "TaToH", seed: "E3", region: "Europe", country: "ES", confirmed: true, profileUrl: `/players/${playerSlugFromName("TaToH")}` },
+      { id: "e4", name: "MbL", seed: "E4", region: "Europe", country: "NO", confirmed: true, profileUrl: `/players/${playerSlugFromName("MbL")}` },
+      { id: "e5", name: "Lewis", seed: "E5", region: "Europe", country: "GB", confirmed: true, profileUrl: `/players/${playerSlugFromName("Lewis")}` },
+      { id: "e6", name: "FreakinAndy", seed: "E6", region: "Europe", country: "AT", confirmed: true, profileUrl: `/players/${playerSlugFromName("FreakinAndy")}` },
+      { id: "e7", name: "Sitaux", seed: "E7", region: "Europe", country: "FR", confirmed: true, profileUrl: `/players/${playerSlugFromName("Sitaux")}` },
+      { id: "e8", name: "DauT", seed: "E8", region: "Europe", country: "RS", confirmed: true, profileUrl: `/players/${playerSlugFromName("DauT")}` },
+      { id: "w1", name: "Hera", seed: "W1", region: "The World", country: "CA", confirmed: true, profileUrl: `/players/${playerSlugFromName("Hera")}` },
+      { id: "w2", name: "Sebastian", seed: "W2", region: "The World", country: "UY", confirmed: true, profileUrl: `/players/${playerSlugFromName("Sebastian")}` },
+      { id: "w3", name: "Vinchester", seed: "W3", region: "The World", country: "RU", confirmed: true, profileUrl: `/players/${playerSlugFromName("Vinchester")}` },
+      { id: "w4", name: "ACCM", seed: "W4", region: "The World", country: "VN", confirmed: true, profileUrl: `/players/${playerSlugFromName("ACCM")}` },
+      { id: "w5", name: "Hearttt", seed: "W5", region: "The World", country: "PE", confirmed: true, profileUrl: `/players/${playerSlugFromName("Hearttt")}` },
+      { id: "w6", name: "Sora Kuma", seed: "W6", region: "The World", country: "TW", confirmed: true, profileUrl: `/players/${playerSlugFromName("Sora Kuma")}` },
+      { id: "w7", name: "Lucho", seed: "W7", region: "The World", country: "AR", confirmed: true, profileUrl: `/players/${playerSlugFromName("Lucho")}` },
+      { id: "w8", name: "Nicov", seed: "W8", region: "The World", country: "AR", confirmed: true, profileUrl: `/players/${playerSlugFromName("Nicov")}` },
     ],
     bracket: [
       {

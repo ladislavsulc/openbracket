@@ -15,10 +15,10 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
-const BASE = "https://openbracket.org";
+const BASE = "https://openbrackets.org";
 const CONTAINER =
   "mx-auto w-full max-w-[1380px] px-4 sm:px-6 lg:px-8 py-10 sm:py-14";
-const PANEL = "rounded-card border border-line bg-surface";
+const PANEL = "min-w-0 rounded-card border border-line bg-surface";
 const EYEBROW =
   "font-mono text-xs uppercase tracking-[0.18em] text-amber";
 const SECTION_TITLE = "font-display text-2xl font-semibold tracking-tight text-chalk sm:text-3xl";
@@ -326,7 +326,7 @@ function CodeBlock({
   language?: string;
 }) {
   return (
-    <div className={`${PANEL} overflow-hidden`}>
+    <div className={`${PANEL} min-w-0 overflow-hidden`}>
       <div className="flex items-center justify-between gap-3 border-b border-line bg-elevated/60 px-4 py-2">
         <span className="font-mono text-xs text-meta">{label}</span>
         <CopyButton value={code} compact />
@@ -495,7 +495,7 @@ export default function ApiDocsPage() {
         title="Endpoint reference"
         lead="Every route below is live on this instance. Copy a curl command, paste it into a terminal, and you have real data."
       >
-        <div className={`${PANEL} overflow-hidden`}>
+        <div className={`${PANEL} min-w-0 overflow-hidden`}>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] border-collapse text-left text-sm">
               <caption className="sr-only">OpenBracket public API endpoints</caption>
@@ -635,7 +635,7 @@ export default function ApiDocsPage() {
         lead="Register an HTTPS endpoint and OpenBracket POSTs signed, fire-and-forget deliveries whenever tournaments change. No polling required."
       >
         <div className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
-          <div className={`${PANEL} overflow-hidden`}>
+          <div className={`${PANEL} min-w-0 overflow-hidden`}>
             <div className="flex items-center gap-2 border-b border-line bg-elevated/60 px-4 py-3">
               <Webhook className="size-4 text-amber" aria-hidden />
               <h3 className="font-mono text-xs uppercase tracking-wider text-pewter">

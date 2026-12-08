@@ -232,3 +232,49 @@ export interface WebhookRecord {
   active: boolean;
   createdAt: string;
 }
+
+export const playerLinksSchema = z.object({
+  website: z.string().optional(),
+  twitch: z.string().optional(),
+  youtube: z.string().optional(),
+  x: z.string().optional(),
+  statsUrl: z.string().optional(),
+  statsLabel: z.string().optional(),
+});
+export type PlayerLinks = z.infer<typeof playerLinksSchema>;
+
+export const playerInputSchema = z.object({
+  slug: z
+    .string()
+    .min(1)
+    .max(64)
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Player slug must be lowercase kebab-case"),
+  name: z.string().min(1).max(80),
+  fullName: z.string().max(120).optional(),
+  game: z.enum(GAME_SLUGS),
+  country: z.string().min(2).max(4),
+  countryName: z.string().min(2).max(80),
+  region: z.string().min(2).max(60),
+  team: z.string().max(80).optional(),
+  role: z.string().max(80).optional(),
+  bio: z.string().min(10).max(1000),
+  achievements: z.array(z.string()).default([]),
+  earningsUsd: z.number().min(0).optional(),
+  avatarUrl: z.string().optional(),
+  links: playerLinksSchema.default({}),
+});
+export type PlayerInput = z.infer<typeof playerInputSchema>;
+
+export interface PlayerRecord extends PlayerInput {
+  createdAt: string;
+  updatedAt: string;
+}
+
+export function playerSlugFromName(name: string): string {
+  return name
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
