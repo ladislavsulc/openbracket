@@ -656,7 +656,7 @@ export function TournamentBuilder({ initialData, mode }: TournamentBuilderProps)
 
   return (
     <div className="text-chalk">
-      <div className="mx-auto max-w-[1400px] px-4 py-8 sm:px-6 lg:px-10">
+      <div className="mx-auto max-w-[1380px] px-4 py-8 sm:px-6 lg:px-8">
         <header className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-6">
           <div>
             <p className="text-xs font-semibold tracking-[0.2em] text-amber uppercase">OpenBracket Studio</p>

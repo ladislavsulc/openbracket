@@ -702,7 +702,7 @@ export default async function TournamentPage({
   );
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full max-w-[1380px] px-4 py-8 sm:px-6 lg:px-8">
       <nav
         aria-label="Breadcrumb"
         className="mb-4 flex items-center gap-1.5 text-xs text-meta"
