@@ -117,7 +117,7 @@ function PlayerCard({ entry }: { entry: DirectoryPlayer }) {
               alt=""
               width={56}
               height={56}
-              className="size-14 rounded-lg object-cover"
+              className="size-14 rounded-lg object-cover object-[50%_18%]"
             />
           ) : (
             <div

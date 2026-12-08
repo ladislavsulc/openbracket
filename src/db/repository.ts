@@ -209,9 +209,19 @@ export async function createTournament(
   return created;
 }
 
+export type TournamentPatch = {
+  [K in keyof TournamentInput]?: TournamentInput[K] | null;
+};
+
+const cleanOpt = (value: string | null | undefined): string | undefined => {
+  if (typeof value !== "string") return undefined;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : undefined;
+};
+
 export async function updateTournament(
   slug: string,
-  patch: Partial<TournamentInput>,
+  patch: TournamentPatch,
   actor = "Organizer",
   summary = "Updated tournament details"
 ): Promise<TournamentRecord | null> {
@@ -221,8 +231,24 @@ export async function updateTournament(
 
   const merged: TournamentInput = {
     ...existing,
-    ...patch,
+    ...(patch as Partial<TournamentInput>),
     slug: existing.slug,
+    shortName:
+      "shortName" in patch ? cleanOpt(patch.shortName) : existing.shortName,
+    gameVersion:
+      "gameVersion" in patch
+        ? cleanOpt(patch.gameVersion)
+        : existing.gameVersion,
+    logoSvg: "logoSvg" in patch ? cleanOpt(patch.logoSvg) : existing.logoSvg,
+    logoUrl: "logoUrl" in patch ? cleanOpt(patch.logoUrl) : existing.logoUrl,
+    accentColor:
+      "accentColor" in patch
+        ? cleanOpt(patch.accentColor)
+        : existing.accentColor,
+    crowdfundingGoalUsd:
+      "crowdfundingGoalUsd" in patch
+        ? (patch.crowdfundingGoalUsd ?? undefined)
+        : existing.crowdfundingGoalUsd,
   };
   const evaluation = calculateTier(merged);
   const now = new Date().toISOString();

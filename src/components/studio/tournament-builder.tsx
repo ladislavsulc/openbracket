@@ -565,9 +565,11 @@ export function TournamentBuilder({ initialData, mode }: TournamentBuilderProps)
     status: input.status,
   });
   const prizeTotal = draft.prizeDistribution.reduce((sum, row) => sum + num(row.amountUsd), 0);
-  const logoPreviewUrl = draft.logoSvg.trim()
-    ? `data:image/svg+xml;utf8,${encodeURIComponent(draft.logoSvg)}`
-    : draft.logoUrl.trim() || null;
+  const logoPreviewUrl = draft.logoUrl.trim()
+    ? draft.logoUrl.trim()
+    : draft.logoSvg.trim()
+      ? `data:image/svg+xml;utf8,${encodeURIComponent(draft.logoSvg)}`
+      : null;
 
   const handleNameChange = (name: string) =>
     patch({ name, ...(slugTouched ? {} : { slug: slugify(name) }) });
@@ -595,12 +597,23 @@ export function TournamentBuilder({ initialData, mode }: TournamentBuilderProps)
 
     setSubmitState({ status: "loading" });
     try {
+      const requestPayload = isEdit
+        ? {
+            ...parsed.data,
+            shortName: parsed.data.shortName ?? null,
+            gameVersion: parsed.data.gameVersion ?? null,
+            logoSvg: parsed.data.logoSvg ?? null,
+            logoUrl: parsed.data.logoUrl ?? null,
+            accentColor: parsed.data.accentColor ?? null,
+            crowdfundingGoalUsd: parsed.data.crowdfundingGoalUsd ?? null,
+          }
+        : parsed.data;
       const response = await fetch(
         isEdit ? `/api/v1/tournaments/${activeSlug}` : "/api/v1/tournaments",
         {
           method: isEdit ? "PATCH" : "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(parsed.data),
+          body: JSON.stringify(requestPayload),
         }
       );
       const body: unknown = await response.json().catch(() => null);
@@ -779,11 +792,64 @@ export function TournamentBuilder({ initialData, mode }: TournamentBuilderProps)
                 </Section>
 
                 <Section title="Branding">
-                  <p className="rounded-lg border border-line bg-elevated px-3 py-2 text-xs text-pewter">
-                    Upload or paste your official SVG/PNG freely — zero AI logo gatekeeping.
-                  </p>
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-elevated px-3 py-2 text-xs text-pewter">
+                    <span>Upload or paste your official SVG/PNG freely — zero AI logo gatekeeping.</span>
+                    <label className="cursor-pointer rounded border border-amber/40 bg-amber/10 px-2.5 py-1 font-medium text-amber transition-colors hover:bg-amber/20">
+                      Upload PNG / SVG
+                      <input
+                        type="file"
+                        accept="image/svg+xml,image/png,image/webp,image/jpeg"
+                        className="sr-only"
+                        onChange={(event) => {
+                          const file = event.target.files?.[0];
+                          if (!file) return;
+                          if (file.type === "image/svg+xml" || file.name.endsWith(".svg")) {
+                            file.text().then((svg) => patch({ logoSvg: svg, logoUrl: "" }));
+                          } else {
+                            const reader = new FileReader();
+                            reader.onload = () => {
+                              if (typeof reader.result === "string") {
+                                patch({ logoUrl: reader.result });
+                              }
+                            };
+                            reader.readAsDataURL(file);
+                          }
+                          event.target.value = "";
+                        }}
+                      />
+                    </label>
+                  </div>
+                  <Field
+                    label="Hosted image URL (PNG/SVG)"
+                    hint="Takes priority over inline SVG when provided."
+                  >
+                    <div className="flex gap-2">
+                      <TextInput
+                        type="url"
+                        value={draft.logoUrl}
+                        onChange={(logoUrl) => patch({ logoUrl })}
+                        placeholder="https://example.com/logo.png"
+                      />
+                      {draft.logoUrl.trim() && (
+                        <button
+                          type="button"
+                          onClick={() => patch({ logoUrl: "" })}
+                          className="shrink-0 rounded-md border border-line bg-elevated px-3 text-xs text-pewter hover:text-chalk"
+                        >
+                          Clear
+                        </button>
+                      )}
+                    </div>
+                  </Field>
                   <div className="grid gap-4 sm:grid-cols-[1fr_auto]">
-                    <Field label="Inline SVG markup">
+                    <Field
+                      label="Or inline SVG markup"
+                      hint={
+                        draft.logoUrl.trim()
+                          ? "Hosted image URL above is active. Clear the URL to use inline SVG."
+                          : undefined
+                      }
+                    >
                       <TextArea
                         rows={6}
                         value={draft.logoSvg}
@@ -794,7 +860,12 @@ export function TournamentBuilder({ initialData, mode }: TournamentBuilderProps)
                     </Field>
                     <div className="flex w-32 flex-col items-center gap-2">
                       {logoPreviewUrl ? (
-                        <img src={logoPreviewUrl} alt="Logo preview" className="size-24 rounded-lg border border-line bg-ground object-contain p-2" />
+                        <img
+                          src={logoPreviewUrl}
+                          alt="Logo preview"
+                          referrerPolicy="no-referrer"
+                          className="size-24 rounded-lg border border-line bg-ground object-contain p-2"
+                        />
                       ) : (
                         <div className="flex size-24 items-center justify-center rounded-lg border border-dashed border-line text-xs text-pewter">
                           Preview
@@ -803,9 +874,6 @@ export function TournamentBuilder({ initialData, mode }: TournamentBuilderProps)
                       <span className="text-xs text-pewter">Preview</span>
                     </div>
                   </div>
-                  <Field label="Or hosted image URL (PNG/SVG)">
-                    <TextInput type="url" value={draft.logoUrl} onChange={(logoUrl) => patch({ logoUrl })} placeholder="https://example.com/logo.png" />
-                  </Field>
                 </Section>
               </>
             )}

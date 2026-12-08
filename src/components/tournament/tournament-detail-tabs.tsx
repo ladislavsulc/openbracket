@@ -403,9 +403,23 @@ function ParticipantsPanel({ tournament }: { tournament: TournamentRecord }) {
                       key={participant.id}
                       className="flex items-center gap-3 rounded-lg border border-line bg-elevated p-3"
                     >
-                      <span className="flex h-9 w-12 shrink-0 items-center justify-center rounded-md bg-line font-mono text-xs font-semibold text-amber tabular-nums">
+                      <span className="flex h-9 w-10 shrink-0 items-center justify-center rounded-md bg-line font-mono text-xs font-semibold text-amber tabular-nums">
                         {participant.seed ?? "–"}
                       </span>
+                      {participant.avatarUrl && (
+                        <Link
+                          href={profileHref}
+                          tabIndex={-1}
+                          aria-hidden="true"
+                          className="h-10 w-10 shrink-0 overflow-hidden rounded-md border border-line bg-surface"
+                        >
+                          <img
+                            src={participant.avatarUrl}
+                            alt=""
+                            className="h-full w-full object-cover object-[50%_18%]"
+                          />
+                        </Link>
+                      )}
                       <div className="min-w-0 flex-1">
                         <Link
                           href={profileHref}

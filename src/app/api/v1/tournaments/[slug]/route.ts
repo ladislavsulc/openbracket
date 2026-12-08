@@ -29,12 +29,26 @@ type RouteContext = { params: Promise<{ slug: string }> };
 
 // Zod 4's `.partial()` re-applies field defaults, which would clobber the
 // stored record on merge, so defaults are stripped before making fields optional.
+const NULLABLE_OPTIONAL_KEYS = new Set([
+  "shortName",
+  "gameVersion",
+  "logoSvg",
+  "logoUrl",
+  "accentColor",
+  "crowdfundingGoalUsd",
+]);
+
 const patchShape = {
   ...Object.fromEntries(
-    Object.entries(tournamentInputSchema.shape).map(([key, field]) => [
-      key,
-      (field instanceof z.ZodDefault ? field.removeDefault() : field).optional(),
-    ])
+    Object.entries(tournamentInputSchema.shape).map(([key, field]) => {
+      const base = field instanceof z.ZodDefault ? field.removeDefault() : field;
+      return [
+        key,
+        NULLABLE_OPTIONAL_KEYS.has(key)
+          ? base.nullable().optional()
+          : base.optional(),
+      ];
+    })
   ),
   actor: z.string().trim().min(1).max(80).default("Organizer"),
 };
@@ -96,7 +110,7 @@ export async function PATCH(request: Request, { params }: RouteContext) {
   if (!parsed.success) return validationErrorResponse(parsed.error);
   const { actor, ...patch } = parsed.data as {
     actor: string;
-  } & Partial<TournamentInput>;
+  } & { [K in keyof TournamentInput]?: TournamentInput[K] | null };
   if (patch.slug !== undefined && patch.slug !== slug) {
     return apiError(
       400,

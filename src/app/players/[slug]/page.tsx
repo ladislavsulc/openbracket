@@ -634,7 +634,11 @@ export default async function PlayerPage({
     alternateName: player.name,
     url: `${SITE_URL}/players/${player.slug}`,
     description: player.bio,
-    image: player.avatarUrl,
+    image: player.avatarUrl
+      ? player.avatarUrl.startsWith("http")
+        ? player.avatarUrl
+        : `${SITE_URL}${player.avatarUrl}`
+      : undefined,
     jobTitle: player.role,
     nationality: { "@type": "Country", name: player.countryName },
     homeLocation: { "@type": "Place", name: player.region },
@@ -687,7 +691,7 @@ export default async function PlayerPage({
                 alt={`Portrait of ${player.name}`}
                 width={MONOGRAM_SIZE}
                 height={MONOGRAM_SIZE}
-                className="size-24 rounded-xl object-cover"
+                className="size-24 rounded-xl object-cover object-[50%_18%]"
               />
             ) : (
               <div

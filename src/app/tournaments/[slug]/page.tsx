@@ -733,18 +733,23 @@ export default async function TournamentPage({
         />
         <div className="relative grid gap-6 p-6 lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-8 lg:p-8">
           <div>
-            {logoSvg ? (
+            {tournament.logoUrl &&
+            (tournament.logoUrl.startsWith("https://") ||
+              tournament.logoUrl.startsWith("http://") ||
+              tournament.logoUrl.startsWith("/") ||
+              /^data:image\/(?:png|jpeg|webp);base64,/i.test(tournament.logoUrl)) ? (
+              <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-line bg-elevated p-2">
+                <img
+                  src={tournament.logoUrl}
+                  alt={`${tournament.name} logo`}
+                  referrerPolicy="no-referrer"
+                  className="h-full w-full object-contain"
+                />
+              </div>
+            ) : logoSvg ? (
               <div
                 className="h-20 w-20 shrink-0 rounded-2xl border border-line bg-elevated p-2 [&>svg]:h-full [&>svg]:w-full"
                 dangerouslySetInnerHTML={{ __html: logoSvg }}
-              />
-            ) : tournament.logoUrl ? (
-              <Image
-                src={tournament.logoUrl}
-                alt={`${tournament.name} logo`}
-                width={80}
-                height={80}
-                className="h-20 w-20 shrink-0 rounded-2xl border border-line bg-elevated object-contain p-2"
               />
             ) : (
               <GameCrest name={game.shortName} accent={accent} />

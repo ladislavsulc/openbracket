@@ -265,9 +265,37 @@ function StatusChip({ status }: { status: TournamentStatus }) {
   );
 }
 
+function safeLogoUrl(raw: string | undefined): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (
+    trimmed.startsWith("https://") ||
+    trimmed.startsWith("http://") ||
+    trimmed.startsWith("/") ||
+    /^data:image\/(?:png|jpeg|webp);base64,/i.test(trimmed)
+  ) {
+    return trimmed;
+  }
+  return null;
+}
+
 function Logo({ tournament }: { tournament: TournamentRecord }) {
+  const logoUrl = safeLogoUrl(tournament.logoUrl);
   const svg = sanitizeLogoSvg(tournament.logoSvg);
   const config = GAMES[tournament.game];
+
+  if (logoUrl) {
+    return (
+      <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-md border border-line bg-elevated p-1.5">
+        <img
+          src={logoUrl}
+          alt=""
+          referrerPolicy="no-referrer"
+          className="h-full w-full object-contain"
+        />
+      </div>
+    );
+  }
 
   if (svg) {
     return (

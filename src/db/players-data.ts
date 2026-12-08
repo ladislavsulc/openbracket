@@ -26,6 +26,7 @@ export const SEED_PLAYERS: PlayerInput[] = [
       "Battle of Africa 2 champion with Aftermath (2019)",
       "Six-time Red Bull Wololo finalist",
     ],
+    avatarUrl: "/images/players/liereyy.jpg",
     links: {
       website: "https://vitality.gg/pages/athletes/liereyy",
       twitch: `${TWITCH}/liereyy`,
@@ -52,6 +53,7 @@ export const SEED_PLAYERS: PlayerInput[] = [
       "King of the Desert 2 and King of the Desert 4 champion",
       "Hidden Cup 2 and 3 champion, plus three straight Nili's Apartment Cup titles",
     ],
+    avatarUrl: "/images/players/theviper.jpg",
     links: {
       twitch: `${TWITCH}/theviper`,
       youtube: `${YOUTUBE}/user/theviperaoc`,
@@ -77,6 +79,7 @@ export const SEED_PLAYERS: PlayerInput[] = [
       "Masters of Arena 7 champion",
       "Runner-up at Nili's Apartment Cup 2 (2019) and Warlords 2 (2023)",
     ],
+    avatarUrl: "/images/players/tatoh.jpg",
     links: {
       twitch: `${TWITCH}/tatohaoe`,
       youtube: `${YOUTUBE}/channel/UCtPQLL9KACyYzoYXiMl1Nkg`,
@@ -100,6 +103,7 @@ export const SEED_PLAYERS: PlayerInput[] = [
       "Legacy of the Huns 2 champion",
       "Masters of Black Forest champion with Liereyy and Hearttt (2016)",
     ],
+    avatarUrl: "/images/players/mbl.png",
     links: {
       twitch: `${TWITCH}/mblaoc`,
       statsUrl: `${AOE_ELO}/24/MbL`,
@@ -122,6 +126,7 @@ export const SEED_PLAYERS: PlayerInput[] = [
       "Hera's Colosseum champion (NAC 5 and Warlords 2 editions)",
       "AoC Cup champion",
     ],
+    avatarUrl: "/images/players/lewis.png",
     links: {
       twitch: `${TWITCH}/lewisaoe`,
       youtube: `${YOUTUBE}/@Lewisaoe`,
@@ -145,6 +150,7 @@ export const SEED_PLAYERS: PlayerInput[] = [
       "T90 Titans League 2: Gold League group winner (2023)",
       "Top 6 with Austria at Nations Cup 2023",
     ],
+    avatarUrl: "/images/players/freakinandy.png",
     links: {
       twitch: `${TWITCH}/freakinandy`,
       youtube: `${YOUTUBE}/@FreakinAndyAOE`,
@@ -168,6 +174,7 @@ export const SEED_PLAYERS: PlayerInput[] = [
       "King of the Desert IV quarterfinalist (2021)",
       "Hidden Cup 5 participant (2024)",
     ],
+    avatarUrl: "/images/players/sitaux.png",
     links: {
       twitch: `${TWITCH}/sitaux`,
       youtube: `${YOUTUBE}/channel/UCyRoER5J4CNYnpvxMy8zmvA`,
@@ -191,6 +198,7 @@ export const SEED_PLAYERS: PlayerInput[] = [
       "Masters of Arena 6 and Empires Showdown 3 champion",
       "Voted #2 in AoEZone's all-time Top 50, titled The Eternal Legend",
     ],
+    avatarUrl: "/images/players/daut.jpg",
     links: {
       twitch: `${TWITCH}/daut`,
       youtube: `${YOUTUBE}/channel/UC8m8Iah2xOHZvnBbpyOcEOA`,
@@ -216,6 +224,7 @@ export const SEED_PLAYERS: PlayerInput[] = [
       "First player to reach 3000 rated elo (November 2024)",
       "Community Awards Player of the Year in 2023, 2024 and 2025",
     ],
+    avatarUrl: "/images/players/hera.jpg",
     links: {
       website: "https://vitality.gg/pages/athletes/hera",
       twitch: `${TWITCH}/hera`,
@@ -240,6 +249,7 @@ export const SEED_PLAYERS: PlayerInput[] = [
       "Hidden Cup 5 participant (2024)",
       "Beat Hera 3–0 in the Warlords V group stage (2026)",
     ],
+    avatarUrl: "/images/players/sebastian.webp",
     links: {
       website: "https://sebastian2002.vercel.app/home",
       twitch: `${TWITCH}/sebastian2002`,
@@ -263,6 +273,7 @@ export const SEED_PLAYERS: PlayerInput[] = [
       "Red Bull Wololo IV semifinalist (2021)",
       "Dozens of Rusaoc Cup titles on the Russian scene",
     ],
+    avatarUrl: "/images/players/vinchester.jpg",
     links: {
       twitch: `${TWITCH}/vinchiii`,
       youtube: `${YOUTUBE}/@cyberdabvinch`,
@@ -286,6 +297,7 @@ export const SEED_PLAYERS: PlayerInput[] = [
       "Ayre Pro League Season 2 champion",
       "Competing internationally since The Tribal Wars 2012",
     ],
+    avatarUrl: "/images/players/accm.jpg",
     links: {
       twitch: `${TWITCH}/theaccm`,
       youtube: `${YOUTUBE}/channel/UClFrW56x-ZtFIE2J_Qn2Ftg`,
@@ -310,6 +322,7 @@ export const SEED_PLAYERS: PlayerInput[] = [
       "Masters of Black Forest champion with Liereyy and MbL (2016)",
       "T90 Titans League: Silver League champion",
     ],
+    avatarUrl: "/images/players/hearttt.jpg",
     links: {
       website: "https://vitality.gg/pages/athletes/hearttt",
       twitch: `${TWITCH}/hearttt_`,
@@ -335,6 +348,7 @@ export const SEED_PLAYERS: PlayerInput[] = [
       "Taiwan Open and PTT Cup 13 champion",
       "Chipmunk King's League 2 champion",
     ],
+    avatarUrl: "/images/players/sora-kuma.png",
     links: {
       twitch: `${TWITCH}/sorakumaaoe`,
       youtube: `${YOUTUBE}/@SoraKumaAoE`,
@@ -358,6 +372,7 @@ export const SEED_PLAYERS: PlayerInput[] = [
       "Latam of the Desert champion",
       "Hamsters vs Clowns champion",
     ],
+    avatarUrl: "/images/players/lucho.jpg",
     links: {
       twitch: `${TWITCH}/lucho_aoe`,
       statsUrl: `${AOE_ELO}/1332/Lucho`,
@@ -380,6 +395,7 @@ export const SEED_PLAYERS: PlayerInput[] = [
       "Multiple-time S-Tier tournament playoff contender",
       "Five-time Argeking Cup champion",
     ],
+    avatarUrl: "/images/players/nicov.jpg",
     links: {
       twitch: `${TWITCH}/nicov_`,
       youtube: `${YOUTUBE}/@NicovAoE`,

@@ -90,6 +90,7 @@ export const SEED_TOURNAMENTS: TournamentInput[] = [
     casters: ["T-West"],
     admins: ["JBR"],
     logoSvg: KOE_CROWN_SVG,
+    logoUrl: "/images/tournaments/king-of-europe-logo.svg",
     accentColor: "#c3a56c",
     startDate: "2027-01-08",
     endDate: "2027-01-10",
