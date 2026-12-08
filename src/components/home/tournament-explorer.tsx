@@ -206,10 +206,10 @@ function FilterButton({
       type="button"
       aria-pressed={selected}
       onClick={onClick}
-      className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${
+      className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[13px] font-medium transition-colors ${
         selected
           ? "border-amber bg-amber/15 text-chalk"
-          : "border-line text-pewter hover:border-pewter hover:text-chalk"
+          : "border-line bg-ground/40 text-pewter hover:border-pewter/70 hover:text-chalk"
       }`}
     >
       {accent ? (
@@ -318,12 +318,29 @@ function Logo({ tournament }: { tournament: TournamentRecord }) {
   );
 }
 
+function formatLocationLabel(location: string, isLan: boolean): string {
+  if (isLan) {
+    return location.replace(/\s*\(LAN\)\s*$/i, "").trim();
+  }
+  return location;
+}
+
+function formatEventCount(count: number): string {
+  return count === 1 ? "1 event" : `${count} events`;
+}
+
 function TournamentCard({ item }: { item: ExplorerItem }) {
   const { tournament, tier, visibility } = item;
   const matcherinoUrl = tournament.links.matcherinoUrl;
+  const locationLabel = formatLocationLabel(
+    tournament.location,
+    tournament.isLan
+  );
+  const showOnlineTag =
+    !tournament.isLan && !/^online\b/i.test(locationLabel);
 
   return (
-    <article className="flex flex-1 flex-col rounded-card border border-line bg-surface p-5 transition-colors hover:border-pewter/50">
+    <article className="flex min-w-0 flex-1 flex-col rounded-card border border-line bg-surface p-5 transition-colors hover:border-pewter/50 sm:p-6">
       <div className="flex items-start justify-between gap-3">
         <Logo tournament={tournament} />
         <div className="flex flex-wrap justify-end gap-2">
@@ -356,38 +373,38 @@ function TournamentCard({ item }: { item: ExplorerItem }) {
           {tournament.name}
         </Link>
       </h3>
-      <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-pewter">
+      <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-pewter">
         {tournament.summary}
       </p>
 
-      <dl className="mt-4 space-y-2 text-sm">
+      <dl className="mt-5 space-y-2.5 pb-5 text-[13px]">
         <div className="flex items-center justify-between gap-3">
-          <dt className="text-meta">Dates</dt>
-          <dd className="font-mono text-chalk">
+          <dt className="shrink-0 text-meta">Dates</dt>
+          <dd className="text-right font-mono text-chalk">
             {formatDateRange(tournament.startDate, tournament.endDate)}
           </dd>
         </div>
         <div className="flex items-center justify-between gap-3">
-          <dt className="text-meta">Location</dt>
-          <dd className="flex items-center gap-1.5 text-chalk">
-            <MapPin className="size-3.5 text-meta" />
-            {tournament.location}
+          <dt className="shrink-0 text-meta">Location</dt>
+          <dd className="flex min-w-0 items-center justify-end gap-1.5 text-right text-chalk">
+            <MapPin className="size-3.5 shrink-0 text-meta" />
+            <span className="truncate">{locationLabel}</span>
             {tournament.isLan ? (
-              <span className="rounded-sm border border-ice/50 bg-ice/15 px-1.5 font-mono text-[11px] tracking-wide text-ice uppercase">
+              <span className="shrink-0 rounded-sm border border-ice/50 bg-ice/15 px-1.5 font-mono text-[11px] tracking-wide text-ice uppercase">
                 LAN
               </span>
-            ) : (
-              <span className="font-mono text-[11px] tracking-wide text-meta uppercase">
+            ) : showOnlineTag ? (
+              <span className="shrink-0 font-mono text-[11px] tracking-wide text-meta uppercase">
                 Online
               </span>
-            )}
+            ) : null}
           </dd>
         </div>
         <div className="flex items-center justify-between gap-3">
-          <dt className="text-meta">Prize pool</dt>
-          <dd className="flex items-center gap-2">
+          <dt className="shrink-0 text-meta">Prize pool</dt>
+          <dd className="flex flex-wrap items-center justify-end gap-2">
             {tournament.prizePoolUsd > 0 ? (
-              <span className="font-mono tabular-nums text-chalk">
+              <span className="font-mono font-medium tabular-nums text-chalk">
                 {formatUsd(tournament.prizePoolUsd)}
               </span>
             ) : (
@@ -419,28 +436,29 @@ function TournamentCard({ item }: { item: ExplorerItem }) {
         </div>
       </dl>
 
-      <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-line pt-4">
-        <span className="flex-1" />
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
         <Link
           href={`/tournaments/${tournament.slug}`}
-          className="inline-flex items-center gap-1.5 rounded-md bg-amber px-3 py-1.5 text-xs font-semibold text-ground transition-colors hover:bg-amber/85"
+          className="inline-flex items-center gap-1.5 rounded-md bg-amber px-3.5 py-1.5 text-xs font-semibold text-ground transition-colors hover:bg-amber/85"
         >
           View Bracket
         </Link>
-        <Link
-          href={`/embed/${tournament.slug}`}
-          className="inline-flex items-center gap-1.5 rounded-md border border-line px-3 py-1.5 text-xs font-medium text-pewter transition-colors hover:border-pewter hover:text-chalk"
-        >
-          <Code className="size-3.5" />
-          Embed
-        </Link>
-        <a
-          href={`/api/v1/tournaments/${tournament.slug}/ical`}
-          className="inline-flex items-center gap-1.5 rounded-md border border-line px-3 py-1.5 text-xs font-medium text-pewter transition-colors hover:border-pewter hover:text-chalk"
-        >
-          <CalendarPlus className="size-3.5" />
-          iCal
-        </a>
+        <div className="flex items-center gap-2">
+          <Link
+            href={`/embed/${tournament.slug}`}
+            className="inline-flex items-center gap-1.5 rounded-md border border-line px-3 py-1.5 text-xs font-medium text-pewter transition-colors hover:border-pewter hover:text-chalk"
+          >
+            <Code className="size-3.5" />
+            Embed
+          </Link>
+          <a
+            href={`/api/v1/tournaments/${tournament.slug}/ical`}
+            className="inline-flex items-center gap-1.5 rounded-md border border-line px-3 py-1.5 text-xs font-medium text-pewter transition-colors hover:border-pewter hover:text-chalk"
+          >
+            <CalendarPlus className="size-3.5" />
+            iCal
+          </a>
+        </div>
       </div>
     </article>
   );
@@ -461,10 +479,10 @@ function LiveSpotlight({ liveItems }: { liveItems: ExplorerItem[] }) {
   return (
     <section
       aria-label="Live now"
-      className="rounded-card border border-crimson/40 bg-crimson/10 p-5 sm:p-6"
+      className="mt-8 rounded-card border border-crimson/35 bg-[linear-gradient(135deg,rgba(229,72,77,0.12)_0%,rgba(18,23,32,0.98)_55%)] p-5 sm:p-6"
     >
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-center">
-        <div>
+        <div className="min-w-0">
           <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-[0.2em] text-crimson uppercase">
             <span className="relative flex size-2.5">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-crimson opacity-60" />
@@ -484,7 +502,7 @@ function LiveSpotlight({ liveItems }: { liveItems: ExplorerItem[] }) {
             <GamePill game={tournament.game} />
             <TierBadge tier={tier.tier} score={tier.totalScore} />
             <span className="text-sm text-pewter">
-              {tournament.location}
+              {formatLocationLabel(tournament.location, tournament.isLan)}
               {tournament.isLan ? " · LAN" : ""}
               {tournament.prizePoolUsd > 0
                 ? ` · ${formatUsd(tournament.prizePoolUsd)}`
@@ -510,7 +528,7 @@ function LiveSpotlight({ liveItems }: { liveItems: ExplorerItem[] }) {
           ) : null}
         </div>
 
-        <div className="space-y-2">
+        <div className="min-w-0 space-y-2.5">
           {previews.length > 0 ? (
             previews.map((preview) => (
               <Scoreline key={preview.match.id} {...preview} />
@@ -518,16 +536,18 @@ function LiveSpotlight({ liveItems }: { liveItems: ExplorerItem[] }) {
           ) : latestResult ? (
             <Scoreline {...latestResult} />
           ) : (
-            <p className="rounded-md border border-line bg-elevated px-3 py-2 text-sm text-pewter">
+            <p className="rounded-md border border-line bg-elevated px-3.5 py-2.5 text-sm text-pewter">
               Bracket underway — no match score posted yet.
             </p>
           )}
-          <Link
-            href={`/tournaments/${tournament.slug}`}
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-amber hover:underline"
-          >
-            Open live bracket →
-          </Link>
+          <div className="pt-1">
+            <Link
+              href={`/tournaments/${tournament.slug}`}
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-amber hover:underline"
+            >
+              Open live bracket →
+            </Link>
+          </div>
         </div>
       </div>
     </section>
@@ -618,12 +638,16 @@ export function TournamentExplorer({
 
   return (
     <div className="pb-20">
-      <section className="border-b border-line bg-surface">
-        <div className={`${CONTAINER} pt-12 pb-10 lg:pt-16 lg:pb-12`}>
+      <section className="relative overflow-hidden border-b border-line bg-surface">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_55%_75%_at_12%_0%,rgba(229,169,59,0.075),transparent_70%)]"
+        />
+        <div className={`${CONTAINER} relative pt-10 pb-10 lg:pt-14 lg:pb-12`}>
           <p className="font-mono text-xs font-semibold tracking-[0.2em] text-amber uppercase">
             Tournament explorer
           </p>
-          <h1 className="mt-4 max-w-4xl font-display text-4xl leading-[1.08] font-semibold tracking-tight text-chalk sm:text-5xl lg:text-6xl">
+          <h1 className="mt-4 max-w-4xl text-balance font-display text-4xl leading-[1.08] font-semibold tracking-tight text-chalk sm:text-5xl lg:text-6xl">
             The open esports encyclopedia.{" "}
             <span className="text-pewter">
               Zero wikitext. Transparent rules.
@@ -636,7 +660,7 @@ export function TournamentExplorer({
             subscribe to.
           </p>
 
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-7 flex flex-wrap gap-3">
             <Link
               href="/studio"
               className="inline-flex items-center gap-2 rounded-md bg-amber px-4 py-2.5 text-sm font-semibold text-ground transition-colors hover:bg-amber/85"
@@ -664,64 +688,62 @@ export function TournamentExplorer({
 
       <section
         aria-label="Platform metrics"
-        className="border-b border-line bg-line"
+        className="border-b border-line bg-ground"
       >
-        <div
-          className={`${CONTAINER} grid grid-cols-2 gap-px md:grid-cols-4`}
-        >
-          <div className="bg-ground py-5 pr-4">
-            <p className="font-mono text-xs tracking-wider text-meta uppercase">
+        <dl className={`${CONTAINER} grid grid-cols-2 md:grid-cols-4`}>
+          <div className="flex flex-col justify-between border-b border-line py-5 pr-5 md:border-b-0 md:py-6 md:pr-8">
+            <dt className="font-mono text-[11px] font-medium tracking-[0.14em] text-meta uppercase">
               Events
-            </p>
-            <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-chalk sm:text-3xl">
+            </dt>
+            <dd className="mt-2 font-mono text-2xl leading-none font-semibold tracking-tight tabular-nums text-chalk sm:text-[28px]">
               {metrics.events}
-            </p>
+            </dd>
           </div>
-          <div className="bg-ground py-5 pl-4">
-            <p className="font-mono text-xs tracking-wider text-meta uppercase">
+          <div className="flex flex-col justify-between border-b border-l border-line py-5 pl-5 md:border-b-0 md:px-8 md:py-6">
+            <dt className="font-mono text-[11px] font-medium tracking-[0.14em] text-meta uppercase">
               Live now
-            </p>
-            <p className="mt-1 inline-flex items-center gap-2 font-mono text-2xl font-semibold tabular-nums text-chalk sm:text-3xl">
+            </dt>
+            <dd className="mt-2 inline-flex items-center gap-2.5 font-mono text-2xl leading-none font-semibold tracking-tight tabular-nums text-chalk sm:text-[28px]">
               {metrics.live > 0 ? (
-                <span
-                  aria-hidden="true"
-                  className="size-2.5 animate-pulse rounded-full bg-crimson"
-                />
+                <span aria-hidden="true" className="relative flex size-2.5">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-crimson opacity-60" />
+                  <span className="relative inline-flex size-2.5 rounded-full bg-crimson" />
+                </span>
               ) : null}
               {metrics.live}
-            </p>
+            </dd>
           </div>
-          <div className="bg-ground py-5 pr-4">
-            <p className="font-mono text-xs tracking-wider text-meta uppercase">
+          <div className="flex flex-col justify-between py-5 pr-5 md:border-l md:border-line md:px-8 md:py-6">
+            <dt className="font-mono text-[11px] font-medium tracking-[0.14em] text-meta uppercase">
               Combined prize pool
-            </p>
-            <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-chalk sm:text-3xl">
+            </dt>
+            <dd className="mt-2 font-mono text-2xl leading-none font-semibold tracking-tight tabular-nums text-chalk sm:text-[28px]">
               {formatUsd(metrics.prize)}
-            </p>
+            </dd>
           </div>
-          <div className="bg-ground py-5 pl-4">
-            <p className="font-mono text-xs tracking-wider text-meta uppercase">
+          <div className="flex flex-col justify-between border-l border-line py-5 pl-5 md:py-6 md:pl-8">
+            <dt className="font-mono text-[11px] font-medium tracking-[0.14em] text-meta uppercase">
               Games
-            </p>
-            <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-chalk sm:text-3xl">
+            </dt>
+            <dd className="mt-2 font-mono text-2xl leading-none font-semibold tracking-tight tabular-nums text-chalk sm:text-[28px]">
               {metrics.games}
-            </p>
+            </dd>
           </div>
-        </div>
+        </dl>
       </section>
 
       <div className={CONTAINER}>
         <section
           aria-labelledby="filters-heading"
-          className="mt-8 rounded-card border border-line bg-surface p-4 sm:p-5"
+          className="mt-8 rounded-card border border-line bg-surface p-5 sm:p-6"
         >
           <h2 id="filters-heading" className="sr-only">
             Filter tournaments
           </h2>
 
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
             <div className="relative flex-1">
-              <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-meta" />
+              <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-meta" />
               <label htmlFor="tournament-search" className="sr-only">
                 Search tournaments, organizers, or players
               </label>
@@ -732,7 +754,7 @@ export function TournamentExplorer({
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Search tournaments, organizers, players…"
                 autoComplete="off"
-                className="w-full rounded-md border border-line bg-ground py-2.5 pr-9 pl-9 text-sm text-chalk placeholder:text-meta focus:border-amber"
+                className="w-full rounded-md border border-line bg-ground py-2.5 pr-9 pl-10 text-sm text-chalk placeholder:text-meta focus:border-amber focus:ring-1 focus:ring-amber/35 focus:outline-none"
               />
               {query !== "" ? (
                 <button
@@ -747,107 +769,111 @@ export function TournamentExplorer({
             </div>
             <p
               aria-live="polite"
-              className="font-mono text-sm tabular-nums text-pewter sm:shrink-0"
+              className="font-mono text-xs tabular-nums text-pewter sm:shrink-0 sm:text-sm"
             >
               {filtered.length} of {items.length} events
             </p>
           </div>
 
-          <div className="mt-4 space-y-3 border-t border-line pt-4">
+          <div className="mt-4 space-y-3.5 border-t border-line pt-4">
             <div
               role="group"
               aria-labelledby="filter-game"
-              className="flex flex-wrap items-center gap-2"
+              className="flex items-start gap-3"
             >
               <span
                 id="filter-game"
-                className="w-14 shrink-0 font-mono text-[11px] tracking-wider text-meta uppercase"
+                className="w-14 shrink-0 pt-2 font-mono text-[11px] tracking-wider text-meta uppercase"
               >
                 Game
               </span>
-              <FilterButton
-                selected={game === ALL_GAMES}
-                onClick={() => setGame(ALL_GAMES)}
-              >
-                All Games <Count value={items.length} />
-              </FilterButton>
-              {GAME_LIST.map((entry) => (
+              <div className="flex flex-1 flex-wrap items-center gap-2">
                 <FilterButton
-                  key={entry.slug}
-                  selected={game === entry.slug}
-                  onClick={() => setGame(entry.slug)}
-                  accent={entry.accent}
+                  selected={game === ALL_GAMES}
+                  onClick={() => setGame(ALL_GAMES)}
                 >
-                  {entry.shortName}{" "}
-                  <Count value={gameCounts[entry.slug] ?? 0} />
+                  All Games <Count value={items.length} />
                 </FilterButton>
-              ))}
+                {GAME_LIST.map((entry) => (
+                  <FilterButton
+                    key={entry.slug}
+                    selected={game === entry.slug}
+                    onClick={() => setGame(entry.slug)}
+                    accent={entry.accent}
+                  >
+                    {entry.shortName}{" "}
+                    <Count value={gameCounts[entry.slug] ?? 0} />
+                  </FilterButton>
+                ))}
+              </div>
             </div>
 
-            <div className="grid gap-3 md:grid-cols-2">
+            <div className="grid gap-3.5 lg:grid-cols-2 lg:gap-6">
               <div
                 role="group"
                 aria-labelledby="filter-tier"
-                className="flex flex-wrap items-center gap-2"
+                className="flex items-start gap-3"
               >
                 <span
                   id="filter-tier"
-                  className="w-14 shrink-0 font-mono text-[11px] tracking-wider text-meta uppercase"
+                  className="w-14 shrink-0 pt-2 font-mono text-[11px] tracking-wider text-meta uppercase"
                 >
                   Tier
                 </span>
-                <FilterButton
-                  selected={tier === ALL_TIERS}
-                  onClick={() => setTier(ALL_TIERS)}
-                >
-                  All
-                </FilterButton>
-                {TIER_FILTERS.map((value) => (
+                <div className="flex flex-1 flex-wrap items-center gap-2">
                   <FilterButton
-                    key={value}
-                    selected={tier === value}
-                    onClick={() => setTier(value)}
+                    selected={tier === ALL_TIERS}
+                    onClick={() => setTier(ALL_TIERS)}
                   >
-                    {value}
+                    All
                   </FilterButton>
-                ))}
+                  {TIER_FILTERS.map((value) => (
+                    <FilterButton
+                      key={value}
+                      selected={tier === value}
+                      onClick={() => setTier(value)}
+                    >
+                      {value}
+                    </FilterButton>
+                  ))}
+                </div>
               </div>
               <div
                 role="group"
                 aria-labelledby="filter-status"
-                className="flex flex-wrap items-center gap-2"
+                className="flex items-start gap-3"
               >
                 <span
                   id="filter-status"
-                  className="w-14 shrink-0 font-mono text-[11px] tracking-wider text-meta uppercase"
+                  className="w-14 shrink-0 pt-2 font-mono text-[11px] tracking-wider text-meta uppercase"
                 >
                   Status
                 </span>
-                <FilterButton
-                  selected={status === ALL_STATUSES}
-                  onClick={() => setStatus(ALL_STATUSES)}
-                >
-                  All
-                </FilterButton>
-                {STATUS_FILTERS.map((value) => (
+                <div className="flex flex-1 flex-wrap items-center gap-2">
                   <FilterButton
-                    key={value}
-                    selected={status === value}
-                    onClick={() => setStatus(value)}
+                    selected={status === ALL_STATUSES}
+                    onClick={() => setStatus(ALL_STATUSES)}
                   >
-                    {STATUS_LABELS[value]}
+                    All
                   </FilterButton>
-                ))}
+                  {STATUS_FILTERS.map((value) => (
+                    <FilterButton
+                      key={value}
+                      selected={status === value}
+                      onClick={() => setStatus(value)}
+                    >
+                      {STATUS_LABELS[value]}
+                    </FilterButton>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
         </section>
 
-        <div className="mt-6">
-          <LiveSpotlight liveItems={liveItems} />
-        </div>
+        <LiveSpotlight liveItems={liveItems} />
 
-        <section aria-labelledby="tournaments-heading" className="mt-8">
+        <section aria-labelledby="tournaments-heading" className="mt-10">
           <div className="flex items-baseline justify-between gap-4">
             <h2
               id="tournaments-heading"
@@ -867,7 +893,7 @@ export function TournamentExplorer({
           </div>
 
           {filtered.length === 0 ? (
-            <div className="mt-4 flex flex-col items-center rounded-card border border-dashed border-line bg-surface px-6 py-16 text-center">
+            <div className="mt-5 flex flex-col items-center rounded-card border border-dashed border-line bg-surface px-6 py-16 text-center">
               <SearchX className="size-8 text-meta" />
               <p className="mt-4 font-display text-lg font-semibold text-chalk">
                 No tournaments match these filters
@@ -885,9 +911,9 @@ export function TournamentExplorer({
               </button>
             </div>
           ) : (
-            <ul className="mt-4 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            <ul className="mt-5 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
               {filtered.map((item) => (
-                <li key={item.tournament.id} className="flex">
+                <li key={item.tournament.id} className="flex min-w-0">
                   <TournamentCard item={item} />
                 </li>
               ))}
@@ -897,7 +923,7 @@ export function TournamentExplorer({
 
         <section
           aria-labelledby="game-hubs-heading"
-          className="mt-14 border-t border-line pt-8"
+          className="mt-16 border-t border-line pt-10"
         >
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2
@@ -910,13 +936,13 @@ export function TournamentExplorer({
               Tier benchmarks, lead-time windows, and every event per title.
             </p>
           </div>
-          <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {GAME_LIST.map((entry) => (
-              <li key={entry.slug} className="flex">
+              <li key={entry.slug} className="flex min-w-0">
                 <Link
                   href={`/games/${entry.slug}`}
                   style={{ "--hub-accent": entry.accent } as CSSProperties}
-                  className="group flex flex-1 flex-col rounded-card border border-line bg-surface p-4 transition-colors hover:border-(--hub-accent)"
+                  className="group flex min-w-0 flex-1 flex-col rounded-card border border-line bg-surface p-5 transition-colors hover:border-(--hub-accent)"
                 >
                   <span className="flex items-center gap-2">
                     <span
@@ -928,13 +954,14 @@ export function TournamentExplorer({
                       {entry.shortName}
                     </span>
                   </span>
-                  <span className="mt-2 font-display text-base leading-snug font-semibold text-chalk">
+                  <span className="mt-2.5 font-display text-base leading-snug font-semibold text-chalk">
                     {entry.name}
                   </span>
                   <span className="mt-1 text-xs text-meta">
-                    {entry.genre} · {gameCounts[entry.slug] ?? 0} events
+                    {entry.genre} ·{" "}
+                    {formatEventCount(gameCounts[entry.slug] ?? 0)}
                   </span>
-                  <span className="mt-auto inline-flex items-center gap-1 pt-3 text-xs font-medium text-amber">
+                  <span className="mt-auto inline-flex items-center gap-1 pt-4 text-xs font-medium text-amber">
                     Open hub
                     <ExternalLink className="size-3" />
                   </span>
