@@ -11,13 +11,13 @@ import {
 } from "react";
 import {
   CalendarClock,
-  ChevronDown,
   Eye,
   EyeOff,
   Radio,
   RotateCcw,
   type LucideIcon,
 } from "lucide-react";
+import { Select } from "@/components/ui/select";
 import { GAMES, GAME_LIST } from "@/lib/games";
 import {
   VISIBILITY_RULE_REF,
@@ -729,40 +729,6 @@ function Field({
         ) : null}
       </div>
       {children}
-    </div>
-  );
-}
-
-function Select({
-  id,
-  value,
-  onChange,
-  options,
-}: {
-  id: string;
-  value: string;
-  onChange: (value: string) => void;
-  options: readonly { value: string; label: string }[];
-}) {
-  return (
-    <div className="relative">
-      <select
-        id={id}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        className={`${INPUT} appearance-none pr-10`}
-      >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-      <ChevronDown
-        aria-hidden="true"
-        size={16}
-        className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[#9aa5b6]"
-      />
     </div>
   );
 }

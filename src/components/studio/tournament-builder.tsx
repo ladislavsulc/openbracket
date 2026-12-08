@@ -30,6 +30,7 @@ import type {
   VisibilityEvaluation,
 } from "@/lib/types";
 import { BracketEditor } from "./bracket-editor";
+import { Select } from "@/components/ui/select";
 import { TierBadge } from "@/components/ui/tier-badge";
 
 export interface TournamentBuilderProps {
@@ -98,12 +99,12 @@ function readSlug(body: unknown): string | undefined {
 }
 
 const fieldBaseClass =
-  "rounded-md border border-line bg-elevated px-3 py-2 text-sm text-chalk outline-none transition-colors placeholder:text-meta focus:border-ice";
+  "rounded-md border border-line bg-elevated px-3 py-2 text-sm text-chalk outline-none transition-colors placeholder:text-meta focus:border-amber focus:ring-2 focus:ring-amber/25";
 const fieldClass = `${fieldBaseClass} w-full`;
 const iconButtonClass =
   "flex shrink-0 items-center justify-center rounded-md border border-line p-2 text-pewter transition-colors hover:border-crimson hover:text-crimson";
 const addRowButtonClass =
-  "inline-flex items-center gap-1.5 rounded-md border border-dashed border-line px-3 py-1.5 text-xs font-medium text-pewter transition-colors hover:border-ice hover:text-chalk";
+  "inline-flex items-center gap-1.5 rounded-md border border-dashed border-line px-3 py-1.5 text-xs font-medium text-pewter transition-colors hover:border-amber hover:text-chalk";
 const sectionTitleClass = "text-xs font-semibold tracking-[0.15em] text-chalk uppercase";
 
 interface PrizeRowDraft {
@@ -307,28 +308,6 @@ function TextArea({ value, onChange, ...rest }: TextAreaProps) {
       onChange={(event) => onChange(event.target.value)}
       className={`${fieldClass} resize-y leading-relaxed`}
     />
-  );
-}
-
-interface SelectProps<T extends string> {
-  value: T;
-  options: ReadonlyArray<{ value: T; label: string }>;
-  onChange: (value: T) => void;
-}
-
-function Select<T extends string>({ value, options, onChange }: SelectProps<T>) {
-  return (
-    <select
-      value={value}
-      onChange={(event) => onChange(event.target.value as T)}
-      className={fieldClass}
-    >
-      {options.map((option) => (
-        <option key={option.value} value={option.value}>
-          {option.label}
-        </option>
-      ))}
-    </select>
   );
 }
 

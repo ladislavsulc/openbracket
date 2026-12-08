@@ -59,7 +59,7 @@ const STATUS_RANK: Record<TournamentStatus, number> = {
   completed: 2,
   cancelled: 3,
 };
-const DEFAULT_VIEW: ExplorerView = "cards";
+const DEFAULT_VIEW: ExplorerView = "table";
 
 export interface TournamentExplorerProps {
   items: ExplorerItem[];
@@ -74,8 +74,8 @@ interface ViewOption {
 }
 
 const VIEW_OPTIONS: ViewOption[] = [
-  { view: "cards", label: "Cards", icon: LayoutGrid },
   { view: "table", label: "Table", icon: List },
+  { view: "cards", label: "Cards", icon: LayoutGrid },
 ];
 
 function readStoredView(): ExplorerView | null {
@@ -610,7 +610,7 @@ export function TournamentExplorer({
       // Storage can be unavailable (private mode, blocked); the view still switches.
     }
     const url = new URL(window.location.href);
-    if (next === "cards") {
+    if (next === "table") {
       url.searchParams.delete("view");
     } else {
       url.searchParams.set("view", next);

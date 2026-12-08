@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useState, type FormEvent, type ReactNode } from "react";
+import { Select, type SelectOption } from "@/components/ui/select";
 import { GAMES, GAME_LIST } from "@/lib/games";
 import type {
   GameSlug,
@@ -39,6 +40,11 @@ const EVENT_LABELS: Record<WebhookEvent, string> = {
   "tournament.updated": "Tournament updated",
   "match.score_updated": "Match score updated",
 };
+
+const GAME_FILTER_OPTIONS: ReadonlyArray<SelectOption<"" | GameSlug>> = [
+  { value: "", label: "All games" },
+  ...GAME_LIST.map((game) => ({ value: game.slug, label: game.name })),
+];
 
 const STATUS_BADGE: Record<
   TournamentRecord["status"],
@@ -579,27 +585,12 @@ function WebhookManager({
               Game filter{" "}
               <span className="normal-case text-meta">(optional)</span>
             </label>
-            <select
+            <Select
               id="webhook-game"
               value={gameFilter}
-              onChange={(e) =>
-                setGameFilter(e.target.value as "" | GameSlug)
-              }
-              className="w-full rounded-lg border border-[#263042] bg-[#1a212e] px-3.5 py-2.5 text-sm text-[#f3f1ea] outline-none transition-colors focus:border-[#e5a93b]"
-            >
-              <option value="" className="bg-[#1a212e]">
-                All games
-              </option>
-              {GAME_LIST.map((game) => (
-                <option
-                  key={game.slug}
-                  value={game.slug}
-                  className="bg-[#1a212e]"
-                >
-                  {game.name}
-                </option>
-              ))}
-            </select>
+              options={GAME_FILTER_OPTIONS}
+              onChange={setGameFilter}
+            />
           </div>
 
           <button

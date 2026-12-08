@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Select, type SelectOption } from "@/components/ui/select";
 import type { BracketMatch, BracketRound, Participant } from "@/lib/types";
 
 export interface BracketEditorProps {
@@ -28,7 +29,19 @@ const ROUND_TITLES: Record<BracketSize, string[]> = {
   16: ["Round of 16", "Quarterfinals", "Semifinals", "Grand Final"],
 };
 
-const BEST_OF_OPTIONS = [1, 3, 5, 7, 9];
+const STATUS_OPTIONS: ReadonlyArray<SelectOption<BracketMatch["status"]>> = [
+  { value: "pending", label: "Pending" },
+  { value: "live", label: "Live" },
+  { value: "completed", label: "Completed" },
+];
+const BEST_OF_OPTIONS: ReadonlyArray<SelectOption<string>> = [1, 3, 5, 7, 9].map((n) => ({
+  value: String(n),
+  label: `Bo${n}`,
+}));
+const BRACKET_SIZE_OPTIONS: ReadonlyArray<SelectOption<string>> = BRACKET_SIZES.map((size) => ({
+  value: String(size),
+  label: String(size),
+}));
 
 const STATUS_STYLES: Record<BracketMatch["status"], string> = {
   pending: "border-line text-pewter",
@@ -38,8 +51,6 @@ const STATUS_STYLES: Record<BracketMatch["status"], string> = {
 
 const fieldClass =
   "rounded-md border border-line bg-ground px-2 py-1 text-sm text-chalk outline-none transition-colors placeholder:text-meta focus:border-ice";
-const selectClass =
-  "rounded-md border bg-ground px-1.5 py-1 text-xs outline-none transition-colors focus:border-ice";
 const buttonClass =
   "rounded-md px-3 py-1.5 text-xs font-semibold text-amber transition-colors hover:bg-amber/10 disabled:cursor-not-allowed disabled:text-pewter/50 disabled:hover:bg-transparent";
 const primaryButtonClass =
@@ -190,30 +201,22 @@ function MatchCard({ match, nextRoundTitle, onPatch, onScore, onAdvance }: Match
           Match {match.order + 1}
         </span>
         <div className="flex gap-1.5">
-          <select
-            aria-label={`Match ${match.order + 1} status`}
+          <Select
+            size="sm"
+            ariaLabel={`Match ${match.order + 1} status`}
             value={match.status}
-            onChange={(event) =>
-              onPatch({ status: event.target.value as BracketMatch["status"] })
-            }
-            className={`${selectClass} ${STATUS_STYLES[match.status]}`}
-          >
-            <option value="pending">Pending</option>
-            <option value="live">Live</option>
-            <option value="completed">Completed</option>
-          </select>
-          <select
-            aria-label={`Match ${match.order + 1} best of`}
-            value={match.bestOf}
-            onChange={(event) => onPatch({ bestOf: Number(event.target.value) })}
-            className={`${selectClass} border-line text-pewter`}
-          >
-            {BEST_OF_OPTIONS.map((n) => (
-              <option key={n} value={n}>
-                Bo{n}
-              </option>
-            ))}
-          </select>
+            options={STATUS_OPTIONS}
+            onChange={(status) => onPatch({ status })}
+            triggerClassName={STATUS_STYLES[match.status]}
+          />
+          <Select
+            size="sm"
+            ariaLabel={`Match ${match.order + 1} best of`}
+            value={String(match.bestOf)}
+            options={BEST_OF_OPTIONS}
+            onChange={(bestOf) => onPatch({ bestOf: Number(bestOf) })}
+            triggerClassName="border-line text-pewter"
+          />
         </div>
       </header>
 
@@ -348,17 +351,12 @@ export function BracketEditor({ rounds, participants, onChange }: BracketEditorP
         <div className="flex flex-wrap items-center gap-2">
           <label className="flex items-center gap-2 text-xs text-pewter">
             Size
-            <select
-              value={size}
-              onChange={(event) => setSize(Number(event.target.value) as BracketSize)}
-              className={`${selectClass} border-line text-chalk`}
-            >
-              {BRACKET_SIZES.map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
+            <Select
+              size="sm"
+              value={String(size)}
+              options={BRACKET_SIZE_OPTIONS}
+              onChange={(nextSize) => setSize(Number(nextSize) as BracketSize)}
+            />
           </label>
           {confirmOverwrite ? (
             <div

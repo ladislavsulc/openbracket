@@ -13,7 +13,7 @@ export interface ExplorerItem {
 
 export type ExplorerView = "cards" | "table";
 
-export const VIEW_STORAGE_KEY = "openbracket:tournaments-view";
+export const VIEW_STORAGE_KEY = "openbracket:tournaments-view:v2";
 
 export const STATUS_LABELS: Record<TournamentStatus, string> = {
   upcoming: "Upcoming",

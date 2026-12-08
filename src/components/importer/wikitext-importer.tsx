@@ -17,6 +17,7 @@ import {
   Upload,
 } from "lucide-react";
 import { useMemo, useState } from "react";
+import { Select } from "@/components/ui/select";
 import type { TierEvaluation } from "@/lib/types";
 import { GAME_LIST, GAMES } from "@/lib/games";
 import { calculateTier, TIER_FORMULA_VERSION } from "@/lib/rules/tier-calculator";
@@ -479,17 +480,15 @@ export function WikitextImporter() {
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-3">
           <label className="flex items-center gap-2 text-xs text-meta">
             Game fallback
-            <select
+            <Select
+              size="sm"
               value={gameFallback}
-              onChange={(event) => setGameFallback(event.target.value as GameSlug)}
-              className="rounded-sm border border-line bg-elevated px-2 py-1 font-mono text-xs text-chalk focus:outline-none"
-            >
-              {GAME_LIST.map((entry) => (
-                <option key={entry.slug} value={entry.slug}>
-                  {entry.shortName}
-                </option>
-              ))}
-            </select>
+              onChange={setGameFallback}
+              options={GAME_LIST.map((entry) => ({
+                value: entry.slug,
+                label: entry.shortName,
+              }))}
+            />
           </label>
           <p className="font-mono text-xs tabular-nums text-meta">
             {parsed.detectedTemplates.length} templates · {parsed.rawFieldsCount} fields ·{" "}
