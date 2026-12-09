@@ -37,6 +37,7 @@ import { GAMES } from "@/lib/games";
 import { BracketTree } from "@/components/bracket/bracket-tree";
 import { EmbedCodeDialog } from "@/components/bracket/embed-code-dialog";
 import { CountryFlag } from "@/components/ui/country-flag";
+import { MapThumbnail } from "@/components/ui/map-thumbnail";
 import { getCountryName } from "@/lib/countries";
 
 export interface TournamentDetailTabsProps {
@@ -544,6 +545,14 @@ function MapsRulesPanel({ tournament }: { tournament: TournamentRecord }) {
                   href={`/maps/${mapSlugFromName(map.name)}`}
                   className="flex h-full flex-col rounded-md outline-none focus-visible:ring-2 focus-visible:ring-amber"
                 >
+                  <MapThumbnail
+                    slug={mapSlugFromName(map.name)}
+                    name={map.name}
+                    game={tournament.game}
+                    custom={map.custom}
+                    variant="compact"
+                    className="mb-3"
+                  />
                   <div className="flex items-start justify-between gap-2">
                     <p className="font-semibold text-chalk transition-colors group-hover:text-amber">
                       {map.name}

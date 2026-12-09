@@ -7,7 +7,6 @@ import {
   ArrowUpDown,
   LayoutGrid,
   List,
-  Map as MapIcon,
   Search,
   SearchX,
   Sparkles,
@@ -17,6 +16,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { formatUsd } from "@/components/players/player-profile-format";
 import { GamePill } from "@/components/ui/game-pill";
+import { MapThumbnail } from "@/components/ui/map-thumbnail";
 import { Select, type SelectOption } from "@/components/ui/select";
 import type { MapRecord } from "@/db/maps-repository";
 import { GAME_LIST, GAMES } from "@/lib/games";
@@ -192,39 +192,33 @@ function CustomBadge() {
   );
 }
 
-function MapGlyph({ game }: { game: GameSlug }) {
-  const config = GAMES[game];
-  return (
-    <span
-      aria-hidden="true"
-      className="flex size-11 shrink-0 items-center justify-center rounded-lg border border-line"
-      style={{ backgroundColor: config.accentSoft, color: config.accent }}
-    >
-      <MapIcon className="size-5" />
-    </span>
-  );
-}
-
 function MapCard({ map }: { map: MapRecord }) {
   const href = `/maps/${map.slug}`;
 
   return (
-    <article className="group relative flex min-w-0 flex-1 flex-col rounded-card border border-line bg-surface p-5 transition-colors hover:border-pewter/50">
-      <div className="flex items-start gap-4">
-        <MapGlyph game={map.game} />
-        <div className="min-w-0 flex-1">
-          <h3 className="flex flex-wrap items-center gap-2 font-display text-lg leading-snug font-semibold text-chalk">
-            <Link
-              href={href}
-              className="min-w-0 transition-colors after:absolute after:inset-0 hover:text-amber"
-            >
-              {map.name}
-            </Link>
-            {map.custom ? <CustomBadge /> : null}
-          </h3>
-          <div className="mt-2">
-            <GamePill game={map.game} />
-          </div>
+    <article className="group relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-card border border-line bg-surface p-5 transition-colors hover:border-pewter/60">
+      <div className="relative -mx-5 -mt-5 mb-4 overflow-hidden border-b border-line transition-colors group-hover:border-amber/40">
+        <MapThumbnail
+          slug={map.slug}
+          name={map.name}
+          game={map.game}
+          custom={map.custom}
+          variant="card"
+          className="rounded-none border-0 transition-transform duration-300 group-hover:scale-[1.04] motion-reduce:transition-none"
+        />
+      </div>
+      <div className="min-w-0">
+        <h3 className="flex flex-wrap items-center gap-2 font-display text-lg leading-snug font-semibold text-chalk">
+          <Link
+            href={href}
+            className="min-w-0 transition-colors after:absolute after:inset-0 hover:text-amber"
+          >
+            {map.name}
+          </Link>
+          {map.custom ? <CustomBadge /> : null}
+        </h3>
+        <div className="mt-2">
+          <GamePill game={map.game} />
         </div>
       </div>
 
@@ -346,15 +340,26 @@ function MapTable({
           {maps.map((map) => (
             <tr key={map.slug} className="transition-colors hover:bg-elevated/55">
               <td className="px-3 py-3 align-middle sm:px-4">
-                <Link
-                  href={`/maps/${map.slug}`}
-                  className="font-display text-sm font-semibold text-chalk transition-colors hover:text-amber sm:text-[15px]"
-                >
-                  {map.name}
-                </Link>
-                <p className="mt-0.5 line-clamp-1 max-w-[20rem] text-xs text-meta">
-                  {map.description}
-                </p>
+                <div className="flex items-center gap-3">
+                  <MapThumbnail
+                    slug={map.slug}
+                    name={map.name}
+                    game={map.game}
+                    custom={map.custom}
+                    variant="thumb"
+                  />
+                  <div className="min-w-0">
+                    <Link
+                      href={`/maps/${map.slug}`}
+                      className="font-display text-sm font-semibold text-chalk transition-colors hover:text-amber sm:text-[15px]"
+                    >
+                      {map.name}
+                    </Link>
+                    <p className="mt-0.5 line-clamp-1 max-w-[20rem] text-xs text-meta">
+                      {map.description}
+                    </p>
+                  </div>
+                </div>
               </td>
               <td className="px-3 py-3 align-middle sm:px-4">
                 <GamePill game={map.game} />

@@ -1,6 +1,7 @@
 "use client";
 
 import { CountryFlag } from "@/components/ui/country-flag";
+import { MapThumbnail } from "@/components/ui/map-thumbnail";
 import { TierBadge } from "@/components/ui/tier-badge";
 import type { MapRecord } from "@/db/maps-repository";
 import { GAMES, GAME_LIST, type GameConfig } from "@/lib/games";
@@ -9,7 +10,6 @@ import type { PlayerRecord } from "@/lib/types";
 import {
   AlertTriangle,
   Loader2,
-  Map as MapIcon,
   Search,
   Zap,
 } from "lucide-react";
@@ -409,13 +409,13 @@ function ResultItem({
           onMouseMove={onHover}
           className={className}
         >
-          <span
-            aria-hidden="true"
-            className="flex size-7 shrink-0 items-center justify-center rounded-full border bg-elevated"
-            style={{ borderColor: GAMES[map.game].accent, color: GAMES[map.game].accent }}
-          >
-            <MapIcon className="size-3.5" />
-          </span>
+          <MapThumbnail
+            slug={map.slug}
+            name={map.name}
+            game={map.game}
+            custom={map.custom}
+            variant="thumb"
+          />
           <span className="min-w-0 flex-1">
             <span className="flex min-w-0 items-center gap-1.5">
               <span className="truncate text-sm font-medium text-chalk">

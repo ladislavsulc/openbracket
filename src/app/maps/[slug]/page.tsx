@@ -9,6 +9,7 @@ import {
   STATUS_META,
 } from "@/components/players/player-profile-format";
 import { GamePill } from "@/components/ui/game-pill";
+import { MapThumbnail } from "@/components/ui/map-thumbnail";
 import { TierBadge } from "@/components/ui/tier-badge";
 import {
   getMapBySlug,
@@ -234,28 +235,37 @@ export default async function MapPage({
             backgroundImage: `radial-gradient(55% 90% at 0% 0%, ${accent}24, transparent 60%)`,
           }}
         />
-        <div className="relative p-6 lg:p-8">
-          <div className="flex flex-wrap items-center gap-2">
-            <GamePill game={map.game} linked />
-            {map.custom ? <CustomBadge /> : null}
+        <div className="relative grid gap-6 p-6 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-center lg:p-8">
+          <MapThumbnail
+            slug={map.slug}
+            name={map.name}
+            game={map.game}
+            custom={map.custom}
+            variant="hero"
+          />
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <GamePill game={map.game} linked />
+              {map.custom ? <CustomBadge /> : null}
+            </div>
+
+            <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-chalk sm:text-4xl lg:text-5xl">
+              {map.name}
+            </h1>
+
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              <span className={CATEGORY_PILL}>{map.category}</span>
+              {map.modes.map((mode) => (
+                <span key={mode} className={MODE_PILL}>
+                  {mode}
+                </span>
+              ))}
+            </div>
+
+            <p className="mt-4 max-w-3xl text-base leading-relaxed text-pewter">
+              {map.description}
+            </p>
           </div>
-
-          <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-chalk sm:text-4xl lg:text-5xl">
-            {map.name}
-          </h1>
-
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            <span className={CATEGORY_PILL}>{map.category}</span>
-            {map.modes.map((mode) => (
-              <span key={mode} className={MODE_PILL}>
-                {mode}
-              </span>
-            ))}
-          </div>
-
-          <p className="mt-4 max-w-3xl text-base leading-relaxed text-pewter">
-            {map.description}
-          </p>
         </div>
 
         <div className="relative border-t border-line bg-ground/50">
@@ -441,17 +451,26 @@ export default async function MapPage({
               <li key={other.slug}>
                 <Link
                   href={`/maps/${other.slug}`}
-                  className="flex h-full flex-col gap-2 rounded-card border border-line bg-surface p-4 transition-colors hover:border-pewter/60"
+                  className="flex h-full items-center gap-3 rounded-card border border-line bg-surface p-4 transition-colors hover:border-pewter/60"
                 >
-                  <span className="flex items-center justify-between gap-2">
-                    <span className="min-w-0 truncate font-display text-sm font-semibold text-chalk">
-                      {other.name}
+                  <MapThumbnail
+                    slug={other.slug}
+                    name={other.name}
+                    game={other.game}
+                    custom={other.custom}
+                    variant="thumb"
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center justify-between gap-2">
+                      <span className="min-w-0 truncate font-display text-sm font-semibold text-chalk">
+                        {other.name}
+                      </span>
+                      {other.custom ? <CustomBadge /> : null}
                     </span>
-                    {other.custom ? <CustomBadge /> : null}
-                  </span>
-                  <span className="text-xs text-meta">
-                    {other.category} · {other.tournamentCount}{" "}
-                    {other.tournamentCount === 1 ? "event" : "events"}
+                    <span className="block text-xs text-meta">
+                      {other.category} · {other.tournamentCount}{" "}
+                      {other.tournamentCount === 1 ? "event" : "events"}
+                    </span>
                   </span>
                 </Link>
               </li>
