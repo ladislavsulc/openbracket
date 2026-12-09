@@ -1,4 +1,6 @@
+import { resolveCountryCode } from "@/lib/countries";
 import { GAMES } from "@/lib/games";
+import { enrichTournamentEntrants } from "@/lib/tournament-enrichment";
 import { GAME_SLUGS, tournamentInputSchema } from "@/lib/types";
 import type {
   BracketMatch,
@@ -649,11 +651,14 @@ function ordinal(value: number): string {
 
 function normalizeCountry(value: string | undefined): string | undefined {
   if (!value) return undefined;
-  const flagTemplate = value.match(/\{\{\s*flag\/(?:[^|}]*\|)?\s*([a-z]{2})\s*\}\}/i);
-  if (flagTemplate) return flagTemplate[1]?.toUpperCase();
+  const flagTemplate = value.match(/\{\{\s*flag\/(?:[^|}]*\|)?\s*([^|}]+?)\s*\}\}/i);
+  if (flagTemplate?.[1]) {
+    const resolved = resolveCountryCode(flagTemplate[1]);
+    if (resolved) return resolved;
+  }
   const text = cleanWikitext(value);
   if (!text) return undefined;
-  return /^[a-z]{2}$/i.test(text) ? text.toUpperCase() : text;
+  return resolveCountryCode(text) ?? (/^[a-z]{2,3}$/i.test(text) ? text.toUpperCase() : text.slice(0, 8));
 }
 
 function normalizeChannel(value: string | undefined, pattern: RegExp, prefix: string): string | undefined {
@@ -1450,7 +1455,12 @@ export function parseLiquipediaWikitext(
 
   const validated = tournamentInputSchema.safeParse(candidate);
   if (validated.success) {
-    return { draft: validated.data, warnings, detectedTemplates, rawFieldsCount };
+    return {
+      draft: enrichTournamentEntrants(validated.data),
+      warnings,
+      detectedTemplates,
+      rawFieldsCount,
+    };
   }
 
   const issues = validated.error.issues.map((issue) => `${issue.path.join(".") || "draft"}: ${issue.message}`).join("; ");

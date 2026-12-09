@@ -1,5 +1,5 @@
 import { twMerge } from "tailwind-merge";
-import { getCountryName, normalizeCountryCode } from "@/lib/countries";
+import { getCountryName, normalizeCountryCode, resolveCountryCode } from "@/lib/countries";
 
 /**
  * Self-contained 4:3 inline SVG flags (viewBox 24×18). Every flag is authored
@@ -438,7 +438,7 @@ export function CountryFlag({
   title,
   className,
 }: CountryFlagProps) {
-  const normalized = normalizeCountryCode(code);
+  const normalized = resolveCountryCode(code);
   const countryName = normalized ? getCountryName(normalized) : null;
   const art = normalized ? COUNTRY_FLAG_ART[normalized] : undefined;
   const markup =

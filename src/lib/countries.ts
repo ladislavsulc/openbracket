@@ -104,6 +104,178 @@ export function normalizeCountryCode(code: string | null | undefined): string | 
   return CODE_PATTERN.test(upper) ? upper : null;
 }
 
+const EXTRA_COUNTRY_NAME_TO_CODE: Readonly<Record<string, string>> = {
+  "united states of america": "US",
+  "u s a": "US",
+  "u s": "US",
+  "united kingdom of great britain and northern ireland": "GB",
+  "great britain": "GB",
+  "britain": "GB",
+  "england": "GB",
+  "scotland": "GB",
+  "wales": "GB",
+  "northern ireland": "GB",
+  "uk": "GB",
+  "korea": "KR",
+  "republic of korea": "KR",
+  "south korea": "KR",
+  "korea republic": "KR",
+  "russian federation": "RU",
+  "czech republic": "CZ",
+  "turkey": "TR",
+  "turkiye": "TR",
+  "chinese taipei": "TW",
+  "taiwan": "TW",
+  "republic of china": "TW",
+  "peoples republic of china": "CN",
+  "holland": "NL",
+  "the netherlands": "NL",
+  "viet nam": "VN",
+  "hong kong": "HK",
+  "bosnia and herzegovina": "BA",
+  "bosnia": "BA",
+  "north macedonia": "MK",
+  "macedonia": "MK",
+  "slovak republic": "SK",
+  "dominican republic": "DO",
+  "bolivia": "BO",
+  "venezuela": "VE",
+  "ecuador": "EC",
+  "costa rica": "CR",
+  "paraguay": "PY",
+  "uruguay": "UY",
+  "panama": "PA",
+  "guatemala": "GT",
+  "honduras": "HN",
+  "el salvador": "SV",
+  "nicaragua": "NI",
+  "puerto rico": "PR",
+  "cuba": "CU",
+  "georgia": "GE",
+  "armenia": "AM",
+  "azerbaijan": "AZ",
+  "moldova": "MD",
+  "montenegro": "ME",
+  "albania": "AL",
+  "kosovo": "XK",
+  "luxembourg": "LU",
+  "cyprus": "CY",
+  "malta": "MT",
+  "morocco": "MA",
+  "tunisia": "TN",
+  "algeria": "DZ",
+  "iran": "IR",
+  "iraq": "IQ",
+  "jordan": "JO",
+  "lebanon": "LB",
+  "united arab emirates": "AE",
+  "uae": "AE",
+  "qatar": "QA",
+  "kuwait": "KW",
+  "bahrain": "BH",
+  "oman": "OM",
+  "pakistan": "PK",
+  "bangladesh": "BD",
+  "sri lanka": "LK",
+  "nepal": "NP",
+  "cambodia": "KH",
+  "laos": "LA",
+  "myanmar": "MM",
+  "uzbekistan": "UZ",
+  "kyrgyzstan": "KG",
+  "world": "INT",
+  "european union": "EU",
+};
+
+function normalizeCountryNameKey(value: string): string {
+  return value
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+const COUNTRY_NAME_TO_CODE: ReadonlyMap<string, string> = (() => {
+  const map = new Map<string, string>();
+  for (const [code, name] of Object.entries(COUNTRY_NAMES)) {
+    map.set(normalizeCountryNameKey(name), code);
+  }
+  for (const [name, code] of Object.entries(EXTRA_COUNTRY_NAME_TO_CODE)) {
+    map.set(normalizeCountryNameKey(name), code);
+  }
+  return map;
+})();
+
+const EXTRA_CODE_ALIASES: Readonly<Record<string, string>> = {
+  ENG: "GB",
+  SCO: "GB",
+  WAL: "GB",
+  NIR: "GB",
+  KOR: "KR",
+  CHN: "CN",
+  DEU: "DE",
+  GER: "DE",
+  FRA: "FR",
+  ESP: "ES",
+  ITA: "IT",
+  POL: "PL",
+  RUS: "RU",
+  UKR: "UA",
+  SWE: "SE",
+  NOR: "NO",
+  FIN: "FI",
+  DNK: "DK",
+  DEN: "DK",
+  NLD: "NL",
+  NED: "NL",
+  BEL: "BE",
+  CHE: "CH",
+  SUI: "CH",
+  AUT: "AT",
+  CZE: "CZ",
+  ROU: "RO",
+  HUN: "HU",
+  BGR: "BG",
+  HRV: "HR",
+  SRB: "RS",
+  TUR: "TR",
+  CAN: "CA",
+  MEX: "MX",
+  BRA: "BR",
+  ARG: "AR",
+  CHL: "CL",
+  PER: "PE",
+  URY: "UY",
+  VNM: "VN",
+  JPN: "JP",
+  AUS: "AU",
+  NZL: "NZ",
+  SGP: "SG",
+  EST: "EE",
+  LVA: "LV",
+  LTU: "LT",
+  BLR: "BY",
+  KAZ: "KZ",
+};
+
+/**
+ * Resolves either a country code/alias (`"CA"`, `"UK"`, `"USA"`) or a full country
+ * name (`"Poland"`, `"Czech Republic"`, `"Türkiye"`) into a normalized ISO code.
+ */
+export function resolveCountryCode(value: string | null | undefined): string | null {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  const upper = trimmed.toUpperCase();
+  if (EXTRA_CODE_ALIASES[upper]) return EXTRA_CODE_ALIASES[upper];
+  const direct = normalizeCountryCode(trimmed);
+  if (direct && (direct.length === 2 || direct === "INT")) return direct;
+  const key = normalizeCountryNameKey(trimmed);
+  if (!key) return null;
+  return COUNTRY_NAME_TO_CODE.get(key) ?? null;
+}
+
 /** Resolves a display name for a country code, or null when the code is unknown. */
 export function getCountryName(code: string | null | undefined): string | null {
   const normalized = normalizeCountryCode(code);

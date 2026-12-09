@@ -29,8 +29,10 @@ import {
   Youtube,
   type LucideIcon,
 } from "lucide-react";
+import { listPlayers } from "@/db/players-repository";
 import { getTournamentBySlug, listRevisions } from "@/db/repository";
 import { GAMES } from "@/lib/games";
+import { enrichTournamentEntrants } from "@/lib/tournament-enrichment";
 import {
   calculateTier,
   QUALIFICATION_MODEL_LABEL,
@@ -576,10 +578,14 @@ export default async function TournamentPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const tournament = await loadTournament(slug);
-  if (!tournament) notFound();
+  const rawTournament = await loadTournament(slug);
+  if (!rawTournament) notFound();
 
-  const revisions = await listRevisions(slug);
+  const [revisions, players] = await Promise.all([
+    listRevisions(slug),
+    listPlayers({ game: rawTournament.game }),
+  ]);
+  const tournament = enrichTournamentEntrants(rawTournament, players);
   const tier = calculateTier(tournament);
   const visibility = evaluateHomepageVisibility({
     game: tournament.game,

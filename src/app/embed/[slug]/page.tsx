@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CalendarDays, ExternalLink, MapPin, Radio } from "lucide-react";
+import { listPlayers } from "@/db/players-repository";
 import { getTournamentBySlug } from "@/db/repository";
 import { GAMES } from "@/lib/games";
 import { calculateTier } from "@/lib/rules/tier-calculator";
+import { enrichTournamentEntrants } from "@/lib/tournament-enrichment";
 import type { Tier } from "@/lib/types";
 import {
   BracketTree,
@@ -134,8 +136,11 @@ export default async function EmbedBracketPage({
   searchParams: Promise<{ theme?: string; hideHeader?: string }>;
 }) {
   const [{ slug }, query] = await Promise.all([params, searchParams]);
-  const tournament = await getTournamentBySlug(slug);
-  if (!tournament) notFound();
+  const rawTournament = await getTournamentBySlug(slug);
+  if (!rawTournament) notFound();
+
+  const players = await listPlayers({ game: rawTournament.game });
+  const tournament = enrichTournamentEntrants(rawTournament, players);
 
   const theme = resolveTheme(query.theme);
   const palette = PALETTES[theme];

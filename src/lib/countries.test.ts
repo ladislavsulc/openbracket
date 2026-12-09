@@ -4,6 +4,7 @@ import {
   NAMED_COUNTRY_CODES,
   getCountryName,
   normalizeCountryCode,
+  resolveCountryCode,
 } from "@/lib/countries";
 import { COUNTRY_FLAG_ART, FLAG_CODES, hasFlagArt } from "@/components/ui/country-flag";
 import { SEED_PLAYERS } from "@/db/players-data";
@@ -127,5 +128,21 @@ describe("inline SVG flag artwork", () => {
     expect(hasFlagArt("XX")).toBe(false);
     expect(hasFlagArt("Canada")).toBe(false);
     expect(hasFlagArt(undefined)).toBe(false);
+  });
+});
+
+describe("resolveCountryCode", () => {
+  it("resolves codes, 3-letter aliases, and full Liquipedia country names", () => {
+    expect(resolveCountryCode("ca")).toBe("CA");
+    expect(resolveCountryCode("UK")).toBe("GB");
+    expect(resolveCountryCode("Poland")).toBe("PL");
+    expect(resolveCountryCode("Romania")).toBe("RO");
+    expect(resolveCountryCode("Czech Republic")).toBe("CZ");
+    expect(resolveCountryCode("Türkiye")).toBe("TR");
+    expect(resolveCountryCode("Turkey")).toBe("TR");
+    expect(resolveCountryCode("United States")).toBe("US");
+    expect(resolveCountryCode("England")).toBe("GB");
+    expect(resolveCountryCode("Chinese Taipei")).toBe("TW");
+    expect(resolveCountryCode("Not a country")).toBeNull();
   });
 });
