@@ -1,10 +1,25 @@
 "use client";
 
-import { ArrowRight, Search, SearchX, Trophy, Users, X } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowRight,
+  ArrowUp,
+  ArrowUpDown,
+  LayoutGrid,
+  List,
+  Search,
+  SearchX,
+  Trophy,
+  Users,
+  X,
+} from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { CountryFlag } from "@/components/ui/country-flag";
 import { GamePill } from "@/components/ui/game-pill";
+import { Select, type SelectOption } from "@/components/ui/select";
+import { getCountryName } from "@/lib/countries";
 import { GAME_LIST, GAMES } from "@/lib/games";
 import type { GameSlug, PlayerRecord } from "@/lib/types";
 
@@ -12,8 +27,36 @@ const CONTAINER = "mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-8";
 
 const ALL_GAMES = "all" as const;
 const ALL_REGIONS = "all" as const;
+const ALL_COUNTRIES = "all" as const;
 
 type GameFilter = GameSlug | typeof ALL_GAMES;
+type DirectoryView = "cards" | "table";
+type SortKey = "active" | "name" | "achievements" | "country";
+
+const SORT_OPTIONS: ReadonlyArray<SelectOption<SortKey>> = [
+  { value: "active", label: "Active tournaments" },
+  { value: "name", label: "Name A–Z" },
+  { value: "achievements", label: "Achievements" },
+  { value: "country", label: "Country" },
+];
+
+const SORT_DIRECTION: Record<SortKey, "asc" | "desc"> = {
+  active: "desc",
+  name: "asc",
+  achievements: "desc",
+  country: "asc",
+};
+
+interface ViewOption {
+  view: DirectoryView;
+  label: string;
+  icon: typeof LayoutGrid;
+}
+
+const VIEW_OPTIONS: ViewOption[] = [
+  { view: "cards", label: "Cards", icon: LayoutGrid },
+  { view: "table", label: "Table", icon: List },
+];
 
 export interface DirectoryPlayer {
   player: PlayerRecord;
@@ -24,6 +67,9 @@ export interface DirectoryPlayer {
 interface PlayerDirectoryProps {
   players: DirectoryPlayer[];
   initialGame?: GameSlug;
+  initialRegion?: string;
+  initialCountry?: string;
+  initialQuery?: string;
 }
 
 function initialsOf(name: string): string {
@@ -41,10 +87,18 @@ function initialsOf(name: string): string {
   return `${(words[0] ?? "")[0]}${(words[1] ?? "")[0]}`.toUpperCase();
 }
 
-function comparePlayers(a: DirectoryPlayer, b: DirectoryPlayer): number {
-  const active = b.activeTournamentCount - a.activeTournamentCount;
-  return active !== 0 ? active : a.player.name.localeCompare(b.player.name);
+function compareNames(a: DirectoryPlayer, b: DirectoryPlayer): number {
+  return a.player.name.localeCompare(b.player.name);
 }
+
+const SORTERS: Record<SortKey, (a: DirectoryPlayer, b: DirectoryPlayer) => number> = {
+  active: (a, b) => b.activeTournamentCount - a.activeTournamentCount || compareNames(a, b),
+  name: compareNames,
+  achievements: (a, b) =>
+    b.player.achievements.length - a.player.achievements.length || compareNames(a, b),
+  country: (a, b) =>
+    a.player.countryName.localeCompare(b.player.countryName) || compareNames(a, b),
+};
 
 function matchesQuery(player: PlayerRecord, query: string): boolean {
   const haystack = [
@@ -58,6 +112,55 @@ function matchesQuery(player: PlayerRecord, query: string): boolean {
     .join(" ")
     .toLowerCase();
   return haystack.includes(query);
+}
+
+function localAvatarUrl(url: string | undefined): string | null {
+  return url && url.startsWith("/") && !url.startsWith("//") ? url : null;
+}
+
+function remoteAvatarUrl(url: string | undefined): string | null {
+  return url && /^https?:\/\//i.test(url) ? url : null;
+}
+
+function Avatar({
+  player,
+  size,
+}: {
+  player: PlayerRecord;
+  size: "md" | "sm";
+}) {
+  const config = GAMES[player.game];
+  const local = localAvatarUrl(player.avatarUrl);
+  const remote = remoteAvatarUrl(player.avatarUrl);
+  const frame =
+    size === "md"
+      ? "size-14 rounded-lg object-cover object-[50%_18%]"
+      : "size-8 rounded-md object-cover object-[50%_18%]";
+  if (local) {
+    return (
+      <Image
+        src={local}
+        alt=""
+        width={size === "md" ? 56 : 32}
+        height={size === "md" ? 56 : 32}
+        className={frame}
+      />
+    );
+  }
+  if (remote) {
+    return <img src={remote} alt="" referrerPolicy="no-referrer" className={frame} />;
+  }
+  return (
+    <div
+      aria-hidden="true"
+      className={`flex items-center justify-center font-display font-bold tracking-tight ${
+        size === "md" ? "size-14 rounded-lg text-lg" : "size-8 rounded-md text-xs"
+      }`}
+      style={{ backgroundColor: config.accentSoft, color: config.accent }}
+    >
+      {initialsOf(player.name)}
+    </div>
+  );
 }
 
 interface FilterButtonProps {
@@ -103,6 +206,43 @@ function Count({ value, selected }: { value: number; selected: boolean }) {
   );
 }
 
+function ViewSwitcher({
+  view,
+  onChange,
+}: {
+  view: DirectoryView;
+  onChange: (view: DirectoryView) => void;
+}) {
+  return (
+    <div
+      role="group"
+      aria-label="Player view"
+      className="inline-flex shrink-0 items-center rounded-lg border border-line bg-ground/70 p-0.5"
+    >
+      {VIEW_OPTIONS.map((option) => {
+        const active = view === option.view;
+        const Icon = option.icon;
+        return (
+          <button
+            key={option.view}
+            type="button"
+            aria-pressed={active}
+            onClick={() => onChange(option.view)}
+            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+              active
+                ? "bg-elevated text-chalk shadow-sm ring-1 ring-amber/40"
+                : "text-pewter hover:text-chalk"
+            }`}
+          >
+            <Icon className="size-3.5" aria-hidden="true" />
+            {option.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 function PlayerCard({ entry }: { entry: DirectoryPlayer }) {
   const { player, activeTournamentCount, tournamentCount } = entry;
   const config = GAMES[player.game];
@@ -117,39 +257,19 @@ function PlayerCard({ entry }: { entry: DirectoryPlayer }) {
           className="shrink-0 rounded-xl border-2 bg-elevated p-0.5"
           style={{ borderColor: config.accent }}
         >
-          {player.avatarUrl &&
-          player.avatarUrl.startsWith("/") &&
-          !player.avatarUrl.startsWith("//") ? (
-            <Image
-              src={player.avatarUrl}
-              alt=""
-              width={56}
-              height={56}
-              className="size-14 rounded-lg object-cover object-[50%_18%]"
-            />
-          ) : player.avatarUrl && /^https?:\/\//i.test(player.avatarUrl) ? (
-            <img
-              src={player.avatarUrl}
-              alt=""
-              referrerPolicy="no-referrer"
-              className="size-14 rounded-lg object-cover object-[50%_18%]"
-            />
-          ) : (
-            <div
-              aria-hidden="true"
-              className="flex size-14 items-center justify-center rounded-lg font-display text-lg font-bold tracking-tight"
-              style={{ backgroundColor: config.accentSoft, color: config.accent }}
-            >
-              {initialsOf(player.name)}
-            </div>
-          )}
+          <Avatar player={player} size="md" />
         </div>
 
         <div className="min-w-0 flex-1">
-          <h3 className="font-display text-lg leading-snug font-semibold text-chalk">
+          <h3 className="flex items-center gap-2 font-display text-lg leading-snug font-semibold text-chalk">
+            <CountryFlag
+              code={player.country}
+              size="sm"
+              title={player.countryName}
+            />
             <Link
               href={profileHref}
-              className="transition-colors after:absolute after:inset-0 hover:text-amber"
+              className="min-w-0 truncate transition-colors after:absolute after:inset-0 hover:text-amber"
             >
               {player.name}
             </Link>
@@ -223,31 +343,228 @@ function PlayerCard({ entry }: { entry: DirectoryPlayer }) {
   );
 }
 
-export function PlayerDirectory({ players, initialGame }: PlayerDirectoryProps) {
-  const [lastInitialGame, setLastInitialGame] = useState(initialGame);
-  const [game, setGame] = useState<GameFilter>(initialGame ?? ALL_GAMES);
-  const [region, setRegion] = useState<string>(ALL_REGIONS);
-  const [query, setQuery] = useState("");
+const HEADER_CLASS =
+  "border-b border-line bg-ground/60 px-3 py-2.5 font-mono text-[11px] font-semibold tracking-wider text-meta uppercase whitespace-nowrap sm:px-4";
 
-  if (initialGame !== lastInitialGame) {
-    setLastInitialGame(initialGame);
+interface SortHeaderProps {
+  label: string;
+  sortKey: SortKey;
+  sort: SortKey;
+  onSort: (key: SortKey) => void;
+  align?: "left" | "right";
+  className?: string;
+}
+
+function SortHeader({
+  label,
+  sortKey,
+  sort,
+  onSort,
+  align = "left",
+  className = "",
+}: SortHeaderProps) {
+  const active = sort === sortKey;
+  const direction = SORT_DIRECTION[sortKey];
+  const SortIcon = !active ? ArrowUpDown : direction === "desc" ? ArrowDown : ArrowUp;
+
+  return (
+    <th
+      scope="col"
+      aria-sort={active ? (direction === "desc" ? "descending" : "ascending") : "none"}
+      className={`${HEADER_CLASS} ${align === "right" ? "text-right" : ""} ${className}`}
+    >
+      <button
+        type="button"
+        onClick={() => onSort(sortKey)}
+        className={`inline-flex items-center gap-1 rounded-sm tracking-wider uppercase transition-colors hover:text-chalk ${
+          active ? "text-chalk" : ""
+        }`}
+      >
+        {label}
+        <SortIcon
+          aria-hidden="true"
+          className={`size-3 ${active ? "text-amber" : "opacity-70"}`}
+        />
+      </button>
+    </th>
+  );
+}
+
+function PlayerTable({
+  entries,
+  sort,
+  onSort,
+}: {
+  entries: DirectoryPlayer[];
+  sort: SortKey;
+  onSort: (key: SortKey) => void;
+}) {
+  return (
+    <div className="mt-4 overflow-x-auto rounded-card border border-line bg-surface">
+      <table className="w-full border-collapse text-left">
+        <caption className="sr-only">Players table</caption>
+        <thead>
+          <tr>
+            <SortHeader label="Player" sortKey="name" sort={sort} onSort={onSort} />
+            <SortHeader
+              label="Country"
+              sortKey="country"
+              sort={sort}
+              onSort={onSort}
+              className="hidden sm:table-cell"
+            />
+            <th scope="col" className={HEADER_CLASS}>
+              Game
+            </th>
+            <th scope="col" className={`${HEADER_CLASS} hidden lg:table-cell`}>
+              Team
+            </th>
+            <SortHeader
+              label="Top achievement"
+              sortKey="achievements"
+              sort={sort}
+              onSort={onSort}
+              className="hidden md:table-cell"
+            />
+            <SortHeader
+              label="Active"
+              sortKey="active"
+              sort={sort}
+              onSort={onSort}
+              align="right"
+              className="hidden sm:table-cell"
+            />
+            <th scope="col" className={`${HEADER_CLASS} text-right`}>
+              Entries
+            </th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-line/70">
+          {entries.map((entry) => {
+            const { player } = entry;
+            const profileHref = `/players/${player.slug}`;
+            const topAchievement = player.achievements[0];
+            return (
+              <tr
+                key={player.slug}
+                className="transition-colors hover:bg-elevated/55"
+              >
+                <td className="px-3 py-3 align-middle sm:px-4">
+                  <div className="flex items-center gap-3">
+                    <Link
+                      href={profileHref}
+                      tabIndex={-1}
+                      aria-hidden="true"
+                      className="shrink-0 rounded-md border border-line bg-elevated"
+                    >
+                      <Avatar player={player} size="sm" />
+                    </Link>
+                    <div className="min-w-0">
+                      <Link
+                        href={profileHref}
+                        className="font-display text-sm font-semibold text-chalk transition-colors hover:text-amber sm:text-[15px]"
+                      >
+                        {player.name}
+                      </Link>
+                      {player.fullName && player.fullName !== player.name ? (
+                        <p className="mt-0.5 truncate text-xs text-pewter">
+                          {player.fullName}
+                        </p>
+                      ) : null}
+                    </div>
+                  </div>
+                </td>
+                <td className="hidden px-3 py-3 align-middle sm:table-cell sm:px-4">
+                  <span className="inline-flex items-center gap-2 text-sm text-chalk">
+                    <CountryFlag
+                      code={player.country}
+                      size="sm"
+                      title={player.countryName}
+                    />
+                    <span className="whitespace-nowrap">{player.countryName}</span>
+                  </span>
+                </td>
+                <td className="px-3 py-3 align-middle sm:px-4">
+                  <GamePill game={player.game} />
+                </td>
+                <td className="hidden px-3 py-3 align-middle text-sm whitespace-nowrap text-pewter sm:px-4 lg:table-cell">
+                  {player.team ?? (
+                    <span className="font-mono text-[11px] tracking-wide text-meta uppercase">
+                      Free agent
+                    </span>
+                  )}
+                </td>
+                <td className="hidden max-w-[22rem] px-3 py-3 align-middle text-sm text-pewter md:table-cell sm:px-4">
+                  <span className="line-clamp-1">{topAchievement ?? "—"}</span>
+                </td>
+                <td className="hidden px-3 py-3 text-right align-middle font-mono text-sm tabular-nums text-chalk sm:table-cell sm:px-4">
+                  {entry.activeTournamentCount}
+                </td>
+                <td className="px-3 py-3 text-right align-middle font-mono text-sm tabular-nums text-pewter sm:px-4">
+                  {entry.tournamentCount}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export function PlayerDirectory({
+  players,
+  initialGame,
+  initialRegion,
+  initialCountry,
+  initialQuery,
+}: PlayerDirectoryProps) {
+  const [game, setGame] = useState<GameFilter>(initialGame ?? ALL_GAMES);
+  const [region, setRegion] = useState<string>(initialRegion ?? ALL_REGIONS);
+  const [country, setCountry] = useState<string>(initialCountry ?? ALL_COUNTRIES);
+  const [query, setQuery] = useState(initialQuery ?? "");
+  const [sort, setSort] = useState<SortKey>("active");
+  const [view, setView] = useState<DirectoryView>("cards");
+  const [lastInitial, setLastInitial] = useState({
+    game: initialGame,
+    region: initialRegion,
+    country: initialCountry,
+    query: initialQuery,
+  });
+
+  if (
+    initialGame !== lastInitial.game ||
+    initialRegion !== lastInitial.region ||
+    initialCountry !== lastInitial.country ||
+    initialQuery !== lastInitial.query
+  ) {
+    setLastInitial({
+      game: initialGame,
+      region: initialRegion,
+      country: initialCountry,
+      query: initialQuery,
+    });
     setGame(initialGame ?? ALL_GAMES);
+    setRegion(initialRegion ?? ALL_REGIONS);
+    setCountry(initialCountry ?? ALL_COUNTRIES);
+    setQuery(initialQuery ?? "");
   }
 
   useEffect(() => {
     const url = new URL(window.location.href);
-    if (game === ALL_GAMES) {
-      url.searchParams.delete("game");
-    } else {
-      url.searchParams.set("game", game);
-    }
-    if (region === ALL_REGIONS) {
-      url.searchParams.delete("region");
-    } else {
-      url.searchParams.set("region", region);
-    }
+    const sync = (key: string, value: string | null) => {
+      if (value === null || value === "") {
+        url.searchParams.delete(key);
+      } else {
+        url.searchParams.set(key, value);
+      }
+    };
+    sync("game", game === ALL_GAMES ? null : game);
+    sync("region", region === ALL_REGIONS ? null : region);
+    sync("country", country === ALL_COUNTRIES ? null : country);
+    sync("q", query.trim() === "" ? null : query.trim());
     window.history.replaceState(null, "", url);
-  }, [game, region]);
+  }, [game, region, country, query]);
 
   const metrics = useMemo(() => {
     const games = new Set<GameSlug>();
@@ -258,7 +575,12 @@ export function PlayerDirectory({ players, initialGame }: PlayerDirectoryProps) 
       regions.add(entry.player.region);
       entries += entry.tournamentCount;
     }
-    return { players: players.length, games: games.size, regions: regions.size, entries };
+    return {
+      players: players.length,
+      games: games.size,
+      regions: regions.size,
+      entries,
+    };
   }, [players]);
 
   const gameCounts = useMemo(() => {
@@ -285,22 +607,55 @@ export function PlayerDirectory({ players, initialGame }: PlayerDirectoryProps) 
     return [...counts].sort((a, b) => a[0].localeCompare(b[0]));
   }, [inGame]);
 
+  const inRegion = useMemo(
+    () =>
+      region === ALL_REGIONS
+        ? inGame
+        : inGame.filter((entry) => entry.player.region === region),
+    [inGame, region]
+  );
+
+  const countryOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const entry of inRegion) {
+      counts.set(entry.player.country, (counts.get(entry.player.country) ?? 0) + 1);
+    }
+    const options: SelectOption<string>[] = [{ value: ALL_COUNTRIES, label: "All Countries" }];
+    for (const [code, count] of [...counts].sort((a, b) => {
+      const nameA = getCountryName(a[0]) ?? a[0];
+      const nameB = getCountryName(b[0]) ?? b[0];
+      return nameA.localeCompare(nameB);
+    })) {
+      options.push({
+        value: code,
+        label: `${getCountryName(code) ?? code} (${count})`,
+      });
+    }
+    return options;
+  }, [inRegion]);
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return inGame
+    const compare = SORTERS[sort];
+    return inRegion
       .filter(
         (entry) =>
-          (region === ALL_REGIONS || entry.player.region === region) &&
+          (country === ALL_COUNTRIES || entry.player.country === country) &&
           (q === "" || matchesQuery(entry.player, q))
       )
-      .sort(comparePlayers);
-  }, [inGame, region, query]);
+      .sort(compare);
+  }, [inRegion, country, query, sort]);
 
-  const hasFilters = game !== ALL_GAMES || region !== ALL_REGIONS || query !== "";
+  const hasFilters =
+    game !== ALL_GAMES ||
+    region !== ALL_REGIONS ||
+    country !== ALL_COUNTRIES ||
+    query !== "";
 
   function clearFilters() {
     setGame(ALL_GAMES);
     setRegion(ALL_REGIONS);
+    setCountry(ALL_COUNTRIES);
     setQuery("");
   }
 
@@ -499,26 +854,67 @@ export function PlayerDirectory({ players, initialGame }: PlayerDirectoryProps) 
                     ))}
                   </div>
                 </div>
+
+                <div className="grid gap-3 border-t border-line pt-4 sm:grid-cols-2">
+                  <div className="flex items-center gap-3">
+                    <span
+                      id="filter-country"
+                      className="w-14 shrink-0 font-mono text-[11px] tracking-wider text-meta uppercase"
+                    >
+                      Country
+                    </span>
+                    <Select<string>
+                      ariaLabelledBy="filter-country"
+                      value={country}
+                      options={countryOptions}
+                      onChange={setCountry}
+                      triggerClassName="sm:w-64"
+                    />
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span
+                      id="sort-players"
+                      className="w-14 shrink-0 font-mono text-[11px] tracking-wider text-meta uppercase"
+                    >
+                      Sort
+                    </span>
+                    <Select<SortKey>
+                      ariaLabelledBy="sort-players"
+                      value={sort}
+                      options={SORT_OPTIONS}
+                      onChange={setSort}
+                      triggerClassName="sm:w-64"
+                    />
+                  </div>
+                </div>
               </div>
             </section>
 
             <section aria-labelledby="players-heading" className="mt-8">
-              <div className="flex items-baseline justify-between gap-4">
-                <h2
-                  id="players-heading"
-                  className="font-display text-xl font-semibold text-chalk"
-                >
-                  Players
-                </h2>
-                {hasFilters ? (
-                  <button
-                    type="button"
-                    onClick={clearFilters}
-                    className="text-sm font-medium text-amber hover:underline"
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-baseline gap-3">
+                  <h2
+                    id="players-heading"
+                    className="font-display text-xl font-semibold text-chalk"
                   >
-                    Clear filters
-                  </button>
-                ) : null}
+                    Players
+                  </h2>
+                  <p className="font-mono text-xs text-meta tabular-nums">
+                    {filtered.length} shown
+                  </p>
+                </div>
+                <div className="flex items-center gap-4">
+                  {hasFilters ? (
+                    <button
+                      type="button"
+                      onClick={clearFilters}
+                      className="text-sm font-medium text-amber hover:underline"
+                    >
+                      Clear filters
+                    </button>
+                  ) : null}
+                  <ViewSwitcher view={view} onChange={setView} />
+                </div>
               </div>
 
               {filtered.length === 0 ? (
@@ -528,8 +924,8 @@ export function PlayerDirectory({ players, initialGame }: PlayerDirectoryProps) 
                     No players match these filters
                   </p>
                   <p className="mt-1 max-w-md text-sm text-pewter">
-                    Try a different game or region, or clear the search to see
-                    every player on OpenBracket.
+                    Try a different game, region, or country, or clear the search
+                    to see every player on OpenBracket.
                   </p>
                   <button
                     type="button"
@@ -539,6 +935,8 @@ export function PlayerDirectory({ players, initialGame }: PlayerDirectoryProps) 
                     Clear filters
                   </button>
                 </div>
+              ) : view === "table" ? (
+                <PlayerTable entries={filtered} sort={sort} onSort={setSort} />
               ) : (
                 <ul className="mt-4 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                   {filtered.map((entry) => (

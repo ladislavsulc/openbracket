@@ -1,5 +1,6 @@
 "use client";
 
+import { CountryFlag } from "@/components/ui/country-flag";
 import { TierBadge } from "@/components/ui/tier-badge";
 import { GAMES, GAME_LIST, type GameConfig } from "@/lib/games";
 import type { PublicTournament } from "@/lib/integrations/external-sync";
@@ -10,6 +11,7 @@ import {
   Search,
   Zap,
 } from "lucide-react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
   useCallback,
@@ -79,6 +81,14 @@ function formatDate(value: string): string {
 
 function formatPrize(amount: number): string | null {
   return amount > 0 ? `$${amount.toLocaleString("en-US")}` : null;
+}
+
+function localAvatarUrl(url: string | undefined): string | null {
+  return url && url.startsWith("/") && !url.startsWith("//") ? url : null;
+}
+
+function remoteAvatarUrl(url: string | undefined): string | null {
+  return url && /^https?:\/\//i.test(url) ? url : null;
 }
 
 function matches(haystack: string, tokens: string[]): boolean {
@@ -308,12 +318,36 @@ function ResultItem({
           onMouseMove={onHover}
           className={className}
         >
-          <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-line bg-elevated text-xs font-semibold text-pewter">
-            {player.name.charAt(0).toUpperCase()}
+          <span className="flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-line bg-elevated text-xs font-semibold text-pewter">
+            {localAvatarUrl(player.avatarUrl) ? (
+              <Image
+                src={localAvatarUrl(player.avatarUrl) ?? ""}
+                alt=""
+                width={28}
+                height={28}
+                className="size-full object-cover object-[50%_18%]"
+              />
+            ) : remoteAvatarUrl(player.avatarUrl) ? (
+              <img
+                src={remoteAvatarUrl(player.avatarUrl) ?? ""}
+                alt=""
+                referrerPolicy="no-referrer"
+                className="size-full object-cover object-[50%_18%]"
+              />
+            ) : (
+              player.name.charAt(0).toUpperCase()
+            )}
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-medium text-chalk">
-              {player.name}
+            <span className="flex min-w-0 items-center gap-1.5">
+              <CountryFlag
+                code={player.country}
+                size="xs"
+                title={player.countryName}
+              />
+              <span className="truncate text-sm font-medium text-chalk">
+                {player.name}
+              </span>
             </span>
             <span className="block truncate text-xs text-meta">{meta}</span>
           </span>

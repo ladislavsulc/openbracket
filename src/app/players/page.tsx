@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { PlayerDirectory } from "@/components/players/player-directory";
 import { listPlayers } from "@/db/players-repository";
 import { listTournaments } from "@/db/repository";
+import { normalizeCountryCode } from "@/lib/countries";
 import { isGameSlug } from "@/lib/games";
-import type { GameSlug, Participant, PlayerRecord } from "@/lib/types";
+import type { Participant, PlayerRecord } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -33,16 +34,31 @@ function isPlayerEntrant(
   );
 }
 
+function firstParam(value: string | string[] | undefined): string | undefined {
+  if (Array.isArray(value)) return value[0];
+  return value;
+}
+
 export default async function PlayersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ game?: string }>;
+  searchParams: Promise<{
+    game?: string | string[];
+    region?: string | string[];
+    country?: string | string[];
+    q?: string | string[];
+  }>;
 }) {
   const [players, tournaments] = await Promise.all([
     listPlayers(),
     listTournaments(),
   ]);
-  const { game } = await searchParams;
+  const params = await searchParams;
+
+  const gameParam = firstParam(params.game);
+  const regionParam = firstParam(params.region)?.trim();
+  const countryParam = normalizeCountryCode(firstParam(params.country));
+  const queryParam = firstParam(params.q)?.trim();
 
   const entries = players.map((player) => {
     let activeTournamentCount = 0;
@@ -59,10 +75,24 @@ export default async function PlayersPage({
     return { player, activeTournamentCount, tournamentCount };
   });
 
+  const region = regionParam
+    ? players.find(
+        (player) => player.region.toLowerCase() === regionParam.toLowerCase()
+      )?.region
+    : undefined;
+  const country = countryParam
+    ? players.some((player) => player.country === countryParam)
+      ? countryParam
+      : undefined
+    : undefined;
+
   return (
     <PlayerDirectory
       players={entries}
-      initialGame={game && isGameSlug(game) ? game : undefined}
+      initialGame={gameParam && isGameSlug(gameParam) ? gameParam : undefined}
+      initialRegion={region}
+      initialCountry={country}
+      initialQuery={queryParam || undefined}
     />
   );
 }

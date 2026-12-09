@@ -14,7 +14,19 @@ import type {
 export interface PlayerTournamentAppearance {
   tournament: Pick<
     TournamentRecord,
-    "slug" | "name" | "game" | "startDate" | "endDate" | "status" | "computedTier" | "prizePoolUsd"
+    | "slug"
+    | "name"
+    | "game"
+    | "startDate"
+    | "endDate"
+    | "status"
+    | "computedTier"
+    | "prizePoolUsd"
+    | "location"
+    | "isLan"
+    | "participantCount"
+    | "prizeDistribution"
+    | "bracket"
   >;
   seed?: string;
   region?: string;
@@ -146,8 +158,21 @@ export async function getPlayerTournamentHistory(
     );
     if (!participant && matches.length === 0) continue;
 
-    const { slug, name: tournamentName, game, startDate, endDate, status, computedTier, prizePoolUsd } =
-      tournament;
+    const {
+      slug,
+      name: tournamentName,
+      game,
+      startDate,
+      endDate,
+      status,
+      computedTier,
+      prizePoolUsd,
+      location,
+      isLan,
+      participantCount,
+      prizeDistribution,
+      bracket,
+    } = tournament;
     appearances.push({
       tournament: {
         slug,
@@ -158,6 +183,11 @@ export async function getPlayerTournamentHistory(
         status,
         computedTier,
         prizePoolUsd,
+        location,
+        isLan,
+        participantCount,
+        prizeDistribution,
+        bracket,
       },
       seed: participant?.seed,
       region: participant?.region,

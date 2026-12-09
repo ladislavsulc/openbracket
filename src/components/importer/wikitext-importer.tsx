@@ -42,7 +42,9 @@ import type {
   TournamentStatus,
 } from "@/lib/types";
 import { GamePill } from "@/components/ui/game-pill";
+import { CountryFlag } from "@/components/ui/country-flag";
 import { TierBadge } from "@/components/ui/tier-badge";
+import { getCountryName } from "@/lib/countries";
 
 type PreviewTab = "structured" | "yaml" | "json" | "markdown";
 
@@ -725,7 +727,17 @@ export function WikitextImporter() {
                         ) : null}
                         <span className="truncate text-chalk">{participant.name}</span>
                         {participant.country ? (
-                          <span className="ml-auto font-mono text-[10px] text-meta">{participant.country}</span>
+                          <span className="ml-auto inline-flex shrink-0 items-center gap-1 font-mono text-[10px] text-meta">
+                            <CountryFlag
+                              code={participant.country}
+                              size="xs"
+                              title={
+                                getCountryName(participant.country) ??
+                                participant.country
+                              }
+                            />
+                            {participant.country}
+                          </span>
                         ) : null}
                       </li>
                     ))}

@@ -22,6 +22,8 @@ import {
   Trophy,
   X,
 } from "lucide-react";
+import { CountryFlag } from "@/components/ui/country-flag";
+import { getCountryName } from "@/lib/countries";
 import {
   playerSlugFromName,
   type BracketMatch,
@@ -371,6 +373,7 @@ function EntrantRow({
   const isSelected =
     selected?.matchId === match.id && selected.side === side;
   const textSize = compact ? "text-[13px]" : "text-sm";
+  const countryName = getCountryName(entrant.country);
 
   return (
     <button
@@ -384,7 +387,7 @@ function EntrantRow({
         onSelect({ matchId: match.id, side });
       }}
       aria-pressed={isSelected}
-      aria-label={`${entrant.label}${entrant.seed ? `, seed ${entrant.seed}` : ""}${entrant.country ? `, ${entrant.country}` : ""} — score ${score}`}
+      aria-label={`${entrant.label}${entrant.seed ? `, seed ${entrant.seed}` : ""}${entrant.country ? `, ${countryName ?? entrant.country}` : ""} — score ${score}`}
       className={`relative flex w-full items-center gap-2 ${corner(square, "rounded-md")} px-2 text-left transition-colors ${
         compact ? "py-0.5" : "py-1.5"
       } ${
@@ -405,9 +408,11 @@ function EntrantRow({
         </span>
       )}
       {entrant.country && (
-        <span className="font-mono text-[10px] font-semibold text-[var(--bt-meta)]">
-          {entrant.country}
-        </span>
+        <CountryFlag
+          code={entrant.country}
+          size="xs"
+          title={countryName ?? entrant.country}
+        />
       )}
       <span
         className={`min-w-0 flex-1 truncate ${textSize} ${
@@ -801,8 +806,20 @@ export function BracketTree({
               {activeMatch.status === "live" && <LiveIndicator />}
               <BestOfPill bestOf={activeMatch.bestOf} square={square} />
             </div>
-            <p className="font-semibold text-[var(--bt-text)]">
-              {activeMatch.entrantA.label}
+            <p className="flex flex-wrap items-center font-semibold text-[var(--bt-text)]">
+              <span className="inline-flex items-center gap-1.5">
+                {activeMatch.entrantA.country && (
+                  <CountryFlag
+                    code={activeMatch.entrantA.country}
+                    size="xs"
+                    title={
+                      getCountryName(activeMatch.entrantA.country) ??
+                      activeMatch.entrantA.country
+                    }
+                  />
+                )}
+                {activeMatch.entrantA.label}
+              </span>
               <span className="mx-2 font-mono tabular-nums text-[var(--bt-accent-text)]">
                 {formatScore(activeMatch.entrantA, activeMatch.status === "live")}
               </span>
@@ -810,7 +827,19 @@ export function BracketTree({
               <span className="mx-2 font-mono tabular-nums text-[var(--bt-accent-text)]">
                 {formatScore(activeMatch.entrantB, activeMatch.status === "live")}
               </span>
-              {activeMatch.entrantB.label}
+              <span className="inline-flex items-center gap-1.5">
+                {activeMatch.entrantB.country && (
+                  <CountryFlag
+                    code={activeMatch.entrantB.country}
+                    size="xs"
+                    title={
+                      getCountryName(activeMatch.entrantB.country) ??
+                      activeMatch.entrantB.country
+                    }
+                  />
+                )}
+                {activeMatch.entrantB.label}
+              </span>
             </p>
             {activeDate && (
               <p className="flex items-center gap-1.5 font-mono text-xs text-[var(--bt-muted)] tabular-nums">

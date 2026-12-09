@@ -34,6 +34,8 @@ import type {
 import { GAMES } from "@/lib/games";
 import { BracketTree } from "@/components/bracket/bracket-tree";
 import { EmbedCodeDialog } from "@/components/bracket/embed-code-dialog";
+import { CountryFlag } from "@/components/ui/country-flag";
+import { getCountryName } from "@/lib/countries";
 
 export interface TournamentDetailTabsProps {
   tournament: TournamentRecord;
@@ -438,10 +440,28 @@ function ParticipantsPanel({ tournament }: { tournament: TournamentRecord }) {
                         >
                           {participant.name}
                         </Link>
-                        <p className="truncate text-xs text-pewter">
-                          {[participant.country, participant.team]
-                            .filter(Boolean)
-                            .join(" · ") || region}
+                        <p className="flex items-center gap-1.5 text-xs text-pewter">
+                          {participant.country && (
+                            <CountryFlag
+                              code={participant.country}
+                              size="sm"
+                              title={
+                                getCountryName(participant.country) ??
+                                participant.country
+                              }
+                            />
+                          )}
+                          <span className="truncate">
+                            {[
+                              participant.country
+                                ? getCountryName(participant.country) ??
+                                  participant.country
+                                : null,
+                              participant.team,
+                            ]
+                              .filter(Boolean)
+                              .join(" · ") || region}
+                          </span>
                         </p>
                         <Link
                           href={profileHref}

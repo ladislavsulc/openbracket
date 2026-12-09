@@ -8,22 +8,39 @@ import {
   ExternalLink,
   Flag,
   MapPin,
+  Shield,
   Users,
+  type LucideIcon,
 } from "lucide-react";
+import { CountryFlag } from "@/components/ui/country-flag";
 import { GamePill } from "@/components/ui/game-pill";
-import { TierBadge } from "@/components/ui/tier-badge";
+import {
+  MatchSpotlight,
+  PlayerProfileSections,
+} from "@/components/players/player-profile-sections";
+import {
+  formatUsd,
+  MEDAL_STYLES,
+  NEUTRAL_BADGE_CLASS,
+} from "@/components/players/player-profile-format";
 import {
   getPlayerBySlug,
   getPlayerTournamentHistory,
+  listPlayers,
 } from "@/db/players-repository";
-import type { PlayerTournamentAppearance } from "@/db/players-repository";
+import { getCountryName } from "@/lib/countries";
 import { GAMES } from "@/lib/games";
+import {
+  computePlayerProfileStats,
+  type PlayerActivityStatus,
+  type PlayerProfileStats,
+  type RecentFormItem,
+  type RosterMember,
+} from "@/lib/player-stats";
 import type {
-  BracketMatch,
   GameSlug,
   PlayerLinks,
   PlayerRecord,
-  TournamentStatus,
 } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -64,55 +81,24 @@ export async function generateMetadata({
   };
 }
 
-const STATUS_META: Record<
-  TournamentStatus,
+const ACTIVITY_META: Record<
+  PlayerActivityStatus,
   { label: string; className: string; live?: boolean }
 > = {
   live: {
-    label: "LIVE",
+    label: "LIVE NOW",
     live: true,
     className: "border-crimson/40 bg-crimson/15 text-[#ff7a80]",
   },
-  upcoming: { label: "Upcoming", className: "border-ice/40 bg-ice/10 text-ice" },
-  completed: {
-    label: "Completed",
+  upcoming: {
+    label: "UPCOMING EVENT",
+    className: "border-ice/40 bg-ice/10 text-ice",
+  },
+  active: {
+    label: "ACTIVE",
     className: "border-emerald/40 bg-emerald/10 text-emerald",
   },
-  cancelled: { label: "Cancelled", className: "border-line bg-elevated text-meta" },
 };
-
-const STATUS_RANK: Record<TournamentStatus, number> = {
-  live: 0,
-  upcoming: 1,
-  completed: 2,
-  cancelled: 3,
-};
-
-const MATCH_STATUS_RANK: Record<BracketMatch["status"], number> = {
-  live: 0,
-  pending: 1,
-  completed: 2,
-};
-
-const DAY_MONTH_YEAR = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "UTC",
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-});
-const MONTH_DAY = new Intl.DateTimeFormat("en-US", {
-  timeZone: "UTC",
-  month: "short",
-  day: "numeric",
-});
-const MATCH_DATE_TIME = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "UTC",
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-});
 
 const TWITCH_CHANNEL =
   /^(?:https?:\/\/)?(?:www\.|m\.)?twitch\.tv\/([a-z0-9_]{3,25})/i;
@@ -135,37 +121,8 @@ function initialsOf(name: string): string {
   return `${(words[0] ?? "")[0]}${(words[1] ?? "")[0]}`.toUpperCase();
 }
 
-function formatUsd(amount: number): string {
-  return `US$${amount.toLocaleString("en-US")}`;
-}
-
-function formatDateRange(start: string, end: string): string {
-  if (start === end) {
-    return `${MONTH_DAY.format(new Date(`${start.slice(0, 10)}T00:00:00Z`))}, ${end.slice(0, 4)}`;
-  }
-  const sameYear = start.slice(0, 4) === end.slice(0, 4);
-  return sameYear
-    ? `${MONTH_DAY.format(new Date(`${start.slice(0, 10)}T00:00:00Z`))} – ${MONTH_DAY.format(new Date(`${end.slice(0, 10)}T00:00:00Z`))}, ${end.slice(0, 4)}`
-    : `${DAY_MONTH_YEAR.format(new Date(`${start.slice(0, 10)}T00:00:00Z`))} – ${DAY_MONTH_YEAR.format(new Date(`${end.slice(0, 10)}T00:00:00Z`))}`;
-}
-
-function matchDateLabel(when: string | undefined, fallback: string): string {
-  if (when) {
-    const date = new Date(when);
-    if (!Number.isNaN(date.getTime())) {
-      return `${MATCH_DATE_TIME.format(date)} UTC`;
-    }
-  }
-  const date = new Date(`${fallback.slice(0, 10)}T00:00:00Z`);
-  return Number.isNaN(date.getTime()) ? fallback : DAY_MONTH_YEAR.format(date);
-}
-
-function roundLabel(roundId: string): string {
-  return roundId
-    .split(/[-_\s]+/)
-    .filter(Boolean)
-    .map((word) => word[0]?.toUpperCase() + word.slice(1))
-    .join(" ");
+function plural(count: number, singular: string, pluralForm = `${singular}s`): string {
+  return `${count} ${count === 1 ? singular : pluralForm}`;
 }
 
 function safeHttpUrl(raw: string | undefined): string | null {
@@ -242,94 +199,67 @@ function buildProfileLinks(game: GameSlug, links: PlayerLinks): ProfileLink[] {
   return result;
 }
 
-function isPlayerLabel(label: string, player: PlayerRecord): boolean {
-  const value = label.trim().toLowerCase();
-  const names = [player.name, player.fullName ?? ""].map((name) =>
-    name.trim().toLowerCase()
-  );
+function PlayerAvatar({
+  person,
+  variant,
+  alt,
+}: {
+  person: Pick<RosterMember, "avatarUrl" | "name" | "game">;
+  variant: "hero" | "roster";
+  alt?: string;
+}) {
+  const config = GAMES[person.game];
+  const localAvatar =
+    person.avatarUrl && person.avatarUrl.startsWith("/") && !person.avatarUrl.startsWith("//")
+      ? person.avatarUrl
+      : null;
+  const remoteAvatar =
+    person.avatarUrl && /^https?:\/\//i.test(person.avatarUrl) ? person.avatarUrl : null;
+  const pixels = variant === "hero" ? MONOGRAM_SIZE : 40;
+  const frame =
+    variant === "hero"
+      ? "size-24 rounded-xl object-cover object-[50%_18%]"
+      : "size-10 rounded-lg object-cover object-[50%_18%]";
+
+  if (localAvatar) {
+    return (
+      <Image
+        src={localAvatar}
+        alt={alt ?? ""}
+        width={pixels}
+        height={pixels}
+        className={frame}
+      />
+    );
+  }
+  if (remoteAvatar) {
+    return (
+      <img
+        src={remoteAvatar}
+        alt={alt ?? ""}
+        referrerPolicy="no-referrer"
+        className={frame}
+      />
+    );
+  }
   return (
-    names.includes(value) ||
-    names.some((name) => name !== "" && value.includes(name))
+    <div
+      aria-hidden="true"
+      className={`flex items-center justify-center font-display font-bold tracking-tight ${
+        variant === "hero" ? "size-24 rounded-xl text-3xl" : "size-10 rounded-lg text-sm"
+      }`}
+      style={{ backgroundColor: config.accentSoft, color: config.accent }}
+    >
+      {initialsOf(person.name)}
+    </div>
   );
 }
 
-type Outcome = "win" | "loss" | null;
-
-function resolveOutcome(match: BracketMatch, playerIsB: boolean): Outcome {
-  if (match.status !== "completed") return null;
-  const mine = playerIsB ? match.entrantB : match.entrantA;
-  const theirs = playerIsB ? match.entrantA : match.entrantB;
-  if (mine.winner === true) return "win";
-  if (theirs.winner === true) return "loss";
-  if (mine.score === null || mine.score === undefined) return null;
-  if (theirs.score === null || theirs.score === undefined) return null;
-  if (mine.score === theirs.score) return null;
-  return mine.score > theirs.score ? "win" : "loss";
-}
-
-interface ProfileMatch {
-  id: string;
-  status: BracketMatch["status"];
-  round: string;
-  opponent: string;
-  bestOf: number;
-  playerScore: number | null;
-  opponentScore: number | null;
-  outcome: Outcome;
-  dateLabel: string;
-  sortKey: string;
-}
-
-function toProfileMatches(
-  appearance: PlayerTournamentAppearance,
-  player: PlayerRecord
-): ProfileMatch[] {
-  const startDate = appearance.tournament.startDate;
-  return appearance.matches
-    .filter((match) => match.status !== "pending" || Boolean(match.scheduledAt))
-    .map((match) => {
-      const playerIsB =
-        !isPlayerLabel(match.entrantA.label, player) &&
-        isPlayerLabel(match.entrantB.label, player);
-      const mine = playerIsB ? match.entrantB : match.entrantA;
-      const theirs = playerIsB ? match.entrantA : match.entrantB;
-      return {
-        id: `${appearance.tournament.slug}:${match.id}`,
-        status: match.status,
-        round: roundLabel(match.roundId),
-        opponent: theirs.label,
-        bestOf: match.bestOf,
-        playerScore: mine.score ?? null,
-        opponentScore: theirs.score ?? null,
-        outcome: resolveOutcome(match, playerIsB),
-        dateLabel: matchDateLabel(match.scheduledAt, startDate),
-        sortKey: match.scheduledAt ?? startDate,
-      };
-    })
-    .sort((a, b) => {
-      const rank = MATCH_STATUS_RANK[a.status] - MATCH_STATUS_RANK[b.status];
-      if (rank !== 0) return rank;
-      const delta = a.sortKey.localeCompare(b.sortKey);
-      return a.status === "completed" ? -delta : delta;
-    });
-}
-
-function compareAppearances(
-  a: PlayerTournamentAppearance,
-  b: PlayerTournamentAppearance
-): number {
-  const rank =
-    STATUS_RANK[a.tournament.status] - STATUS_RANK[b.tournament.status];
-  if (rank !== 0) return rank;
-  const delta = a.tournament.startDate.localeCompare(b.tournament.startDate);
-  return a.tournament.status === "upcoming" ? delta : -delta;
-}
-
-function StatusBadge({ status }: { status: TournamentStatus }) {
-  const meta = STATUS_META[status];
+function ActivityPill({ status }: { status: PlayerActivityStatus }) {
+  const meta = ACTIVITY_META[status];
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-semibold tracking-wide ${meta.className}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-semibold tracking-wider uppercase ${meta.className}`}
     >
       {meta.live && (
         <span className="relative flex h-2 w-2">
@@ -342,34 +272,12 @@ function StatusBadge({ status }: { status: TournamentStatus }) {
   );
 }
 
-function MatchStatusChip({ status }: { status: BracketMatch["status"] }) {
-  const meta =
-    status === "live"
-      ? { label: "Live", className: "text-crimson" }
-      : status === "completed"
-        ? { label: "Final", className: "text-meta" }
-        : { label: "Scheduled", className: "text-ice" };
-  return (
-    <span
-      className={`inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold tracking-wider uppercase ${meta.className}`}
-    >
-      {status === "live" && (
-        <span
-          className="size-1.5 animate-pulse rounded-full bg-crimson"
-          aria-hidden="true"
-        />
-      )}
-      {meta.label}
-    </span>
-  );
-}
-
 function MetaItem({
   icon: Icon,
   label,
   children,
 }: {
-  icon: typeof MapPin;
+  icon: LucideIcon;
   label: string;
   children: ReactNode;
 }) {
@@ -386,15 +294,218 @@ function MetaItem({
   );
 }
 
-function Stat({ label, value }: { label: string; value: ReactNode }) {
+const META_LINK_CLASS = "transition-colors hover:text-amber hover:underline";
+
+function KpiCard({
+  label,
+  children,
+  className = "",
+}: {
+  label: string;
+  children: ReactNode;
+  className?: string;
+}) {
   return (
-    <div className="px-5 py-4">
-      <p className="font-mono text-xs tracking-wider text-meta uppercase">
+    <div className={`flex flex-col gap-2 p-5 ${className}`}>
+      <p className="font-mono text-[11px] font-semibold tracking-[0.14em] text-meta uppercase">
         {label}
       </p>
-      <p className="mt-1 font-mono text-xl font-semibold text-chalk tabular-nums sm:text-2xl">
-        {value}
-      </p>
+      {children}
+    </div>
+  );
+}
+
+function KpiBar({
+  stats,
+  player,
+}: {
+  stats: PlayerProfileStats;
+  player: PlayerRecord;
+}) {
+  const played = stats.seriesWins + stats.seriesLosses;
+  const winRate = stats.seriesWinRate;
+  const winning = winRate === null ? true : winRate >= 50;
+  const activeCount = stats.liveCount + stats.upcomingCount;
+  const tournamentSubtitle =
+    stats.sTierCount > 0 || stats.lanCount > 0
+      ? `${stats.sTierCount} S-Tier · ${stats.lanCount} LAN`
+      : activeCount > 0
+        ? `${activeCount} active`
+        : `${stats.completedCount} completed`;
+  const mapSubtitle =
+    stats.gameWinRate !== null
+      ? `${stats.gameWins}–${stats.gameLosses} maps · ${stats.gameWinRate}%`
+      : `${stats.gameWins}–${stats.gameLosses} maps`;
+  const bestSeed = stats.results
+    .map((result) => result.seed)
+    .filter((seed): seed is string => Boolean(seed))
+    .sort((a, b) =>
+      a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" })
+    )[0];
+
+  let earnings: { value: string; caption: string };
+  if (player.earningsUsd !== undefined) {
+    earnings = { value: formatUsd(player.earningsUsd), caption: "Career earnings" };
+  } else if (stats.prizeEarnedUsd > 0) {
+    earnings = {
+      value: formatUsd(stats.prizeEarnedUsd),
+      caption: "Recorded on OpenBracket",
+    };
+  } else if (stats.prizePoolCompetedUsd > 0) {
+    earnings = {
+      value: formatUsd(stats.prizePoolCompetedUsd),
+      caption: "Across entered pools",
+    };
+  } else {
+    earnings = { value: "—", caption: "No prize data recorded" };
+  }
+
+  return (
+    <div className="relative border-t border-line bg-ground/50">
+      <div className="grid grid-cols-2 md:grid-cols-4">
+        <KpiCard
+          label="Tournaments"
+          className="border-b border-r border-line md:border-b-0"
+        >
+          <p className="font-mono text-2xl leading-none font-semibold tracking-tight tabular-nums text-chalk sm:text-3xl">
+            {stats.tournamentCount}
+          </p>
+          <p className="text-xs text-pewter">{tournamentSubtitle}</p>
+        </KpiCard>
+
+        <KpiCard label="Match record" className="border-b border-line md:border-b-0 md:border-r">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="font-mono text-2xl leading-none font-semibold tracking-tight tabular-nums text-chalk sm:text-3xl">
+              {played > 0 ? `${stats.seriesWins}–${stats.seriesLosses}` : "—"}
+            </p>
+            {winRate !== null && (
+              <span
+                className={`rounded-full border px-2 py-px font-mono text-[11px] font-semibold tabular-nums ${
+                  winning
+                    ? "border-emerald/40 bg-emerald/10 text-emerald"
+                    : "border-crimson/40 bg-crimson/15 text-[#ff7a80]"
+                }`}
+              >
+                {winRate}%
+              </span>
+            )}
+          </div>
+          {played > 0 ? (
+            <div
+              className="h-1.5 w-full overflow-hidden rounded-full bg-crimson/40"
+              role="img"
+              aria-label={`Series win rate ${winRate ?? 0}%`}
+            >
+              <div
+                className="h-full rounded-full bg-emerald"
+                style={{ width: `${winRate ?? 0}%` }}
+              />
+            </div>
+          ) : (
+            <div className="h-1.5 w-full rounded-full bg-line" />
+          )}
+          <p className="text-xs text-pewter">{mapSubtitle}</p>
+        </KpiCard>
+
+        <KpiCard label="Best finish" className="border-r border-line">
+          {stats.bestFinish ? (
+            <>
+              <div>
+                <span
+                  className={`inline-flex items-center rounded-md border px-2.5 py-1 font-mono text-base font-semibold tracking-wide ${
+                    stats.bestFinish.medal !== null
+                      ? MEDAL_STYLES[stats.bestFinish.medal]
+                      : NEUTRAL_BADGE_CLASS
+                  }`}
+                >
+                  {stats.bestFinish.label}
+                </span>
+              </div>
+              <p className="text-xs text-pewter">
+                {plural(stats.titles, "title")} · {plural(stats.podiums, "podium")}
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="font-mono text-2xl leading-none font-semibold tracking-tight text-chalk sm:text-3xl">
+                {bestSeed ? `Seed ${bestSeed}` : "—"}
+              </p>
+              <p className="text-xs text-pewter">
+                {activeCount > 0
+                  ? `${plural(stats.liveCount, "live event")} · ${plural(stats.upcomingCount, "upcoming event")}`
+                  : "No completed finishes yet"}
+              </p>
+            </>
+          )}
+        </KpiCard>
+
+        <KpiCard label="Prize earnings">
+          <p className="font-mono text-2xl leading-none font-semibold tracking-tight tabular-nums text-amber sm:text-3xl">
+            {earnings.value}
+          </p>
+          <p className="text-xs text-pewter">{earnings.caption}</p>
+        </KpiCard>
+      </div>
+
+      {stats.recentForm.length > 0 && (
+        <div className="flex flex-wrap items-center gap-3 border-t border-line px-5 py-3 lg:px-8">
+          <span className="font-mono text-[11px] font-semibold tracking-[0.14em] text-meta uppercase">
+            Recent form
+          </span>
+          <ol className="flex flex-wrap items-center gap-1.5">
+            {stats.recentForm.map((item, index) => (
+              <RecentFormPill
+                key={`${item.tournamentSlug}:${item.dateKey}:${index}`}
+                item={item}
+              />
+            ))}
+          </ol>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function RecentFormPill({ item }: { item: RecentFormItem }) {
+  const win = item.outcome === "win";
+  const score =
+    item.playerScore !== null && item.opponentScore !== null
+      ? `${item.playerScore}–${item.opponentScore}`
+      : "";
+  const detail = `${item.opponent}${score ? ` ${score}` : ""} · ${item.tournamentName} · ${item.round}`;
+  return (
+    <li title={detail}>
+      <span
+        className={`inline-flex size-6 items-center justify-center rounded border font-mono text-[11px] font-bold ${
+          win
+            ? "border-emerald/50 bg-emerald/15 text-emerald"
+            : "border-crimson/50 bg-crimson/15 text-[#ff7a80]"
+        }`}
+      >
+        <span aria-hidden="true">{win ? "W" : "L"}</span>
+        <span className="sr-only">{detail}</span>
+      </span>
+    </li>
+  );
+}
+
+function SectionHeading({
+  id,
+  title,
+  summary,
+}: {
+  id: string;
+  title: string;
+  summary?: string;
+}) {
+  return (
+    <div className="flex flex-wrap items-baseline justify-between gap-4">
+      <h2 id={id} className="font-display text-xl font-semibold text-chalk">
+        {title}
+      </h2>
+      {summary ? (
+        <p className="font-mono text-xs text-meta tabular-nums">{summary}</p>
+      ) : null}
     </div>
   );
 }
@@ -445,151 +556,6 @@ function HeroLink({
   );
 }
 
-function MatchTable({
-  title,
-  matches,
-}: {
-  title: string;
-  matches: ProfileMatch[];
-}) {
-  return (
-    <div className="overflow-x-auto border-t border-line">
-      <table className="w-full min-w-[40rem] text-left text-sm">
-        <caption className="sr-only">{title} match schedule</caption>
-        <thead className="font-mono text-[11px] tracking-wider text-meta uppercase">
-          <tr>
-            <th scope="col" className="px-5 py-2.5 font-medium">
-              Status
-            </th>
-            <th scope="col" className="px-3 py-2.5 font-medium">
-              Round
-            </th>
-            <th scope="col" className="px-3 py-2.5 font-medium">
-              Opponent
-            </th>
-            <th scope="col" className="px-3 py-2.5 font-medium">
-              Format
-            </th>
-            <th scope="col" className="px-3 py-2.5 text-right font-medium">
-              Score
-            </th>
-            <th scope="col" className="px-5 py-2.5 text-right font-medium">
-              Date
-            </th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-line">
-          {matches.map((match) => (
-            <tr
-              key={match.id}
-              className="transition-colors hover:bg-elevated/60"
-            >
-              <td className="px-5 py-2.5">
-                <MatchStatusChip status={match.status} />
-              </td>
-              <td className="px-3 py-2.5 font-mono text-xs whitespace-nowrap text-pewter">
-                {match.round}
-              </td>
-              <td className="max-w-[16rem] px-3 py-2.5">
-                <span className="text-meta">vs </span>
-                <span className="truncate font-medium text-chalk">
-                  {match.opponent}
-                </span>
-              </td>
-              <td className="px-3 py-2.5 font-mono text-xs whitespace-nowrap text-pewter">
-                Bo{match.bestOf}
-              </td>
-              <td
-                className={`px-3 py-2.5 text-right font-mono font-semibold tabular-nums ${
-                  match.outcome === "win"
-                    ? "text-emerald"
-                    : match.outcome === "loss"
-                      ? "text-crimson"
-                      : "text-chalk"
-                }`}
-              >
-                {match.status === "pending"
-                  ? "—"
-                  : `${match.playerScore ?? 0} – ${match.opponentScore ?? 0}`}
-              </td>
-              <td className="px-5 py-2.5 text-right font-mono text-xs whitespace-nowrap text-meta">
-                {match.dateLabel}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-function AppearanceCard({
-  appearance,
-  matches,
-}: {
-  appearance: PlayerTournamentAppearance;
-  matches: ProfileMatch[];
-}) {
-  const { tournament } = appearance;
-  return (
-    <li className="rounded-card border border-line bg-surface">
-      <div className="flex flex-wrap items-start justify-between gap-4 p-5">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <StatusBadge status={tournament.status} />
-            <TierBadge tier={tournament.computedTier} compact />
-            {appearance.seed && (
-              <span className="rounded-md border border-line px-2 py-0.5 font-mono text-[11px] tracking-wider text-pewter uppercase">
-                Seed {appearance.seed}
-              </span>
-            )}
-            {!appearance.confirmed && (
-              <span className="font-mono text-[11px] tracking-wider text-meta uppercase">
-                Entry unconfirmed
-              </span>
-            )}
-          </div>
-          <h3 className="mt-2 font-display text-lg leading-snug font-semibold text-chalk">
-            <Link
-              href={`/tournaments/${tournament.slug}`}
-              className="transition-colors hover:text-amber"
-            >
-              {tournament.name}
-            </Link>
-          </h3>
-        </div>
-        <dl className="flex shrink-0 flex-wrap gap-x-6 gap-y-1 text-sm">
-          <div>
-            <dt className="text-xs tracking-wider text-meta uppercase">
-              Dates
-            </dt>
-            <dd className="font-mono text-chalk tabular-nums">
-              {formatDateRange(tournament.startDate, tournament.endDate)}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-xs tracking-wider text-meta uppercase">
-              Prize pool
-            </dt>
-            <dd className="font-mono text-chalk tabular-nums">
-              {tournament.prizePoolUsd > 0
-                ? formatUsd(tournament.prizePoolUsd)
-                : "None"}
-            </dd>
-          </div>
-        </dl>
-      </div>
-      {matches.length > 0 ? (
-        <MatchTable title={tournament.name} matches={matches} />
-      ) : (
-        <p className="border-t border-line px-5 py-3 text-sm text-meta">
-          No matches scheduled yet.
-        </p>
-      )}
-    </li>
-  );
-}
-
 export default async function PlayerPage({
   params,
 }: {
@@ -601,31 +567,15 @@ export default async function PlayerPage({
 
   const game = GAMES[player.game];
   const accent = game.accent;
-  const history = (await getPlayerTournamentHistory(player)).sort(
-    compareAppearances
-  );
-  const sections = history.map((appearance) => ({
-    appearance,
-    matches: toProfileMatches(appearance, player),
-  }));
-  const allMatches = sections.flatMap((section) => section.matches);
-  const wins = allMatches.filter((match) => match.outcome === "win").length;
-  const losses = allMatches.filter((match) => match.outcome === "loss").length;
-  const completedMatches = allMatches.filter(
-    (match) => match.status === "completed"
-  ).length;
+  const [history, allPlayers] = await Promise.all([
+    getPlayerTournamentHistory(player),
+    listPlayers(),
+  ]);
+  const stats = computePlayerProfileStats(player, history, allPlayers);
   const links = buildProfileLinks(player.game, player.links);
   const fullName =
     player.fullName && player.fullName !== player.name ? player.fullName : null;
-  const liveCount = history.filter(
-    (item) => item.tournament.status === "live"
-  ).length;
-  const upcomingCount = history.filter(
-    (item) => item.tournament.status === "upcoming"
-  ).length;
-  const completedCount = history.filter(
-    (item) => item.tournament.status === "completed"
-  ).length;
+  const tournamentSummary = `${stats.liveCount} live · ${stats.upcomingCount} upcoming · ${stats.completedCount} completed`;
 
   const structuredData = JSON.stringify({
     "@context": "https://schema.org",
@@ -685,49 +635,26 @@ export default async function PlayerPage({
             className="flex h-28 w-28 shrink-0 items-center justify-center rounded-2xl border-2 bg-elevated p-1"
             style={{ borderColor: accent }}
           >
-            {player.avatarUrl &&
-            player.avatarUrl.startsWith("/") &&
-            !player.avatarUrl.startsWith("//") ? (
-              <Image
-                src={player.avatarUrl}
-                alt={`Portrait of ${player.name}`}
-                width={MONOGRAM_SIZE}
-                height={MONOGRAM_SIZE}
-                className="size-24 rounded-xl object-cover object-[50%_18%]"
-              />
-            ) : player.avatarUrl && /^https?:\/\//i.test(player.avatarUrl) ? (
-              <img
-                src={player.avatarUrl}
-                alt={`Portrait of ${player.name}`}
-                referrerPolicy="no-referrer"
-                className="size-24 rounded-xl object-cover object-[50%_18%]"
-              />
-            ) : (
-              <div
-                aria-hidden="true"
-                className="flex size-24 items-center justify-center rounded-xl font-display text-3xl font-bold tracking-tight"
-                style={{ backgroundColor: game.accentSoft, color: accent }}
-              >
-                {initialsOf(player.name)}
-              </div>
-            )}
+            <PlayerAvatar
+              person={player}
+              variant="hero"
+              alt={`Portrait of ${player.name}`}
+            />
           </div>
 
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <GamePill game={player.game} linked />
-              {player.team && (
-                <span className="inline-flex items-center rounded-md border border-line bg-elevated px-2 py-0.5 font-mono text-[11px] font-medium tracking-wider text-pewter uppercase">
-                  {player.team}
-                </span>
-              )}
-              {player.role && (
-                <span className="text-sm text-pewter">{player.role}</span>
-              )}
+              <ActivityPill status={stats.status} />
             </div>
 
-            <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-chalk sm:text-4xl lg:text-5xl">
+            <h1 className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 font-display text-3xl font-bold tracking-tight text-chalk sm:text-4xl lg:text-5xl">
               {player.name}
+              <CountryFlag
+                code={player.country}
+                size="md"
+                title={player.countryName}
+              />
             </h1>
             {fullName && (
               <p className="mt-1 font-mono text-sm tracking-wide text-pewter">
@@ -738,45 +665,57 @@ export default async function PlayerPage({
               {player.bio}
             </p>
 
-            <dl className="mt-6 grid gap-x-8 gap-y-4 text-sm sm:grid-cols-2 xl:grid-cols-3">
-              <MetaItem icon={MapPin} label="Country">
-                {player.countryName}{" "}
-                <span className="font-mono text-pewter">{player.country}</span>
+            <dl className="mt-6 grid gap-x-8 gap-y-4 text-sm sm:grid-cols-2 xl:grid-cols-4">
+              <MetaItem icon={MapPin} label="Nationality">
+                <Link
+                  href={`/players?country=${encodeURIComponent(player.country)}`}
+                  className={`inline-flex items-center gap-2 ${META_LINK_CLASS}`}
+                >
+                  <CountryFlag
+                    code={player.country}
+                    size="sm"
+                    title={player.countryName}
+                  />
+                  <span className="truncate">{player.countryName}</span>
+                  <span className="font-mono text-pewter">{player.country}</span>
+                </Link>
               </MetaItem>
               <MetaItem icon={Flag} label="Region">
-                {player.region}
+                <Link
+                  href={`/players?region=${encodeURIComponent(player.region)}`}
+                  className={META_LINK_CLASS}
+                >
+                  {player.region}
+                </Link>
               </MetaItem>
               <MetaItem icon={Users} label="Team">
-                {player.team ?? "Free agent"}
+                {player.team ? (
+                  <Link
+                    href={`/players?q=${encodeURIComponent(player.team)}`}
+                    className={META_LINK_CLASS}
+                  >
+                    {player.team}
+                  </Link>
+                ) : (
+                  "Free agent"
+                )}
               </MetaItem>
+              {player.role ? (
+                <MetaItem icon={Shield} label="Role">
+                  {player.role}
+                </MetaItem>
+              ) : null}
             </dl>
           </div>
         </div>
 
-        <div className="relative grid grid-cols-2 border-t border-line bg-ground/50 md:grid-cols-4">
-          <div className="border-b border-line md:border-b-0">
-            <Stat label="Tournaments" value={history.length} />
+        {stats.nextMatch && (
+          <div className="relative border-t border-line p-4 sm:p-6">
+            <MatchSpotlight nextMatch={stats.nextMatch} />
           </div>
-          <div className="border-b border-l border-line md:border-b-0">
-            <Stat
-              label="Record"
-              value={completedMatches > 0 ? `${wins}–${losses}` : "—"}
-            />
-          </div>
-          <div className="md:border-l md:border-line">
-            <Stat label="Achievements" value={player.achievements.length} />
-          </div>
-          <div className="border-l border-line">
-            <Stat
-              label="Earnings"
-              value={
-                player.earningsUsd !== undefined
-                  ? formatUsd(player.earningsUsd)
-                  : "—"
-              }
-            />
-          </div>
-        </div>
+        )}
+
+        <KpiBar stats={stats} player={player} />
 
         <div className="relative flex flex-wrap items-center gap-2 border-t border-line bg-ground/50 px-6 py-4 lg:px-8">
           {links.map((link) => (
@@ -802,18 +741,29 @@ export default async function PlayerPage({
         </div>
       </header>
 
-      <section aria-labelledby="achievements-heading" className="mt-10">
-        <div className="flex items-baseline justify-between gap-4">
-          <h2
-            id="achievements-heading"
-            className="font-display text-xl font-semibold text-chalk"
-          >
-            Achievements &amp; Highlights
-          </h2>
-          <p className="font-mono text-xs text-meta tabular-nums">
-            {player.achievements.length} recorded
+      <section aria-labelledby="tournaments-heading" className="mt-10">
+        <SectionHeading
+          id="tournaments-heading"
+          title="Tournaments & Matches"
+          summary={tournamentSummary}
+        />
+        {stats.results.length === 0 ? (
+          <p className="mt-4 rounded-card border border-dashed border-line bg-surface px-6 py-10 text-center text-sm text-pewter">
+            No OpenBracket tournament entries yet.
           </p>
-        </div>
+        ) : (
+          <div className="mt-4">
+            <PlayerProfileSections results={stats.results} matches={stats.matches} />
+          </div>
+        )}
+      </section>
+
+      <section aria-labelledby="achievements-heading" className="mt-10">
+        <SectionHeading
+          id="achievements-heading"
+          title="Achievements & Milestones"
+          summary={`${player.achievements.length} recorded`}
+        />
         {player.achievements.length === 0 ? (
           <p className="mt-4 rounded-card border border-dashed border-line bg-surface px-6 py-10 text-center text-sm text-pewter">
             No achievements recorded yet.
@@ -823,7 +773,7 @@ export default async function PlayerPage({
             {player.achievements.map((achievement, index) => (
               <li
                 key={`${index}:${achievement}`}
-                className="flex gap-3 rounded-card border border-line bg-surface p-4"
+                className="flex gap-3 rounded-card border border-line bg-surface p-4 transition-colors hover:border-pewter/50"
               >
                 <span className="font-mono text-sm font-semibold text-amber tabular-nums">
                   {String(index + 1).padStart(2, "0")}
@@ -837,35 +787,127 @@ export default async function PlayerPage({
         )}
       </section>
 
-      <section aria-labelledby="schedule-heading" className="mt-10">
-        <div className="flex flex-wrap items-baseline justify-between gap-4">
-          <h2
-            id="schedule-heading"
-            className="font-display text-xl font-semibold text-chalk"
-          >
-            OpenBracket Tournaments &amp; Schedule
-          </h2>
-          <p className="font-mono text-xs text-meta tabular-nums">
-            {liveCount} live · {upcomingCount} upcoming · {completedCount}{" "}
-            completed
-          </p>
-        </div>
-        {sections.length === 0 ? (
-          <p className="mt-4 rounded-card border border-dashed border-line bg-surface px-6 py-10 text-center text-sm text-pewter">
-            No OpenBracket tournament entries yet.
-          </p>
-        ) : (
-          <ul className="mt-4 space-y-4">
-            {sections.map((section) => (
-              <AppearanceCard
-                key={section.appearance.tournament.slug}
-                appearance={section.appearance}
-                matches={section.matches}
-              />
+      {stats.headToHead.length > 0 && (
+        <section aria-labelledby="head-to-head-heading" className="mt-10">
+          <SectionHeading
+            id="head-to-head-heading"
+            title="Head-to-Head Opponents"
+            summary={`${stats.headToHead.length} opponents · completed series`}
+          />
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {stats.headToHead.map((entry) => {
+              const total = entry.seriesWins + entry.seriesLosses;
+              const rate = Math.round((entry.seriesWins / total) * 100);
+              const leading = entry.seriesWins >= entry.seriesLosses;
+              return (
+                <li
+                  key={entry.opponent}
+                  className="rounded-card border border-line bg-surface p-4"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="flex min-w-0 items-center gap-2">
+                      {entry.opponentCountry && (
+                        <CountryFlag
+                          code={entry.opponentCountry}
+                          size="sm"
+                          title={
+                            getCountryName(entry.opponentCountry) ??
+                            entry.opponentCountry
+                          }
+                        />
+                      )}
+                      {entry.opponentSlug ? (
+                        <Link
+                          href={`/players/${entry.opponentSlug}`}
+                          className="truncate font-medium text-chalk transition-colors hover:text-amber"
+                        >
+                          {entry.opponent}
+                        </Link>
+                      ) : (
+                        <span className="truncate font-medium text-chalk">
+                          {entry.opponent}
+                        </span>
+                      )}
+                    </span>
+                    <span
+                      className={`font-mono text-sm font-semibold tabular-nums ${
+                        leading ? "text-emerald" : "text-crimson"
+                      }`}
+                    >
+                      {entry.seriesWins}–{entry.seriesLosses}
+                    </span>
+                  </div>
+                  <div className="mt-3 flex items-center gap-3">
+                    <div
+                      className="h-1.5 flex-1 overflow-hidden rounded-full bg-crimson/40"
+                      role="img"
+                      aria-label={`${rate}% series win rate against ${entry.opponent}`}
+                    >
+                      <div
+                        className="h-full rounded-full bg-emerald"
+                        style={{ width: `${rate}%` }}
+                      />
+                    </div>
+                    <span className="shrink-0 font-mono text-xs text-meta tabular-nums">
+                      {rate}% · maps {entry.gameWins}–{entry.gameLosses}
+                    </span>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
+      {stats.roster.players.length > 0 && (
+        <section aria-labelledby="roster-heading" className="mt-10">
+          <SectionHeading
+            id="roster-heading"
+            title={
+              stats.roster.kind === "teammates"
+                ? `${player.team ?? stats.roster.label} roster`
+                : "Regional peers"
+            }
+            summary={
+              stats.roster.kind === "teammates"
+                ? "Same organization on OpenBracket"
+                : stats.roster.label
+            }
+          />
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            {stats.roster.players.map((member) => (
+              <li key={member.slug}>
+                <Link
+                  href={`/players/${member.slug}`}
+                  className="flex h-full items-center gap-3 rounded-card border border-line bg-surface p-3 transition-colors hover:border-pewter/60"
+                >
+                  <span className="shrink-0 rounded-lg border border-line bg-elevated">
+                    <PlayerAvatar person={member} variant="roster" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center gap-1.5">
+                      <CountryFlag
+                        code={member.country}
+                        size="xs"
+                        title={member.countryName}
+                      />
+                      <span className="truncate font-medium text-chalk">
+                        {member.name}
+                      </span>
+                    </span>
+                    <span className="mt-1.5 flex flex-wrap items-center gap-2">
+                      <GamePill game={member.game} />
+                      {member.role ? (
+                        <span className="truncate text-xs text-meta">{member.role}</span>
+                      ) : null}
+                    </span>
+                  </span>
+                </Link>
+              </li>
             ))}
           </ul>
-        )}
-      </section>
+        </section>
+      )}
 
       <script
         type="application/ld+json"
