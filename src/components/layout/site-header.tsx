@@ -9,6 +9,7 @@ import { CommandSearch } from "./command-search";
 const NAV_LINKS = [
   { href: "/", label: "Explore" },
   { href: "/players", label: "Players" },
+  { href: "/maps", label: "Maps" },
   { href: "/studio", label: "Studio" },
   { href: "/rules", label: "Rules" },
 ] as const;

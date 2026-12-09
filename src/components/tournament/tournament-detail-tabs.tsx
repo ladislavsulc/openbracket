@@ -12,6 +12,7 @@ import {
 } from "react";
 import Link from "next/link";
 import {
+  ArrowRight,
   CalendarDays,
   ChevronDown,
   Download,
@@ -24,6 +25,7 @@ import {
   Users,
   type LucideIcon,
 } from "lucide-react";
+import { mapSlugFromName } from "@/lib/maps";
 import { playerSlugFromName } from "@/lib/types";
 import type {
   Participant,
@@ -532,31 +534,45 @@ function MapsRulesPanel({ tournament }: { tournament: TournamentRecord }) {
             {tournament.mapPool.map((map) => (
               <li
                 key={map.name}
-                className={`rounded-lg border p-4 ${
+                className={`group rounded-lg border p-4 transition-colors ${
                   map.custom
-                    ? "border-amber/50 bg-amber/5"
-                    : "border-line bg-elevated"
+                    ? "border-amber/50 bg-amber/5 hover:border-amber"
+                    : "border-line bg-elevated hover:border-pewter/60"
                 }`}
               >
-                <div className="flex items-start justify-between gap-2">
-                  <p className="font-semibold text-chalk">{map.name}</p>
-                  {map.custom && (
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-amber/40 bg-amber/10 px-2 py-px text-[10px] font-semibold text-amber">
-                      <Sparkles className="h-3 w-3" aria-hidden="true" />
-                      Custom
-                    </span>
+                <Link
+                  href={`/maps/${mapSlugFromName(map.name)}`}
+                  className="flex h-full flex-col rounded-md outline-none focus-visible:ring-2 focus-visible:ring-amber"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="font-semibold text-chalk transition-colors group-hover:text-amber">
+                      {map.name}
+                    </p>
+                    {map.custom && (
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-amber/40 bg-amber/10 px-2 py-px text-[10px] font-semibold text-amber">
+                        <Sparkles className="h-3 w-3" aria-hidden="true" />
+                        Custom
+                      </span>
+                    )}
+                  </div>
+                  {map.mode && (
+                    <p className="mt-1 font-mono text-xs text-pewter">
+                      {map.mode}
+                    </p>
                   )}
-                </div>
-                {map.mode && (
-                  <p className="mt-1 font-mono text-xs text-pewter">
-                    {map.mode}
+                  {map.note && (
+                    <p className="mt-2 text-xs leading-relaxed text-pewter">
+                      {map.note}
+                    </p>
+                  )}
+                  <p className="mt-auto inline-flex items-center gap-1 pt-3 text-xs font-medium text-meta transition-colors group-hover:text-amber">
+                    View map
+                    <ArrowRight
+                      className="h-3 w-3 transition-transform group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
                   </p>
-                )}
-                {map.note && (
-                  <p className="mt-2 text-xs leading-relaxed text-pewter">
-                    {map.note}
-                  </p>
-                )}
+                </Link>
               </li>
             ))}
           </ul>

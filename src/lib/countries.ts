@@ -293,3 +293,39 @@ export function getCountryName(code: string | null | undefined): string | null {
     return null;
   }
 }
+
+const EUROPE_CODES = new Set([
+  "AL", "AT", "BA", "BE", "BG", "BY", "CH", "CY", "CZ", "DE", "DK", "EE", "ES",
+  "EU", "FI", "FR", "GB", "GR", "HR", "HU", "IE", "IS", "IT", "LT", "LU", "LV",
+  "MD", "ME", "MK", "MT", "NL", "NO", "PL", "PT", "RO", "RS", "RU", "SE", "SI",
+  "SK", "TR", "UA", "XK",
+]);
+
+const AMERICAS_CODES = new Set([
+  "AR", "BO", "BR", "CA", "CL", "CO", "CR", "CU", "DO", "EC", "GT", "HN", "MX",
+  "NI", "PA", "PE", "PR", "PY", "SV", "US", "UY", "VE",
+]);
+
+const ASIA_CODES = new Set([
+  "BD", "CN", "HK", "ID", "IN", "JP", "KG", "KH", "KR", "KZ", "LA", "LK", "MM",
+  "MN", "MY", "NP", "PH", "PK", "SG", "TH", "TW", "UZ", "VN",
+]);
+
+const OCEANIA_CODES = new Set(["AU", "NZ"]);
+
+const MENA_AFRICA_CODES = new Set([
+  "AE", "BH", "DZ", "EG", "IL", "IQ", "IR", "JO", "KW", "LB", "MA", "OM", "QA",
+  "SA", "TN", "ZA",
+]);
+
+/** Infers a broad competitive region from a country code or name. */
+export function regionFromCountryCode(code: string | null | undefined): string {
+  const normalized = resolveCountryCode(code);
+  if (!normalized) return "International";
+  if (EUROPE_CODES.has(normalized)) return "Europe";
+  if (AMERICAS_CODES.has(normalized)) return "Americas";
+  if (ASIA_CODES.has(normalized)) return "Asia";
+  if (OCEANIA_CODES.has(normalized)) return "Oceania";
+  if (MENA_AFRICA_CODES.has(normalized)) return "MENA / Africa";
+  return "International";
+}

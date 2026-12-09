@@ -1,19 +1,62 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { SEED_TOURNAMENTS } from "@/db/seed-data";
 import { SEED_PLAYERS } from "@/db/players-data";
-import { listTournaments } from "@/db/repository";
+import { createTournament, deleteTournament, listTournaments } from "@/db/repository";
 import {
   getPlayerBySlug,
   getPlayerTournamentHistory,
   listPlayers,
   upsertPlayer,
 } from "@/db/players-repository";
-import { playerInputSchema, playerSlugFromName } from "@/lib/types";
+import { playerInputSchema, playerSlugFromName, tournamentInputSchema } from "@/lib/types";
 
 process.env.DATABASE_URL = "file::memory:";
 
 const KOE_SLUG = "king-of-europe-2027";
 const koe = SEED_TOURNAMENTS.find((t) => t.slug === KOE_SLUG);
+
+const SYNTHETIC_SLUG = "test-synthetic-entrant-cup-2027";
+const SYNTHETIC_NAME = "Synthetic Entrant Test Cup 2027";
+
+/** A tournament whose entrants exist in no seeded profile. */
+const SYNTHETIC_TOURNAMENT = tournamentInputSchema.parse({
+  slug: SYNTHETIC_SLUG,
+  name: SYNTHETIC_NAME,
+  game: "aoe2",
+  summary: "Temporary cup used to verify that non-seeded entrants resolve to profiles.",
+  organizerSlug: "king-of-europe",
+  organizers: ["Test Organizers"],
+  startDate: "2027-05-01",
+  endDate: "2027-05-02",
+  status: "upcoming",
+  participantCount: 4,
+  prizePoolUsd: 100,
+  participants: [{ id: "p1", name: "Barles", seed: "1", country: "PL" }],
+  bracket: [
+    {
+      id: "sf",
+      title: "Semi-finals",
+      matches: [
+        {
+          id: "SF-1",
+          roundId: "sf",
+          order: 0,
+          status: "pending",
+          entrantA: { label: "Barles", seed: "1", country: "PL" },
+          entrantB: { label: "Mihai06", seed: "2", country: "RO" },
+        },
+        {
+          id: "SF-2",
+          roundId: "sf",
+          order: 1,
+          status: "pending",
+          entrantA: { label: "Winner SF-1" },
+          entrantB: { label: "Loser SF-1" },
+        },
+      ],
+    },
+  ],
+});
 
 const PLACEHOLDER_ENTRANT = /^(winner|loser|tbd|high|low)\b/i;
 
@@ -205,5 +248,97 @@ describe("players repository", () => {
     const solar = await getPlayerBySlug("solar");
     const history = await getPlayerTournamentHistory(solar!);
     expect(history.map((a) => a.matches.length).reduce((sum, n) => sum + n, 0)).toBe(3);
+  });
+});
+
+describe("dynamic player resolution", () => {
+  it("resolves a non-seeded entrant of a created tournament into a full profile", async () => {
+    expect(SEED_PLAYERS.some((p) => p.slug === "barles")).toBe(false);
+    const baseline = await listPlayers();
+    expect(baseline.some((p) => ["barles", "mihai06"].includes(p.slug))).toBe(false);
+    await createTournament(SYNTHETIC_TOURNAMENT);
+
+    try {
+      const barles = await getPlayerBySlug("barles");
+      expect(barles).toMatchObject({
+        slug: "barles",
+        name: "Barles",
+        game: "aoe2",
+        country: "PL",
+        countryName: "Poland",
+        region: "Europe",
+        role: "1v1 player",
+        achievements: [],
+        links: {},
+      });
+      expect(barles?.team).toBeUndefined();
+      expect(barles?.bio).toContain("Age of Empires II");
+      expect(barles?.bio).toContain("from Poland");
+      expect(barles?.bio).toContain(SYNTHETIC_NAME);
+
+      // An entrant that only appears in a bracket resolves too, with the region derived from the country.
+      const mihai = await getPlayerBySlug("mihai06");
+      expect(mihai).toMatchObject({
+        slug: "mihai06",
+        name: "Mihai06",
+        game: "aoe2",
+        country: "RO",
+        countryName: "Romania",
+        region: "Europe",
+      });
+
+      // Placeholder bracket labels never become profiles.
+      expect(await getPlayerBySlug("winner-sf-1")).toBeNull();
+      expect(await getPlayerBySlug("loser-sf-1")).toBeNull();
+
+      const all = await listPlayers();
+      expect(all).toHaveLength(baseline.length + 2);
+      expect(all.find((p) => p.slug === "barles")).toEqual(barles);
+      expect(all.map((p) => p.name)).toEqual([...all.map((p) => p.name)].sort());
+      expect((await listPlayers({ game: "aoe2" })).map((p) => p.slug)).toContain("barles");
+      expect((await listPlayers({ region: "europe" })).map((p) => p.slug)).toEqual(
+        expect.arrayContaining(["barles", "mihai06"])
+      );
+      expect((await listPlayers({ search: "barles" })).map((p) => p.slug)).toEqual(["barles"]);
+
+      const history = await getPlayerTournamentHistory(barles!);
+      expect(history).toHaveLength(1);
+      expect(history[0].tournament.slug).toBe(SYNTHETIC_SLUG);
+      expect(history[0].tournament.name).toBe(SYNTHETIC_NAME);
+      expect(history[0].seed).toBe("1");
+      expect(history[0].region).toBeUndefined();
+      expect(history[0].confirmed).toBe(true);
+      expect(history[0].matches.map((m) => m.id)).toEqual(["SF-1"]);
+      expect(history[0].matches[0].entrantB.label).toBe("Mihai06");
+
+      const mihaiHistory = await getPlayerTournamentHistory(mihai!);
+      expect(mihaiHistory).toHaveLength(1);
+      expect(mihaiHistory[0].tournament.slug).toBe(SYNTHETIC_SLUG);
+      expect(mihaiHistory[0].seed).toBeUndefined();
+      expect(mihaiHistory[0].confirmed).toBe(false);
+      expect(mihaiHistory[0].matches.map((m) => m.id)).toEqual(["SF-1"]);
+    } finally {
+      expect(await deleteTournament(SYNTHETIC_SLUG)).toBe(true);
+    }
+
+    // The synthesized profiles disappear with the tournament, leaving the directory exactly as before.
+    expect(await getPlayerBySlug("barles")).toBeNull();
+    expect(await getPlayerBySlug("mihai06")).toBeNull();
+    const after = await listPlayers();
+    expect(after.map((p) => p.slug)).toEqual(baseline.map((p) => p.slug));
+  });
+
+  it("scopes a synthesized player's history to their game", async () => {
+    await createTournament(SYNTHETIC_TOURNAMENT);
+    try {
+      const barles = (await getPlayerBySlug("barles"))!;
+      const history = await getPlayerTournamentHistory(barles);
+      expect(history.every((a) => a.tournament.game === barles.game)).toBe(true);
+      expect(
+        await getPlayerTournamentHistory({ slug: barles.slug, name: barles.name, game: "cs2" })
+      ).toEqual([]);
+    } finally {
+      await deleteTournament(SYNTHETIC_SLUG);
+    }
   });
 });

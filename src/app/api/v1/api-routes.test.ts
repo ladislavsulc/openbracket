@@ -8,8 +8,12 @@ vi.mock("next/server", () => ({ after: afterMock }));
 
 import { SEED_PLAYERS } from "@/db/players-data";
 import { SEED_TOURNAMENTS } from "@/db/seed-data";
+import type { MapRecord } from "@/db/maps-repository";
+import { MAP_CATALOG } from "@/lib/maps";
 import { GET as getLlmsTxt } from "@/app/llms.txt/route";
 import { GET as getOpenApi } from "./openapi.json/route";
+import { GET as getMap } from "./maps/[slug]/route";
+import { GET as listMaps } from "./maps/route";
 import { GET as getPlayer } from "./players/[slug]/route";
 import { GET as listPlayers } from "./players/route";
 import { DELETE as deleteTournament, GET as getTournament, PATCH as patchTournament } from "./tournaments/[slug]/route";
@@ -28,6 +32,8 @@ function seededTournament(slug: string): (typeof SEED_TOURNAMENTS)[number] {
 }
 
 const KOE = seededTournament("king-of-europe-2027");
+const GARRISON = seededTournament("the-garrison-2026");
+const KOE_CUSTOM_MAP_NOTE = KOE.mapPool.find((map) => map.custom)?.note;
 
 const VALID_TOURNAMENT = {
   slug: TEST_SLUG,
@@ -630,6 +636,154 @@ describe("GET /api/v1/players/[slug]", () => {
       404,
       "not_found"
     );
+  });
+});
+
+describe("GET /api/v1/maps", () => {
+  it("lists every catalog and tournament map with public cache headers", async () => {
+    const response = await listMaps(request("/api/v1/maps"));
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Access-Control-Allow-Origin")).toBe("*");
+    expect(response.headers.get("Cache-Control")).toContain("public");
+
+    const payload = (await response.json()) as { count: number; maps: MapRecord[] };
+    expect(payload.count).toBe(payload.maps.length);
+    expect(payload.count).toBeGreaterThanOrEqual(MAP_CATALOG.length);
+    const slugs = payload.maps.map((map) => map.slug);
+    for (const entry of MAP_CATALOG) {
+      expect(slugs).toContain(entry.slug);
+    }
+    for (const map of payload.maps) {
+      expect(map.tournaments).toHaveLength(map.tournamentCount);
+      expect(map.tournaments.every((tournament) => tournament.game === map.game)).toBe(true);
+      expect(map.modes.length).toBeGreaterThan(0);
+      expect(map.description.length).toBeGreaterThan(0);
+    }
+    const arabia = payload.maps.find((map) => map.slug === "arabia");
+    expect(arabia?.tournaments.map((tournament) => tournament.slug).sort()).toEqual([
+      "t90-titans-league-6-platinum",
+      GARRISON.slug,
+    ]);
+  });
+
+  it("filters by ?game= and rejects unknown games with 400", async () => {
+    const response = await listMaps(request("/api/v1/maps?game=valorant"));
+    expect(response.status).toBe(200);
+    const payload = (await response.json()) as { count: number; maps: MapRecord[] };
+    expect(payload.count).toBeGreaterThan(0);
+    expect(payload.count).toBe(payload.maps.length);
+    expect(payload.maps.every((map) => map.game === "valorant")).toBe(true);
+    expect(payload.maps.map((map) => map.slug)).not.toContain("arabia");
+
+    await expectApiError(await listMaps(request("/api/v1/maps?game=chess")), 400, "validation_error");
+  });
+
+  it("searches names, categories, and modes with ?q=", async () => {
+    const byMode = (await (await listMaps(request("/api/v1/maps?q=regicide"))).json()) as {
+      maps: MapRecord[];
+    };
+    expect(byMode.maps.map((map) => map.slug)).toEqual(["fortress"]);
+
+    const byName = (await (await listMaps(request("/api/v1/maps?q=vitkov"))).json()) as {
+      maps: MapRecord[];
+    };
+    expect(byName.maps.map((map) => map.name)).toEqual(["Vítkov Ridge"]);
+
+    const combined = (await (await listMaps(request("/api/v1/maps?game=cs2&q=dust"))).json()) as {
+      maps: MapRecord[];
+    };
+    expect(combined.maps.map((map) => map.slug)).toEqual(["dust2"]);
+  });
+});
+
+describe("GET /api/v1/maps/[slug]", () => {
+  const ARABIA_PATH = "/api/v1/maps/arabia";
+
+  it("returns map JSON with its tournament appearances and Vary: Accept", async () => {
+    const response = await getMap(request(ARABIA_PATH), context({ slug: "arabia" }));
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Content-Type")).toContain("application/json");
+    expect(response.headers.get("Vary")).toBe("Accept");
+    expect(response.headers.get("Access-Control-Allow-Origin")).toBe("*");
+    expect(response.headers.get("Cache-Control")).toContain("public");
+
+    const payload = (await response.json()) as { map: MapRecord };
+    expect(payload.map.slug).toBe("arabia");
+    expect(payload.map.name).toBe("Arabia");
+    expect(payload.map.game).toBe("aoe2");
+    expect(payload.map.custom).toBe(false);
+    expect(payload.map.category).toBe("Open land");
+    expect(payload.map.tournaments.length).toBe(payload.map.tournamentCount);
+    expect(payload.map.tournaments.length).toBeGreaterThan(0);
+    expect(payload.map.tournaments.map((tournament) => tournament.slug)).toContain(GARRISON.slug);
+  });
+
+  it("resolves diacritic slugs for custom tournament maps", async () => {
+    const response = await getMap(request("/api/v1/maps/vitkov-ridge"), context({ slug: "vitkov-ridge" }));
+    expect(response.status).toBe(200);
+    const payload = (await response.json()) as { map: MapRecord };
+    expect(payload.map.name).toBe("Vítkov Ridge");
+    expect(payload.map.custom).toBe(true);
+    expect(payload.map.notes).toEqual([KOE_CUSTOM_MAP_NOTE]);
+    expect(payload.map.tournaments.map((tournament) => tournament.slug)).toEqual([KOE.slug]);
+  });
+
+  it("returns Markdown when Accept: text/markdown is sent", async () => {
+    const response = await getMap(
+      request(ARABIA_PATH, { headers: { Accept: "text/markdown" } }),
+      context({ slug: "arabia" })
+    );
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Content-Type")).toBe("text/markdown; charset=utf-8");
+    expect(response.headers.get("Content-Disposition")).toBe('inline; filename="arabia.md"');
+    expect(response.headers.get("Vary")).toBe("Accept");
+
+    const markdown = await response.text();
+    expect(markdown).toContain("# Arabia (AoE2)");
+    expect(markdown).toContain("## Summary");
+    expect(markdown).toContain("## Tournaments Featuring This Map");
+    expect(markdown).toContain(`[${GARRISON.name}](${ORIGIN}/tournaments/${GARRISON.slug}#maps-rules)`);
+    expect(markdown).toContain(`${ORIGIN}/maps/arabia`);
+    expect(markdown).toContain(`${ORIGIN}/api/v1/maps/arabia`);
+    expect(markdown).not.toContain("## Tournament Notes");
+  });
+
+  it("returns Markdown when ?format=markdown is passed", async () => {
+    const response = await getMap(
+      request("/api/v1/maps/vitkov-ridge?format=markdown"),
+      context({ slug: "vitkov-ridge" })
+    );
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Content-Type")).toBe("text/markdown; charset=utf-8");
+    expect(response.headers.get("Content-Disposition")).toBe('inline; filename="vitkov-ridge.md"');
+
+    const markdown = await response.text();
+    expect(markdown).toContain("# Vítkov Ridge (AoE2)");
+    expect(markdown).toContain("## Tournament Notes");
+    expect(markdown).toContain(`- ${KOE_CUSTOM_MAP_NOTE}`);
+    expect(markdown).toContain(`[${KOE.name}](${ORIGIN}/tournaments/${KOE.slug}#maps-rules)`);
+  });
+
+  it("prefers JSON when Accept is not text/markdown", async () => {
+    const response = await getMap(
+      request(ARABIA_PATH, { headers: { Accept: "text/html,application/xhtml+xml" } }),
+      context({ slug: "arabia" })
+    );
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Content-Type")).toContain("application/json");
+  });
+
+  it("returns 404 for unknown maps in both JSON and Markdown", async () => {
+    await expectApiError(
+      await getMap(request("/api/v1/maps/does-not-exist"), context({ slug: "does-not-exist" })),
+      404,
+      "not_found"
+    );
+    const markdown = await getMap(
+      request("/api/v1/maps/does-not-exist", { headers: { Accept: "text/markdown" } }),
+      context({ slug: "does-not-exist" })
+    );
+    expect(markdown.status).toBe(404);
   });
 });
 

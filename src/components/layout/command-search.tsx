@@ -2,12 +2,14 @@
 
 import { CountryFlag } from "@/components/ui/country-flag";
 import { TierBadge } from "@/components/ui/tier-badge";
+import type { MapRecord } from "@/db/maps-repository";
 import { GAMES, GAME_LIST, type GameConfig } from "@/lib/games";
 import type { PublicTournament } from "@/lib/integrations/external-sync";
 import type { PlayerRecord } from "@/lib/types";
 import {
   AlertTriangle,
   Loader2,
+  Map as MapIcon,
   Search,
   Zap,
 } from "lucide-react";
@@ -26,6 +28,7 @@ import { createPortal } from "react-dom";
 
 const TOURNAMENT_RESULT_LIMIT = 8;
 const PLAYER_RESULT_LIMIT = 8;
+const MAP_RESULT_LIMIT = 8;
 
 const QUICK_ACTIONS = [
   { href: "/studio", label: "Create a tournament", hint: "Studio" },
@@ -40,11 +43,13 @@ type LoadStatus = "idle" | "loading" | "ready" | "error";
 interface SearchIndex {
   tournaments: PublicTournament[];
   players: PlayerRecord[];
+  maps: MapRecord[];
 }
 
 type Result =
   | { kind: "tournament"; key: string; href: string; tournament: PublicTournament }
   | { kind: "player"; key: string; href: string; player: PlayerRecord }
+  | { kind: "map"; key: string; href: string; map: MapRecord }
   | { kind: "game"; key: string; href: string; game: GameConfig }
   | { kind: "action"; key: string; href: string; label: string; hint: string };
 
@@ -124,6 +129,19 @@ function playerHaystack(player: PlayerRecord): string {
     .toLowerCase();
 }
 
+function mapHaystack(map: MapRecord): string {
+  return [
+    map.name,
+    map.slug,
+    map.category,
+    ...map.modes,
+    map.game,
+    GAMES[map.game].name,
+  ]
+    .join(" ")
+    .toLowerCase();
+}
+
 async function fetchJson<T>(url: string): Promise<T> {
   const response = await fetch(url);
   if (!response.ok) {
@@ -138,11 +156,15 @@ function loadIndex(): Promise<SearchIndex> {
     inflight = Promise.all([
       fetchJson<{ tournaments: PublicTournament[] }>("/api/v1/tournaments"),
       fetchJson<{ players: PlayerRecord[] }>("/api/v1/players"),
+      // Maps are an additive index: if that endpoint fails, tournament and
+      // player search must still work.
+      fetchJson<{ maps: MapRecord[] }>("/api/v1/maps").catch(() => null),
     ])
-      .then(([tournaments, players]) => {
+      .then(([tournaments, players, maps]) => {
         indexCache = {
           tournaments: tournaments.tournaments,
           players: players.players,
+          maps: maps?.maps ?? [],
         };
         return indexCache;
       })
@@ -195,6 +217,22 @@ function buildSections(
             key: `player:${player.slug}`,
             href: `/players/${player.slug}`,
             player,
+          })),
+        });
+      }
+
+      const maps = index.maps
+        .filter((map) => matches(mapHaystack(map), tokens))
+        .slice(0, MAP_RESULT_LIMIT);
+      if (maps.length > 0) {
+        sections.push({
+          id: `${baseId}-maps`,
+          label: "Maps",
+          items: maps.map((map) => ({
+            kind: "map",
+            key: `map:${map.slug}`,
+            href: `/maps/${map.slug}`,
+            map,
           })),
         });
       }
@@ -353,6 +391,46 @@ function ResultItem({
           </span>
           <span className="shrink-0 font-mono text-xs text-pewter">
             {GAMES[player.game].shortName}
+          </span>
+        </a>
+      );
+    }
+    case "map": {
+      const { map } = result;
+      const meta = [map.category, ...map.modes].filter(Boolean).join(" · ");
+      return (
+        <a
+          href={result.href}
+          data-active={active}
+          onClick={(event) => {
+            event.preventDefault();
+            onNavigate();
+          }}
+          onMouseMove={onHover}
+          className={className}
+        >
+          <span
+            aria-hidden="true"
+            className="flex size-7 shrink-0 items-center justify-center rounded-full border bg-elevated"
+            style={{ borderColor: GAMES[map.game].accent, color: GAMES[map.game].accent }}
+          >
+            <MapIcon className="size-3.5" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="flex min-w-0 items-center gap-1.5">
+              <span className="truncate text-sm font-medium text-chalk">
+                {map.name}
+              </span>
+              {map.custom && (
+                <span className="inline-flex shrink-0 rounded-full border border-amber/40 bg-amber/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-amber uppercase">
+                  Custom
+                </span>
+              )}
+            </span>
+            <span className="block truncate text-xs text-meta">{meta}</span>
+          </span>
+          <span className="shrink-0 font-mono text-xs text-pewter">
+            {GAMES[map.game].shortName}
           </span>
         </a>
       );
@@ -589,14 +667,14 @@ export function CommandSearch() {
                 aria-activedescendant={
                   flat[activeIndex] ? `${baseId}-${activeIndex}` : undefined
                 }
-                aria-label="Search tournaments, players and games"
+                aria-label="Search tournaments, players, maps and games"
                 value={query}
                 onChange={(event) => {
                   setQuery(event.target.value);
                   setActiveIndex(0);
                 }}
                 onKeyDown={handleInputKeyDown}
-                placeholder="Search tournaments, players, games…"
+                placeholder="Search tournaments, players, maps, games…"
                 autoComplete="off"
                 spellCheck={false}
                 className="h-14 w-full bg-transparent text-base text-chalk outline-none placeholder:text-meta"
@@ -623,7 +701,7 @@ export function CommandSearch() {
                 <div className="flex flex-col items-center gap-3 px-4 py-6 text-center">
                   <AlertTriangle className="size-5 text-crimson" aria-hidden="true" />
                   <p className="text-sm text-pewter">
-                    Couldn’t load tournaments and players.
+                    Couldn’t load the search index.
                   </p>
                   <button
                     type="button"
@@ -636,12 +714,12 @@ export function CommandSearch() {
               )}
               {status === "loading" && hasQuery && (
                 <p className="px-4 py-6 text-center text-sm text-pewter">
-                  Searching tournaments and players…
+                  Searching tournaments, players, and maps…
                 </p>
               )}
               {status === "ready" && !hasQuery && (
                 <p className="px-4 py-3 text-sm text-pewter">
-                  Type to search tournaments and players.
+                  Type to search tournaments, players, and maps.
                 </p>
               )}
               {showEmptyState && (
