@@ -582,6 +582,7 @@ export function BracketTree({
   teamSize = 1,
 }: BracketTreeProps) {
   const baseId = useId();
+  const detailsRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef(new Map<number, HTMLButtonElement>());
   const [boxes, setBoxes] = useState<Map<string, Box>>(() => new Map());
@@ -627,6 +628,9 @@ export function BracketTree({
 
   const active = hovered ?? selected;
   const activeMatch = active ? (byId.get(active.matchId) ?? null) : null;
+  useLayoutEffect(() => {
+    if (detailsRef.current) detailsRef.current.scrollTop = 0;
+  }, [activeMatch?.id]);
   const path = useMemo(
     () => buildHighlightPath(columns, active, byId, feedersOf),
     [columns, active, byId, feedersOf]
@@ -784,17 +788,20 @@ export function BracketTree({
 
   return (
     <div style={style} className="text-[var(--bt-text)]">
+      {/* Keep the draw stationary as the hint, match data and actions swap.
+          Long notes scroll inside the panel instead of moving the hovered row. */}
       <div
+        ref={detailsRef}
         role="region"
         aria-label="Match details"
         aria-live="polite"
-        className={`mb-4 ${corner(square, "rounded-xl")} border border-[color:var(--bt-border)] bg-[var(--bt-panel)] ${
-          compact ? "px-3 py-2" : "px-4 py-3"
+        className={`mb-4 grid h-32 items-center overflow-y-auto py-2 sm:h-24 lg:h-[4.5rem] ${corner(square, "rounded-xl")} border border-[color:var(--bt-border)] bg-[var(--bt-panel)] ${
+          compact ? "px-3" : "px-4"
         } ${!compact ? "sticky top-20 z-20 shadow-lg shadow-black/25" : ""}`}
       >
         {activeMatch && active ? (
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-            <div className="flex items-center gap-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm sm:gap-x-3 [overflow-wrap:anywhere]">
+            <div className="flex items-center gap-2 max-sm:-order-1">
               <span className="font-mono text-xs font-semibold text-[var(--bt-muted)] tabular-nums">
                 {activeMatch.id}
               </span>
@@ -802,7 +809,7 @@ export function BracketTree({
               {activeMatch.playAll ? <span className="text-xs">All {activeMatch.bestOf}</span> :
                 <BestOfPill bestOf={activeMatch.bestOf} square={square} />}
             </div>
-            <p className="flex flex-wrap items-center font-semibold text-[var(--bt-text)]">
+            <p className="flex flex-wrap items-center font-semibold text-[var(--bt-text)] max-sm:basis-full">
               <span className="inline-flex items-center gap-1.5">
                 {activeMatch.entrantA.country && (
                   <CountryFlag
@@ -838,7 +845,7 @@ export function BracketTree({
               </span>
             </p>
             {activeDate && (
-              <p className="flex items-center gap-1.5 font-mono text-xs text-[var(--bt-muted)] tabular-nums">
+              <p className="flex items-center gap-1.5 font-mono text-xs text-[var(--bt-muted)] tabular-nums max-sm:basis-full">
                 <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                 <time dateTime={activeMatch.scheduledAt}>
                   {utcSchedule(activeDate)} UTC
@@ -861,7 +868,7 @@ export function BracketTree({
               target={compact ? "_blank" : undefined} rel={compact ? "noreferrer" : undefined}
               href={(compact ? KOE_ORIGIN : "") + "/tournaments/" + tournamentSlug + "#results/" + activeMatch.id}>View game log →</a>}
             {nextMatch && (
-              <p className="font-mono text-xs text-[var(--bt-muted)] tabular-nums">
+              <p className="font-mono text-xs text-[var(--bt-muted)] tabular-nums max-sm:-order-1">
                 Winner advances to{" "}
                 <span className="text-[var(--bt-text)]">{nextMatch.id}</span>
               </p>
@@ -871,8 +878,8 @@ export function BracketTree({
                 target={compact ? "_blank" : undefined} rel={compact ? "noopener noreferrer" : undefined}>View team lineups</a>
             )}
             {profileLinks.length > 0 && (
-              <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-                <span className="font-mono text-[var(--bt-meta)]">
+              <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs sm:gap-x-3">
+                <span className="font-mono text-[var(--bt-meta)] max-sm:sr-only">
                   Profiles
                 </span>
                 {profileLinks.map((label) => {
@@ -880,7 +887,7 @@ export function BracketTree({
                   const path = profilePath(label, game, participant?.profileUrl);
                   const href = compact ? KOE_ORIGIN + path : path;
                   const linkClass =
-                    "inline-flex items-center gap-1 font-medium text-[var(--bt-muted)] hover:text-[var(--bt-accent-text)] hover:underline";
+                    "inline-flex items-center gap-0.5 font-medium text-[var(--bt-muted)] hover:text-[var(--bt-accent-text)] hover:underline sm:gap-1";
                   return compact ? (
                     <a
                       key={label}
@@ -912,7 +919,8 @@ export function BracketTree({
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 text-xs text-[var(--bt-muted)] hover:text-[var(--bt-text)]"
               >
-                Full details
+                <span className="sm:hidden">Details</span>
+                <span className="hidden sm:inline">Full details</span>
                 <ExternalLink className="h-3 w-3" aria-hidden="true" />
               </a>
             )}
@@ -929,7 +937,7 @@ export function BracketTree({
                 className={`ml-auto inline-flex items-center gap-1 ${corner(square, "rounded-md")} border border-[color:var(--bt-border)] px-2 py-1 text-xs text-[var(--bt-muted)] hover:bg-[var(--bt-hover)] hover:text-[var(--bt-text)]}`}
               >
                 <X className="h-3 w-3" aria-hidden="true" />
-                Clear
+                <span className="max-sm:sr-only">Clear</span>
               </button>
             )}
           </div>

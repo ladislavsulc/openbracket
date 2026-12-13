@@ -213,6 +213,30 @@ test("home separates an ongoing draw from a fresh live score and respects hidden
     await request.delete("/api/v1/tournaments/" + slug, { headers });
   }
 });
+test("embedded bracket keeps the draw still while tracing players", async ({ page }, info) => {
+  await page.goto("/embed/king-of-europe-2027?theme=koe&hideHeader=1");
+  const details = page.getByRole("region", { name: "Match details" });
+  const player = page.getByRole("button", { name: /Liereyy/ }).first();
+  await expect(player).toBeVisible();
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  const position = () => player.evaluate((el) => el.getBoundingClientRect().top + scrollY);
+  const start = await position();
+  if (info.project.name === "desktop") {
+    await player.hover();
+    await expect(details).toContainText("R16-1");
+    expect(await position()).toBe(start);
+    await page.mouse.move(0, 0);
+    await expect(details).toContainText("Hover or select");
+    expect(await position()).toBe(start);
+  }
+  await player.click();
+  await expect(details.getByRole("button", { name: "Clear selection" })).toBeVisible();
+  expect(await position()).toBe(start);
+  await details.getByRole("button", { name: "Clear selection" }).click();
+  await expect(details).toContainText("Hover or select");
+  expect(await position()).toBe(start);
+});
+
 test("group navigation finds a team member in a shareable draw and a paged roster", async ({
   page,
   request,
