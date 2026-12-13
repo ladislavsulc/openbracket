@@ -65,6 +65,7 @@ test("public changes atomically invalidate a snapshot without rereading the arch
       CREATE TABLE site_meta(key TEXT PRIMARY KEY, value TEXT NOT NULL);
       INSERT INTO tournaments VALUES ('seed','first','2026-01-01');`);
     const before = sql.prepare(buildVersionSql).get();
+    assert.deepEqual(JSON.parse(before.version), [["first:2026-01-01"], [], []]);
     assert.equal(before.revision, before.version);
     assert.equal(await currentVersion(db), before.revision);
     sql.exec("INSERT INTO site_meta VALUES ('aoe2:v1:players', 'new feed')");

@@ -1,9 +1,11 @@
 // The app stamps every tournament and player mutation. Include IDs to detect
 // deletes and replacements, and revisions because they appear on detail pages.
+// Explicit json() preserves nested arrays across D1 and SQLite 3.54+, which
+// otherwise treats the scalar subquery results as ordinary strings.
 export const versionSql = `SELECT json_array(
-  (SELECT json_group_array(slug || ':' || updated_at ORDER BY slug) FROM tournaments),
-  (SELECT json_group_array(slug || ':' || updated_at ORDER BY slug) FROM players),
-  (SELECT json_group_array(id ORDER BY id) FROM revisions)
+  json((SELECT json_group_array(slug || ':' || updated_at ORDER BY slug) FROM tournaments)),
+  json((SELECT json_group_array(slug || ':' || updated_at ORDER BY slug) FROM players)),
+  json((SELECT json_group_array(id ORDER BY id) FROM revisions))
 ) AS version`;
 
 // A single indexed lookup replaces a scan of all public tables on each read.
