@@ -1,3 +1,4 @@
+import { withPageSchema } from "@/components/structured-data";
 import { pageMetadata } from "@/lib/social";
 import type { Metadata } from "next";
 import { Trophy } from "lucide-react";
@@ -13,7 +14,7 @@ export const metadata: Metadata = pageMetadata({
   alternates: { canonical: HUB + "/ladder" },
 });
 
-export default function LadderPage() {
+function LadderPage() {
   return (
     <>
       <PageHead
@@ -51,3 +52,5 @@ export default function LadderPage() {
     </>
   );
 }
+
+export default withPageSchema(LadderPage, metadata, "CollectionPage");

@@ -1,3 +1,4 @@
+import { withPageSchema } from "@/components/structured-data";
 import { pageMetadata } from "@/lib/social";
 import { teamHistory } from "@/lib/aoe2/team-history";
 import { oldClubs, finishesByClub } from "@/lib/aoe2/team-history.server";
@@ -16,7 +17,7 @@ export const metadata: Metadata = pageMetadata({
   alternates: { canonical: HUB + "/teams" },
 });
 
-export default function Teams() {
+function Teams() {
   const records = [...teams.values()].sort((a, b) => a.name.localeCompare(b.name, "en"));
   return (
     <>
@@ -80,3 +81,5 @@ export default function Teams() {
     </>
   );
 }
+
+export default withPageSchema(Teams, metadata, "CollectionPage");

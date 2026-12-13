@@ -1,3 +1,4 @@
+import { PageSchema } from "@/components/structured-data";
 import { pageMetadata } from "@/lib/social";
 import { CurrentGame } from "@/components/runtime/current-game";
 import { GameView } from "@/components/runtime/game-view";
@@ -35,6 +36,13 @@ export default async function GameHubPage({ params }: GameHubPageProps) {
     notFound();
   }
 
-  if (process.env.OPENBRACKET_RENDER_SHELL) return <CurrentGame />;
-  return <GameView slug={slug} tournaments={await listTournaments({ game: slug })} />;
+  return (
+    <>
+      <PageSchema metadata={await generateMetadata({ params })} type="CollectionPage"
+        entity={{ "@type": "VideoGame", name: GAMES[slug].name }} />
+      {process.env.OPENBRACKET_RENDER_SHELL
+        ? <CurrentGame />
+        : <GameView slug={slug} tournaments={await listTournaments({ game: slug })} />}
+    </>
+  );
 }

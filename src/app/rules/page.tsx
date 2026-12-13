@@ -1,3 +1,4 @@
+import { withPageSchema } from "@/components/structured-data";
 import { pageMetadata } from "@/lib/social";
 import type { Metadata } from "next";
 import { BookOpen, Bot, Check, Gavel, X } from "lucide-react";
@@ -239,7 +240,7 @@ function SectionHeading({
   );
 }
 
-export default function RulesPage() {
+function RulesPage() {
   return (
     <div className="bg-[#0b0e13] text-[#f3f1ea]">
       <div className={`${CONTAINER} py-10`}>
@@ -742,3 +743,5 @@ export default function RulesPage() {
     </div>
   );
 }
+
+export default withPageSchema(RulesPage, metadata, "WebPage");

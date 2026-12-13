@@ -1,3 +1,4 @@
+import { withPageSchema } from "@/components/structured-data";
 import { pageMetadata } from "@/lib/social";
 import type { Metadata } from "next";
 import { MAP_CATALOG } from "@/lib/maps";
@@ -11,7 +12,7 @@ export const metadata: Metadata = pageMetadata({
   title: "Age of Empires II DE maps",
   alternates: { canonical: HUB + "/maps" },
 });
-export default function GameMaps() {
+function GameMaps() {
   const maps = MAP_CATALOG.filter((m) => m.game === "aoe2").sort((a, b) => a.name.localeCompare(b.name, "en"));
   return (
     <>
@@ -30,3 +31,5 @@ export default function GameMaps() {
     </>
   );
 }
+
+export default withPageSchema(GameMaps, metadata, "CollectionPage");

@@ -1,3 +1,4 @@
+import { withPageSchema } from "@/components/structured-data";
 import { pageMetadata } from "@/lib/social";
 import type { Metadata } from "next";
 import { boardPath } from "@/lib/aoe2/match-rules";
@@ -10,6 +11,8 @@ export const metadata: Metadata = pageMetadata({
   alternates: { canonical: boardPath },
 });
 
-export default function GameDraft() {
+function GameDraft() {
   return <DraftBoard />;
 }
+
+export default withPageSchema(GameDraft, metadata, "WebPage");

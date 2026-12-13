@@ -1,3 +1,4 @@
+import { withPageSchema } from "@/components/structured-data";
 import { pageMetadata } from "@/lib/social";
 import type { Metadata } from "next";
 import { patch, techSource } from "@/lib/aoe2/catalog";
@@ -12,7 +13,7 @@ export const metadata: Metadata = pageMetadata({
     "Compare the cost, production time and base statistics of two units, buildings or technologies in Age of Empires II. Select quantities and share the comparison.",
   alternates: { canonical: compareTech },
 });
-export default function Compare() {
+function Compare() {
   return (
     <div className="mx-auto max-w-4xl">
       <PageHead title="Compare items" back={[HUB + "/tech-tree", "Tech tree"]}>
@@ -22,3 +23,5 @@ export default function Compare() {
     </div>
   );
 }
+
+export default withPageSchema(Compare, metadata, "WebPage");

@@ -1,3 +1,4 @@
+import { withPageSchema } from "@/components/structured-data";
 import { pageMetadata } from "@/lib/social";
 import type { Metadata } from "next";
 import { HUB } from "@/lib/aoe2/calendar";
@@ -15,7 +16,7 @@ export const metadata: Metadata = pageMetadata({
   alternates: { canonical: HUB + "/results" },
 });
 
-export default async function Results() {
+async function Results() {
   const { archive } = await getArchive();
   const matches = matchFeed(events, players, archive);
   const checked = archive.events
@@ -38,3 +39,5 @@ export default async function Results() {
     </>
   );
 }
+
+export default withPageSchema(Results, metadata, "CollectionPage");

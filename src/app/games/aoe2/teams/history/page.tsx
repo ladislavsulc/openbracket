@@ -1,3 +1,4 @@
+import { withPageSchema } from "@/components/structured-data";
 import { pageMetadata } from "@/lib/social";
 import type { Metadata } from "next";
 import { CalendarDays } from "lucide-react";
@@ -14,7 +15,7 @@ export const metadata: Metadata = pageMetadata({
   alternates: { canonical: teamHistory },
 });
 
-export default function History() {
+function History() {
   const rows = teamEvents.map((e) => ({
     href: teamResultPath(e),
     title: teamTitle(e),
@@ -53,3 +54,5 @@ export default function History() {
     </>
   );
 }
+
+export default withPageSchema(History, metadata, "CollectionPage");

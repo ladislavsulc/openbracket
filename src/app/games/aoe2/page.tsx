@@ -1,3 +1,5 @@
+import { GAMES } from "@/lib/games";
+import { withPageSchema } from "@/components/structured-data";
 import { pageMetadata } from "@/lib/social";
 import type { Metadata } from "next";
 import { ArrowRight, Newspaper } from "lucide-react";
@@ -23,7 +25,7 @@ const maps = ["arabia", "arena", "hideout", "four-lakes", "steppe"].map((slug) =
   MAP_CATALOG.find((m) => m.slug === slug)!,
 );
 
-export default async function Overview() {
+async function Overview() {
   const local = process.env.OPENBRACKET_RENDER_SHELL ? [] : await listTournaments({ game: "aoe2" });
   const today = process.env.OPENBRACKET_RENDER_DAY || new Date().toISOString().slice(0, 10);
   const native = local.map(asNative);
@@ -74,3 +76,8 @@ export default async function Overview() {
     </OverviewTables>
   );
 }
+
+export default withPageSchema(Overview, metadata, "CollectionPage", {
+  "@type": "VideoGame",
+  name: GAMES.aoe2.name,
+});

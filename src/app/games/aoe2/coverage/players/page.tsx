@@ -1,3 +1,4 @@
+import { withPageSchema } from "@/components/structured-data";
 import { ArrowLeft } from "lucide-react";
 import { PageHead, Source } from "@/components/aoe2/elements";
 import { PlayerChecks } from "@/components/aoe2/player-checks";
@@ -14,7 +15,7 @@ export const metadata = pageMetadata({
   alternates: { canonical: HUB + "/coverage/players" },
 });
 
-export default async function PlayerRecords() {
+async function PlayerRecords() {
   const { archive } = await getArchive();
   const report = playerCoverage(players, events, archive.events);
   return (
@@ -44,3 +45,5 @@ export default async function PlayerRecords() {
     </>
   );
 }
+
+export default withPageSchema(PlayerRecords, metadata, "WebPage");

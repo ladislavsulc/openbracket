@@ -1,3 +1,4 @@
+import { withPageSchema } from "@/components/structured-data";
 import { pageMetadata } from "@/lib/social";
 import type { Metadata } from "next";
 import { HUB } from "@/lib/aoe2/calendar";
@@ -13,7 +14,7 @@ export const metadata: Metadata = pageMetadata({
   alternates: { canonical: seriesIndex },
 });
 
-export default function TournamentSeriesIndex() {
+function TournamentSeriesIndex() {
   return (
     <>
       <PageHead back={[HUB + "/tournaments", "Tournaments"]} title="Tournament series">
@@ -24,3 +25,5 @@ export default function TournamentSeriesIndex() {
     </>
   );
 }
+
+export default withPageSchema(TournamentSeriesIndex, metadata, "CollectionPage");

@@ -1,3 +1,4 @@
+import { withPageSchema } from "@/components/structured-data";
 import { pageMetadata } from "@/lib/social";
 import { teamHistory } from "@/lib/aoe2/team-history";
 import type { Metadata } from "next";
@@ -18,7 +19,7 @@ export const metadata: Metadata = pageMetadata({
   alternates: { canonical: HUB + "/tournaments" },
 });
 
-export default async function Tournaments() {
+async function Tournaments() {
   const local = process.env.OPENBRACKET_RENDER_SHELL
     ? []
     : (await listTournaments({ game: "aoe2" })).map(asNative);
@@ -59,3 +60,5 @@ export default async function Tournaments() {
     </>
   );
 }
+
+export default withPageSchema(Tournaments, metadata, "CollectionPage");

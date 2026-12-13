@@ -1,3 +1,4 @@
+import { withPageSchema } from "@/components/structured-data";
 import { pageMetadata } from "@/lib/social";
 import type { Metadata } from "next";
 import { ArrowUpRight, BookOpen, Calendar, ChartNoAxesColumn, ExternalLink, Library } from "lucide-react";
@@ -31,7 +32,7 @@ const resources = [
   { icon: Library, label: "AoE2 Tech Tree", url: "https://aoe2techtree.net/" },
 ];
 
-export default function GameUpdates() {
+function GameUpdates() {
   return (
     <>
       <PageHead
@@ -109,3 +110,5 @@ export default function GameUpdates() {
     </>
   );
 }
+
+export default withPageSchema(GameUpdates, metadata, "CollectionPage");

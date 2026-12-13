@@ -1,7 +1,7 @@
 import { GAMES } from "./games";
 import { buildProfileLinks, safeHttpUrl } from "./profile-links";
 import type { PlayerRecord, TournamentRecord } from "./types";
-import { origin, siteTitle } from "./social";
+import { origin, siteDescription, siteTitle } from "./social";
 
 export type Subject = {
   type: "Person" | "SportsEvent" | "SportsTeam" | "EventSeries" | "DefinedTerm" | "AdministrativeArea";
@@ -24,45 +24,81 @@ const sections: Record<string, string> = {
   civilizations: "Civilizations",
   "tech-tree": "Tech tree",
   maps: "Maps",
+  stats: "Statistics",
+  coverage: "Data coverage",
+};
+const creator = {
+  "@type": "Person",
+  "@id": "https://www.ladislavsulc.com/#person",
+  name: "Ladislav Šulc",
+  url: "https://www.ladislavsulc.com/",
 };
 const home = {
   "@type": "WebSite",
   "@id": origin + "/#site",
   name: "OpenBracket",
   url: origin + "/",
-  description: siteTitle,
+  description: siteDescription,
+  creator,
+  inLanguage: "en",
 };
-export function structuredPage(subject?: Subject) {
-  if (!subject) return { "@context": "https://schema.org", ...home };
-  const { path, type, name, start, end, cancelled, aliases, source, description } = subject;
-  const url = origin + path;
+function breadcrumbs(path: string, name: string) {
   const trail = [["OpenBracket", "/"]];
   const aoe = path.startsWith(game + "/");
   if (aoe) trail.push(["Age of Empires II", game]);
   const section = path.slice(aoe ? game.length : 0).split("/")[1];
-  if (section && sections[section] && (aoe || section !== "tournaments")) {
+  if (section && sections[section] && path !== (aoe ? game : "") + "/" + section && (aoe || section !== "tournaments")) {
     trail.push([sections[section], (aoe ? game : "") + "/" + section]);
   }
   if (path.includes("/tournaments/series/")) trail.push(["Tournament series", game + "/tournaments/series"]);
   trail.push([name, path]);
-  const event = type === "SportsEvent";
+  return {
+    "@type": "BreadcrumbList",
+    itemListElement: trail.map(([name, href], i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name,
+      item: origin + href,
+    })),
+  };
+}
+
+export function publicPage(path: string, name: string, type: string, description?: string) {
+  const url = origin + path;
   return {
     "@context": "https://schema.org",
-    "@type": "WebPage",
+    "@type": type,
     "@id": url + "#page",
     url,
     name,
+    description,
     inLanguage: "en",
     isPartOf: home,
-    breadcrumb: {
-      "@type": "BreadcrumbList",
-      itemListElement: trail.map(([name, href], i) => ({
-        "@type": "ListItem",
-        position: i + 1,
-        name,
-        item: origin + href,
-      })),
+    ...(path !== "/" && { breadcrumb: breadcrumbs(path, name) }),
+  };
+}
+
+export function structuredPage(subject?: Subject) {
+  if (!subject) return {
+    ...publicPage("/", siteTitle, "WebPage", siteDescription),
+    relatedLink: ["https://kingofeurope.site/", "https://draft.kingofeurope.site/"],
+    mainEntity: {
+      "@type": "WebApplication",
+      "@id": origin + "/#app",
+      name: home.name,
+      url: home.url,
+      creator,
+      description: siteDescription,
+      applicationCategory: "SportsApplication",
+      operatingSystem: "Any",
+      image: origin + "/images/social/home.jpg",
     },
+  };
+  const { path, type, name, start, end, cancelled, aliases, source, description } = subject;
+  const url = origin + path;
+  const event = type === "SportsEvent";
+  return {
+    ...publicPage(path, name, type === "Person" ? "ProfilePage" : "WebPage", description),
     mainEntity: {
       "@type": type,
       "@id": url + "#subject",
@@ -72,7 +108,7 @@ export function structuredPage(subject?: Subject) {
       ...(description && { description }),
       ...(aliases?.length && { alternateName: aliases }),
       ...(event && {
-        sport: "Esports",
+        sport: path.startsWith(game + "/") ? GAMES.aoe2.name : "Esports",
         ...(start?.length === 10 && { startDate: start }),
         ...(end?.length === 10 && { endDate: end }),
         ...(cancelled && { eventStatus: "https://schema.org/EventCancelled" }),
@@ -125,6 +161,10 @@ export function playerSubject(p: PlayerRecord): Subject {
 }
 
 // The result is inserted in a raw-text script element on both render paths.
+export function serializeSchema(data: unknown) {
+  return JSON.stringify(data).replaceAll("<", "\\u003c");
+}
+
 export function structuredText(subject?: Subject) {
-  return JSON.stringify(structuredPage(subject)).replaceAll("<", "\\u003c");
+  return serializeSchema(structuredPage(subject));
 }

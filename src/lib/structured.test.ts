@@ -1,8 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { structuredText } from "./structured";
+import { publicPage, structuredText } from "./structured";
 import { pageMetadata, origin, socialImage } from "./social";
 
 describe("Search and shared links", () => {
+  it("connects the app, site and profiles without repeating collection breadcrumbs", () => {
+    const home = JSON.parse(structuredText());
+    expect(home.mainEntity["@type"]).toBe("WebApplication");
+    expect(home.isPartOf.creator["@id"]).toBe("https://www.ladislavsulc.com/#person");
+    expect(home.mainEntity.creator).toEqual(home.isPartOf.creator);
+    const path = "/games/aoe2/players";
+    const collection = publicPage(path, "Players", "CollectionPage");
+    expect(collection.breadcrumb?.itemListElement.map((entry) => entry.item)).toEqual([
+      origin + "/", origin + "/games/aoe2", origin + path,
+    ]);
+    const profile = JSON.parse(structuredText({ type: "Person", name: "Hera", path: path + "/28" }));
+    expect(profile["@type"]).toBe("ProfilePage");
+    expect(profile.mainEntity["@type"]).toBe("Person");
+  });
   it("uses explicit names, canonical links and card artwork across the whole site", () => {
     for (const [path, card, type] of [
       ["/games/aoe2", "aoe2", "website"],

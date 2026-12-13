@@ -1,3 +1,4 @@
+import { withPageSchema } from "@/components/structured-data";
 import { pageMetadata } from "@/lib/social";
 import type { Metadata } from "next";
 import { ranked } from "@/lib/aoe2/catalog";
@@ -12,7 +13,7 @@ export const metadata: Metadata = pageMetadata({
   alternates: { canonical: HUB + "/players/compare" },
 });
 
-export default function ComparePlayers() {
+function ComparePlayers() {
   return (
     <div className="mx-auto max-w-4xl">
       <PageHead back={[HUB + "/players", "Players & rankings"]} title="Compare players">
@@ -23,3 +24,5 @@ export default function ComparePlayers() {
     </div>
   );
 }
+
+export default withPageSchema(ComparePlayers, metadata, "WebPage");

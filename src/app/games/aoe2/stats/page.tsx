@@ -1,3 +1,4 @@
+import { withPageSchema } from "@/components/structured-data";
 import { pageMetadata } from "@/lib/social";
 import type { Metadata } from "next";
 import { Award } from "lucide-react";
@@ -14,7 +15,7 @@ export const metadata: Metadata = pageMetadata({
   alternates: { canonical: statsPath },
 });
 
-export default function StatsPage() {
+function StatsPage() {
   const dropped = stats.samples.reduce((a, x) => a + x.incomplete + x.short + x.outside, 0);
   return (
     <>
@@ -61,3 +62,5 @@ export default function StatsPage() {
     </>
   );
 }
+
+export default withPageSchema(StatsPage, metadata, "CollectionPage");

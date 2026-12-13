@@ -1,3 +1,4 @@
+import { withPageSchema } from "@/components/structured-data";
 import { pageMetadata } from "@/lib/social";
 import type { Metadata } from "next";
 import { ArrowLeftRight, ListOrdered, UserPlus } from "lucide-react";
@@ -13,7 +14,7 @@ export const metadata: Metadata = pageMetadata({
   alternates: { canonical: HUB + "/players" },
 });
 
-export default function Players() {
+function Players() {
   return (
     <>
       <PageHead
@@ -52,3 +53,5 @@ export default function Players() {
     </>
   );
 }
+
+export default withPageSchema(Players, metadata, "CollectionPage");

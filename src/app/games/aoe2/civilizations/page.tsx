@@ -1,4 +1,6 @@
-import { pageMetadata } from "@/lib/social";
+import { PageSchema } from "@/components/structured-data";
+import { civPath } from "@/lib/aoe2/identity";
+import { origin, pageMetadata } from "@/lib/social";
 import type { Metadata } from "next";
 import { ArrowLeftRight } from "lucide-react";
 import { HUB } from "@/lib/aoe2/calendar";
@@ -16,6 +18,12 @@ export const metadata: Metadata = pageMetadata({
 export default function Civilizations() {
   return (
     <>
+      <PageSchema metadata={metadata} type="CollectionPage" entity={{
+        "@type": "ItemList",
+        itemListElement: civs.map((civ, index) => ({
+          "@type": "ListItem", position: index + 1, name: civ.name, url: origin + civPath(civ.name),
+        })),
+      }} />
       <PageHead
         title="Civilizations"
         actions={

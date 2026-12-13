@@ -1,3 +1,4 @@
+import { withPageSchema } from "@/components/structured-data";
 import { pageMetadata } from "@/lib/social";
 import type { Metadata } from "next";
 import tree from "@/content/aoe2/tech-tree.json";
@@ -19,7 +20,7 @@ const entries = tree.map((item) => ({
   civs: item.civilizations.map((c) => ids.get(c)!),
 }));
 
-export default function Comparison() {
+function Comparison() {
   return (
     <div className="mx-auto max-w-4xl">
       <PageHead title="Compare civilizations" back={[HUB + "/civilizations", "Civilizations"]}>
@@ -29,3 +30,5 @@ export default function Comparison() {
     </div>
   );
 }
+
+export default withPageSchema(Comparison, metadata, "WebPage");

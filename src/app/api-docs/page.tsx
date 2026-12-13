@@ -1,3 +1,4 @@
+import { PageSchema } from "@/components/structured-data";
 import { pageMetadata } from "@/lib/social";
 import type { Metadata } from "next";
 import { ApiDocsClient } from "@/components/api-docs/api-docs-client";
@@ -12,5 +13,18 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default function ApiDocsPage() {
+  return (
+    <>
+      <PageSchema metadata={metadata} type="WebPage" entity={{
+        "@type": "APIReference", headline: "OpenBracket API Documentation",
+        url: "https://openbrackets.org/api-docs",
+        isBasedOn: "https://openbrackets.org/api/v1/openapi.json",
+      }} />
+      <Documentation />
+    </>
+  );
+}
+
+function Documentation() {
   return <ApiDocsClient />;
 }

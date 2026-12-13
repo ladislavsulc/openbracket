@@ -1,3 +1,4 @@
+import { withPageSchema } from "@/components/structured-data";
 import { pageMetadata } from "@/lib/social";
 import { CurrentMaps } from "@/components/runtime/current-maps";
 import type { Metadata } from "next";
@@ -15,7 +16,9 @@ export const metadata: Metadata = pageMetadata({
   },
 });
 
-export default async function MapsPage() {
+async function MapsPage() {
   if (process.env.OPENBRACKET_RENDER_SHELL) return <CurrentMaps />;
   return <MapDirectory maps={await listMaps()} />;
 }
+
+export default withPageSchema(MapsPage, metadata, "CollectionPage");

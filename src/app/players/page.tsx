@@ -1,3 +1,4 @@
+import { withPageSchema } from "@/components/structured-data";
 import { pageMetadata } from "@/lib/social";
 import { CurrentPlayers } from "@/components/runtime/current-players";
 import { directoryData } from "@/lib/player-directory";
@@ -17,8 +18,10 @@ export const metadata: Metadata = pageMetadata({
   },
 });
 
-export default async function PlayersPage() {
+async function PlayersPage() {
   if (process.env.OPENBRACKET_RENDER_SHELL) return <CurrentPlayers />;
   const [players, tournaments] = await Promise.all([listPlayers(), listTournaments()]);
   return <PlayerDirectory {...directoryData(players, tournaments)} />;
 }
+
+export default withPageSchema(PlayersPage, metadata, "CollectionPage");

@@ -1,3 +1,4 @@
+import { withPageSchema } from "@/components/structured-data";
 import { pageMetadata } from "@/lib/social";
 import type { Metadata } from "next";
 import { asOf } from "@/lib/aoe2/catalog";
@@ -15,7 +16,7 @@ export const metadata: Metadata = pageMetadata({
   alternates: { canonical: countriesPath },
 });
 
-export default function CountryDirectory() {
+function CountryDirectory() {
   const players = countries.reduce((n, r) => n + r.entrants, 0);
   const accounts = countries.reduce((n, r) => n + r.profiles, 0);
   return (
@@ -54,3 +55,5 @@ export default function CountryDirectory() {
     </>
   );
 }
+
+export default withPageSchema(CountryDirectory, metadata, "CollectionPage");

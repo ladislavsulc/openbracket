@@ -1,3 +1,4 @@
+import { withPageSchema } from "@/components/structured-data";
 import { pageMetadata } from "@/lib/social";
 import type { Metadata } from "next";
 import { OrganizerPortal } from "@/components/studio/organizer-portal";
@@ -8,6 +9,8 @@ export const metadata: Metadata = pageMetadata({
   alternates:{canonical:"/organizers"},
 });
 
-export default function OrganizersPage() {
+function OrganizersPage() {
   return <OrganizerPortal/>;
 }
+
+export default withPageSchema(OrganizersPage, metadata, "CollectionPage");

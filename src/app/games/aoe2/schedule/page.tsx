@@ -1,3 +1,4 @@
+import { withPageSchema } from "@/components/structured-data";
 import type { Metadata } from "next";
 import { CalendarDays } from "lucide-react";
 import { PageHead } from "@/components/aoe2/elements";
@@ -14,7 +15,7 @@ export const metadata: Metadata = pageMetadata({
   alternates: { canonical: schedulePath },
 });
 
-export default function Schedule() {
+function Schedule() {
   return (
     <>
       <PageHead
@@ -42,3 +43,5 @@ export default function Schedule() {
     </>
   );
 }
+
+export default withPageSchema(Schedule, metadata, "CollectionPage");

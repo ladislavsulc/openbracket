@@ -1,3 +1,4 @@
+import { withPageSchema } from "@/components/structured-data";
 import { DateChecks } from "@/components/aoe2/date-checks";
 import { RecentNotes } from "@/components/aoe2/page-notes";
 import { pageMetadata } from "@/lib/social";
@@ -28,7 +29,7 @@ export const metadata: Metadata = pageMetadata({
   alternates: { canonical: HUB + "/coverage" },
 });
 
-export default async function Coverage() {
+async function Coverage() {
   const { archive } = await getArchive();
   const { checked, total, pairings, tables, scored, partial, latest, rosterPlayers } = competitionCoverage(
     events,
@@ -193,3 +194,5 @@ export default async function Coverage() {
     </>
   );
 }
+
+export default withPageSchema(Coverage, metadata, "WebPage");

@@ -1,3 +1,4 @@
+import { withPageSchema } from "@/components/structured-data";
 import { pageMetadata } from "@/lib/social";
 import type { Metadata } from "next";
 import { ArrowLeftRight } from "lucide-react";
@@ -14,7 +15,7 @@ export const metadata: Metadata = pageMetadata({
   title: "AoE2 DE tech tree · Units, buildings and technologies",
   alternates: { canonical: HUB + "/tech-tree" },
 });
-export default function Tree() {
+function Tree() {
   return (
     <>
       <PageHead
@@ -39,3 +40,5 @@ export default function Tree() {
     </>
   );
 }
+
+export default withPageSchema(Tree, metadata, "CollectionPage");
