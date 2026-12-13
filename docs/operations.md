@@ -94,7 +94,11 @@ pnpm test:edge
 
 ### Publish and verify
 
-For a release approved for the configured domains, deploy the **already checked build** from `edge` with `pnpm exec cf deploy`. The root shortcut `pnpm cf:deploy` rebuilds, renders and runs the asset check before publishing. Do not deploy the unwrapped OpenNext output. Avoid overlapping deployments or editing source during a build.
+The CI workflow publishes pushes to `main` after validation. Pull requests only validate. GitHub queues production runs so uploads cannot overlap. The deploy job checks the current branch head before publishing and refuses to redeploy an older commit. The GitHub `production` environment permits only the `main` branch. Keep `CLOUDFLARE_API_TOKEN` in that environment. Only the snapshot and upload steps receive it.
+
+A successful **deploy** job means the public homepage, AoE2 players, Studio, King of Europe tournament and its headerless embed returned the expected Next.js build on both domains. The verifier retries lagging URLs during propagation. A failure after upload can mean production has already changed. Check the URL errors and active Worker version before retrying. To retry a release, run **CI** on the latest `main` from GitHub Actions. To revert a code change, revert it on `main` and let CI publish the new revision.
+
+For a manual release outside an active CI run, `pnpm cf:deploy` builds, renders, checks, publishes and verifies. To publish an already checked build, run `pnpm exec cf deploy` in `edge`, then `pnpm cf:verify` at the repository root using the same build files. Do not deploy the unwrapped OpenNext output. Avoid overlapping deployments or editing source during a build.
 
 Check the active version with `pnpm exec cf workers get openbracket`. Verify both domains, then check the homepage, an existing event, a headerless embed, a player, a map, a calendar, the organizer workspace and the editor without saving production test data. Check headers using HTTP GET or HEAD. For a fresh snapshot expect `X-OpenBracket-Render: snapshot`. Other valid values include `current` for updated D1 pages, `database` for direct reads, `api` for route handlers and `editor` for the editor shell. Public files served before the Worker have no such header.
 

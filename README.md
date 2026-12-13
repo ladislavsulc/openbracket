@@ -79,7 +79,10 @@ Open a reference page and choose **Add a sourced note** to explain a game mechan
 | `pnpm cf:render` | Read the configured D1 database and render public pages through a temporary SQLite copy. |
 | `pnpm cf:check` | Check static assets, sitemap, links, calendars, markup and iframe variants without a live database. |
 | `pnpm test:edge` | After `cf:build` and `cf:render`, test the actual Worker on port 3279 with temporary local D1. |
-| `pnpm cf:deploy` | **Publishes to production.** Build, render, check assets and deploy both configured domains using `cf`. |
+| `pnpm cf:verify` | Check both production domains against the locally rendered build, including the King of Europe embed. |
+| `pnpm cf:deploy` | **Publishes to production.** Build, render, check assets, deploy and verify both domains using `cf`. |
+
+GitHub Actions deploys validated pushes to `main`. Check the **deploy** job for live verification. Pull requests only run validation. See [production releases](docs/operations.md#publish-and-verify).
 
 ### Local fixture events
 

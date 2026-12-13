@@ -36,7 +36,8 @@
     "cf:usage": "node scripts/usage.mjs",
     "cf:build": "opennextjs-cloudflare build && node scripts/build-edge-api.mjs",
     "cf:render": "NODE_ENV=production node scripts/render.mjs",
-    "cf:deploy": "pnpm cf:build && pnpm cf:render && pnpm cf:check && cd edge && cf deploy"
+    "cf:verify": "node scripts/verify-live.mjs",
+    "cf:deploy": "pnpm cf:build && pnpm cf:render && pnpm cf:check && pnpm --dir edge exec cf deploy && pnpm cf:verify"
   },
   "dependencies": {
     "@libsql/client": "^0.15.15",
