@@ -72,6 +72,22 @@ export function SiteFooter() {
             </ul>
           </nav>
         ))}
+        <div className="flex flex-wrap items-center justify-between gap-x-6 border-t border-line pt-4 text-sm text-meta md:col-span-3">
+          <p>
+            Created by{" "}
+            <a href="https://www.ladislavsulc.com/" rel="author" className="inline-flex min-h-11 items-center text-chalk underline underline-offset-4 hover:text-ice">
+              Ladislav Šulc
+            </a>
+          </p>
+          <nav aria-label="Related projects" className="flex flex-wrap gap-x-5">
+            <a href="https://kingofeurope.site/" className="inline-flex min-h-11 items-center text-chalk hover:text-ice">
+              King of Europe
+            </a>
+            <a href="https://draft.kingofeurope.site/" className="inline-flex min-h-11 items-center text-chalk hover:text-ice">
+              Draft Atlas
+            </a>
+          </nav>
+        </div>
       </div>
     </footer>
   );
