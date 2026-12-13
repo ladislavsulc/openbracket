@@ -1,18 +1,14 @@
+import { guideSteps, lobbyRows } from "../aoe2/match-rules";
+import { broadcastSchedule } from "../broadcast";
 import YAML, { Document, Scalar } from "yaml";
+import { calendarDocument, escapeIcalText, icalCategories, icalToken, pad2, toIcalUtc } from "./ical";
+export { escapeIcalText, foldIcalLine, ICAL_PRODID, icalOctetLength, toIcalUtc } from "./ical";
 import { GAMES } from "@/lib/games";
 import { TIER_FORMULA_VERSION } from "@/lib/rules/tier-calculator";
-import type {
-  BracketMatch,
-  ScheduleSlot,
-  TournamentRecord,
-} from "@/lib/types";
+import type { BracketMatch, ScheduleSlot, TournamentRecord } from "@/lib/types";
 
 export const EXPORT_SCHEMA_VERSION = 1;
-export const ICAL_PRODID = "-//OpenBracket//Esports Calendar//EN";
 export const DEFAULT_BASE_URL = "https://openbrackets.org";
-
-/** RFC 5545 §3.1: content lines longer than 75 octets must be folded. */
-const ICAL_LINE_LIMIT = 75;
 
 export interface TournamentExportOptions {
   /** ISO timestamp stamped into the export. Defaults to "now". */
@@ -36,10 +32,7 @@ function stripUndefined<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
 }
 
-function buildEnvelope(
-  tournament: TournamentRecord,
-  options: TournamentExportOptions
-): ExportEnvelope {
+function buildEnvelope(tournament: TournamentRecord, options: TournamentExportOptions): ExportEnvelope {
   const baseUrl = (options.baseUrl ?? DEFAULT_BASE_URL).replace(/\/+$/, "");
   return stripUndefined({
     openbracket: {
@@ -60,7 +53,7 @@ function buildEnvelope(
 /** Pretty-printed JSON envelope with OpenBracket schema metadata. */
 export function exportTournamentJson(
   tournament: TournamentRecord,
-  options: TournamentExportOptions = {}
+  options: TournamentExportOptions = {},
 ): string {
   return `${JSON.stringify(buildEnvelope(tournament, options), null, 2)}\n`;
 }
@@ -68,7 +61,7 @@ export function exportTournamentJson(
 /** Git-PR friendly YAML: stable key order, no line folding, header comments. */
 export function exportTournamentYaml(
   tournament: TournamentRecord,
-  options: TournamentExportOptions = {}
+  options: TournamentExportOptions = {},
 ): string {
   const header = [
     `# OpenBracket tournament export · schema v${EXPORT_SCHEMA_VERSION} · tier formula v${TIER_FORMULA_VERSION}`,
@@ -109,15 +102,16 @@ function formatUsd(value: number): string {
 
 function formatUtc(iso: string | undefined): string {
   if (!iso) return "—";
-  return iso.replace(/\.\d{3}Z$/, "Z").replace("T", " ").replace(/Z$/, " UTC");
+  return iso
+    .replace(/\.\d{3}Z$/, "Z")
+    .replace("T", " ")
+    .replace(/Z$/, " UTC");
 }
 
 function scoreLabel(match: BracketMatch): string {
   const a = match.entrantA.score;
   const b = match.entrantB.score;
-  return a === null || a === undefined || b === null || b === undefined
-    ? "–"
-    : `${a}–${b}`;
+  return a === null || a === undefined || b === null || b === undefined ? "–" : `${a}–${b}`;
 }
 
 function entrantLabel(match: BracketMatch, side: "A" | "B"): string {
@@ -129,7 +123,7 @@ function entrantLabel(match: BracketMatch, side: "A" | "B"): string {
 /** Agent-readable Markdown dossier with YAML frontmatter. */
 export function exportTournamentMarkdown(
   tournament: TournamentRecord,
-  options: TournamentExportOptions = {}
+  options: TournamentExportOptions = {},
 ): string {
   const t = tournament;
   const gameLabel = GAMES[t.game]?.name ?? t.game;
@@ -156,6 +150,14 @@ export function exportTournamentMarkdown(
   push(`location: ${quote(t.location)}`);
   push(`prizePoolUsd: ${t.prizePoolUsd}`);
   push(`participantCount: ${t.participantCount}`);
+  if (t.teamSize) push(`teamSize: ${t.teamSize}`);
+  if (t.registration) {
+    push("registration:");
+    push(`  mode: ${quote(t.registration.mode)}`);
+    push(`  deadline: ${quote(t.registration.deadline)}`);
+    if (t.registration.instructions) push(`  instructions: ${quote(t.registration.instructions)}`);
+    if (t.registration.mode === "external") push(`  url: ${quote(t.registration.url)}`);
+  }
   push(`topRankedCount: ${t.topRankedCount}`);
   push(`organizerSlug: ${quote(t.organizerSlug)}`);
   push("organizers:");
@@ -185,9 +187,11 @@ export function exportTournamentMarkdown(
   push(`| Location | ${cell(t.location)}${t.isLan ? " · LAN" : ""} |`);
   push(`| Format | ${cell(humanize(t.format))} · ${cell(humanize(t.qualificationModel))} |`);
   push(
-    `| Prize pool | ${formatUsd(t.prizePoolUsd)}${t.crowdfundingEnabled && t.crowdfundingGoalUsd ? ` (crowdfunding goal ${formatUsd(t.crowdfundingGoalUsd)})` : ""} |`
+    `| Prize pool | ${formatUsd(t.prizePoolUsd)}${t.crowdfundingEnabled && t.crowdfundingGoalUsd ? ` (crowdfunding goal ${formatUsd(t.crowdfundingGoalUsd)})` : ""} |`,
   );
-  push(`| Participants | ${t.participantCount} (${t.participants.length} listed) · ${t.topRankedCount} top-ranked |`);
+  push(
+    `| Participants | ${t.participantCount} (${t.participants.length} listed) · ${t.topRankedCount} top-ranked |`,
+  );
   push(`| Organizers | ${cell(t.organizers.join(", "))} |`);
   if (t.casters.length > 0) push(`| Casters | ${cell(t.casters.join(", "))} |`);
   if (t.admins.length > 0) push(`| Admins | ${cell(t.admins.join(", "))} |`);
@@ -205,8 +209,20 @@ export function exportTournamentMarkdown(
     push("| --- | --- | --- | --- | --- | --- |");
     for (const participant of t.participants) {
       push(
-        `| ${cell(participant.seed)} | ${cell(participant.name)} | ${cell(participant.country)} | ${cell(participant.team)} | ${cell(participant.region)} | ${participant.confirmed ? "Yes" : "No"} |`
+        `| ${cell(participant.seed)} | ${cell(participant.name)} | ${cell(participant.country)} | ${cell(participant.team)} | ${cell(participant.region)} | ${participant.confirmed ? "Yes" : "No"} |`,
       );
+    }
+    push();
+  }
+
+  if ((t.teamSize ?? 1) > 1) {
+    push(`## ${t.teamSize}v${t.teamSize} lineups`);
+    push();
+    push("| Team | Player | Country | Role |");
+    push("| --- | --- | --- | --- |");
+    for (const team of t.participants) {
+      for (const m of team.members ?? [])
+        push(`| ${cell(team.name)} | ${cell(m.name)} | ${cell(m.country)} | ${cell(m.role || "player")} |`);
     }
     push();
   }
@@ -221,7 +237,7 @@ export function exportTournamentMarkdown(
     push("| --- | --- | --- | --- | --- |");
     t.mapPool.forEach((map, index) => {
       push(
-        `| ${index + 1} | ${cell(map.name)} | ${cell(map.mode)} | ${map.custom ? "Yes" : "—"} | ${cell(map.note)} |`
+        `| ${index + 1} | ${cell(map.name)} | ${cell(map.mode)} | ${map.custom ? "Yes" : "—"} | ${cell(map.note)} |`,
       );
     });
     push();
@@ -230,7 +246,11 @@ export function exportTournamentMarkdown(
   push("## Prize Distribution");
   push();
   if (t.prizeDistribution.length === 0) {
-    push(t.prizePoolUsd > 0 ? `_${formatUsd(t.prizePoolUsd)} prize pool; placement breakdown not published._` : "_No prize pool._");
+    push(
+      t.prizePoolUsd > 0
+        ? `_${formatUsd(t.prizePoolUsd)} prize pool; placement breakdown not published._`
+        : "_No prize pool._",
+    );
     push();
   } else {
     push("| Placement | Players | Prize (USD) | Share |");
@@ -238,24 +258,27 @@ export function exportTournamentMarkdown(
     const total = t.prizeDistribution.reduce((sum, row) => sum + row.amountUsd * row.players, 0);
     for (const row of t.prizeDistribution) {
       push(
-        `| ${cell(row.placement)} | ${row.players} | ${formatUsd(row.amountUsd * row.players)} (${formatUsd(row.amountUsd)} each) | ${row.sharePercent !== undefined ? `${row.sharePercent}%` : "—"} |`
+        `| ${cell(row.placement)} | ${row.players} | ${formatUsd(row.amountUsd * row.players)} (${formatUsd(row.amountUsd)} each) | ${row.sharePercent !== undefined ? `${row.sharePercent}%` : "—"} |`,
       );
     }
-    push(`| **Total** | ${t.prizeDistribution.reduce((sum, row) => sum + row.players, 0)} | **${formatUsd(total)}** | |`);
+    push(
+      `| **Total** | ${t.prizeDistribution.reduce((sum, row) => sum + row.players, 0)} | **${formatUsd(total)}** | |`,
+    );
     push();
   }
 
   push("## Schedule");
   push();
-  if (t.schedule.length === 0) {
+  const schedule = broadcastSchedule(t);
+  if (schedule.length === 0) {
     push(`_${t.startDate} → ${t.endDate} (no per-slot schedule published)._`);
     push();
   } else {
     push("| Day | Start (UTC) | End (UTC) | Slot | Stage | Format | Stream |");
     push("| --- | --- | --- | --- | --- | --- | --- |");
-    for (const slot of t.schedule) {
+    for (const slot of schedule) {
       push(
-        `| ${cell(slot.dayLabel)} | ${formatUtc(slot.startsAt)} | ${formatUtc(slot.endsAt)} | ${cell(slot.title)} | ${cell(slot.stage)} | ${cell(slot.bestOf)} | ${cell(slot.streamChannel)} |`
+        `| ${cell(slot.dayLabel)} | ${formatUtc(slot.startsAt)} | ${formatUtc(slot.endsAt)} | ${cell(slot.title)} | ${cell(slot.stage)} | ${cell(slot.bestOf)} | ${cell(slot.streamChannel)} |`,
       );
     }
     push();
@@ -270,20 +293,50 @@ export function exportTournamentMarkdown(
     for (const round of t.bracket) {
       push(`### ${round.title}`);
       push();
-      const formatLabel = /\bbo\d+/i.test(round.dateLabel ?? "") ? [] : [`BO${round.bestOf}`];
-      push(`_${[round.dateLabel, ...formatLabel, `${round.matches.length} match${round.matches.length === 1 ? "" : "es"}`].filter(Boolean).join(" · ")}_`);
+      const formatLabel = round.matches[0]?.playAll
+        ? ["All " + round.bestOf]
+        : /\bbo\d+/i.test(round.dateLabel ?? "")
+          ? []
+          : [`BO${round.bestOf}`];
+      push(
+        `_${[round.dateLabel, ...formatLabel, `${round.matches.length} match${round.matches.length === 1 ? "" : "es"}`].filter(Boolean).join(" · ")}_`,
+      );
       push();
       push("| # | Home | Score | Away | Status | Starts (UTC) | Next | Note |");
       push("| --- | --- | --- | --- | --- | --- | --- | --- |");
       round.matches.forEach((match, index) => {
         push(
-          `| ${index + 1} | ${entrantLabel(match, "A")} | ${scoreLabel(match)} | ${entrantLabel(match, "B")} | ${cell(match.status)} | ${formatUtc(match.scheduledAt)} | ${cell(match.nextMatchId)} | ${cell(match.note)} |`
+          `| ${index + 1} | ${entrantLabel(match, "A")} | ${scoreLabel(match)} | ${entrantLabel(match, "B")} | ${cell([match.status, match.ruling?.type].filter(Boolean).join(" · "))} | ${match.scheduledAt ? formatUtc(match.scheduledAt) : (match.playedOn ?? formatUtc(undefined))} | ${cell(match.nextMatchId)} | ${cell(match.note)} |`,
         );
       });
       push();
+      for (const match of round.matches) {
+        if (!match.games?.length) continue;
+        push(`#### ${cell(match.entrantA.label)} vs ${cell(match.entrantB.label)} · Game log`);
+        push();
+        push("| Game | Map | Side A | Side B | Winner | Duration | Video |");
+        push("| --- | --- | --- | --- | --- | --- | --- |");
+        match.games.forEach((g, i) => {
+          const time = g.seconds
+            ? Math.floor(g.seconds / 60) + ":" + String(g.seconds % 60).padStart(2, "0")
+            : "";
+          const winner = g.winner === "A" ? match.entrantA.label : match.entrantB.label;
+          push(
+            `| ${i + 1} | ${cell(g.map)} | ${cell(g.civsA.join(", "))} | ${cell(g.civsB.join(", "))} | ${cell(winner)} | ${time} | ${cell(g.vod)} |`,
+          );
+        });
+        push();
+      }
     }
   }
 
+  if (t.matchRules) {
+    push("## Lobby and draft");
+    push();
+    for (const [k, v] of lobbyRows(t.matchRules, t.teamSize)) push("- " + k + " · " + v);
+    for (const step of guideSteps(t.matchRules, t.teamSize)) push("- " + step);
+    push();
+  }
   if (t.specialRules.length > 0) {
     push("## Special Rules");
     push();
@@ -304,77 +357,6 @@ export function exportTournamentMarkdown(
 // iCalendar (RFC 5545)
 // ---------------------------------------------------------------------------
 
-// RFC 5545 §3.3.11 forbids these controls inside TEXT values (tab is allowed).
-const ICAL_FORBIDDEN_CONTROLS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
-const ICAL_TOKEN_CONTROLS = /[\u0000-\u001F\u007F]/g;
-const LINE_BREAKS = /\r\n|\r|\n/g;
-
-/** Escapes a TEXT value per RFC 5545 §3.3.11. */
-export function escapeIcalText(value: string): string {
-  return value
-    .replace(ICAL_FORBIDDEN_CONTROLS, "")
-    .replace(/\\/g, "\\\\")
-    .replace(LINE_BREAKS, "\\n")
-    .replace(/;/g, "\\;")
-    .replace(/,/g, "\\,");
-}
-
-/** Strips CR/LF and other controls from values interpolated into structured properties (UID). */
-function icalToken(value: string): string {
-  return value.replace(ICAL_TOKEN_CONTROLS, "");
-}
-
-function icalCategories(...values: string[]): string {
-  return values.map(escapeIcalText).join(",");
-}
-
-function utf8CharLength(char: string): number {
-  const codePoint = char.codePointAt(0) ?? 0;
-  if (codePoint <= 0x7f) return 1;
-  if (codePoint <= 0x7ff) return 2;
-  if (codePoint <= 0xffff) return 3;
-  return 4;
-}
-
-/** Length of a string in UTF-8 octets (the unit RFC 5545 folds on). */
-export function icalOctetLength(value: string): number {
-  let total = 0;
-  for (const char of value) total += utf8CharLength(char);
-  return total;
-}
-
-/** Folds a content line at 75 octets with a CRLF + single space continuation. */
-export function foldIcalLine(line: string, limit = ICAL_LINE_LIMIT): string {
-  if (icalOctetLength(line) <= limit) return line;
-  const segments: string[] = [];
-  let current = "";
-  let length = 0;
-  for (const char of line) {
-    const size = utf8CharLength(char);
-    if (length + size > limit) {
-      segments.push(current);
-      current = " ";
-      length = 1;
-    }
-    current += char;
-    length += size;
-  }
-  segments.push(current);
-  return segments.join("\r\n");
-}
-
-function pad2(value: number): string {
-  return String(value).padStart(2, "0");
-}
-
-/** `YYYY-MM-DDTHH:mm:ssZ` → `YYYYMMDDTHHmmssZ`. */
-export function toIcalUtc(date: Date): string {
-  return (
-    `${date.getUTCFullYear()}${pad2(date.getUTCMonth() + 1)}${pad2(date.getUTCDate())}` +
-    `T${pad2(date.getUTCHours())}${pad2(date.getUTCMinutes())}${pad2(date.getUTCSeconds())}Z`
-  );
-}
-
 function toIcalDate(iso: string): string | null {
   const match = iso.match(/^(\d{4})-(\d{2})-(\d{2})/);
   return match ? `${match[1]}${match[2]}${match[3]}` : null;
@@ -382,11 +364,7 @@ function toIcalDate(iso: string): string | null {
 
 function addOneDay(icalDate: string): string {
   const next = new Date(
-    Date.UTC(
-      Number(icalDate.slice(0, 4)),
-      Number(icalDate.slice(4, 6)) - 1,
-      Number(icalDate.slice(6, 8)) + 1
-    )
+    Date.UTC(Number(icalDate.slice(0, 4)), Number(icalDate.slice(4, 6)) - 1, Number(icalDate.slice(6, 8)) + 1),
   );
   return `${next.getUTCFullYear()}${pad2(next.getUTCMonth() + 1)}${pad2(next.getUTCDate())}`;
 }
@@ -418,9 +396,9 @@ interface TournamentEventsOptions {
   stamp: string;
 }
 
-function buildTournamentEvents(
+export function buildTournamentEvents(
   t: TournamentRecord,
-  { baseUrl, stamp }: TournamentEventsOptions
+  { baseUrl, stamp }: TournamentEventsOptions,
 ): string[] {
   const gameLabel = GAMES[t.game]?.name ?? t.game;
   const url = `${baseUrl}/tournaments/${t.slug}`;
@@ -437,15 +415,16 @@ function buildTournamentEvents(
   ].join("\n");
   const slotEvents: string[][] = [];
 
-  for (const slot of t.schedule) {
+  for (const slot of broadcastSchedule(t)) {
     const start = parseIsoInstant(slot.startsAt);
     if (!start) continue;
+    const page = slot.matchId ? url + "#results/" + encodeURIComponent(slot.matchId) : url;
     const location = t.isLan ? t.location : (streamLocation(slot) ?? t.location);
     const description = [
       headline,
       `${slot.title}${slot.stage ? ` · ${slot.stage}` : ""}${slot.bestOf ? ` · ${slot.bestOf}` : ""}`,
       `Prize pool: ${formatUsd(t.prizePoolUsd)}`,
-      url,
+      page,
     ].join("\n");
     const end = slot.endsAt ? parseIsoInstant(slot.endsAt) : null;
     const timing =
@@ -461,7 +440,7 @@ function buildTournamentEvents(
       `SUMMARY:${escapeIcalText(`${t.name} · ${slot.title}`)}`,
       `DESCRIPTION:${escapeIcalText(description)}`,
       `LOCATION:${escapeIcalText(location)}`,
-      `URL:${url}`,
+      `URL:${page}`,
       `STATUS:${status}`,
       "TRANSP:OPAQUE",
       categories,
@@ -494,52 +473,32 @@ function buildTournamentEvents(
   ].flat();
 }
 
-function buildCalendar(
-  tournaments: TournamentRecord[],
-  title: string,
-  baseUrl: string
-): string {
-  const lines: string[] = [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    `PRODID:${ICAL_PRODID}`,
-    "CALSCALE:GREGORIAN",
-    "METHOD:PUBLISH",
-    `X-WR-CALNAME:${escapeIcalText(title)}`,
-    "X-WR-TIMEZONE:UTC",
-    `X-WR-CALDESC:${escapeIcalText(`${tournaments.length} esports tournament${tournaments.length === 1 ? "" : "s"} · ${baseUrl}`)}`,
-  ];
+function buildCalendar(tournaments: TournamentRecord[], title: string, baseUrl: string): string {
+  const lines: string[] = [];
   const stamp = toIcalUtc(new Date());
   for (const tournament of tournaments) {
-    lines.push(
-      ...buildTournamentEvents(tournament, { baseUrl, stamp })
-    );
+    lines.push(...buildTournamentEvents(tournament, { baseUrl, stamp }));
   }
-  lines.push("END:VCALENDAR");
-  return `${lines.map((line) => foldIcalLine(line)).join("\r\n")}\r\n`;
+  return calendarDocument(
+    title,
+    lines,
+    `${tournaments.length} esports tournament${tournaments.length === 1 ? "" : "s"} · ${baseUrl}`,
+  );
 }
 
 /**
  * RFC 5545 calendar for one tournament: one VEVENT per schedule slot, or a
  * multi-day all-day VEVENT when no slots exist.
  */
-export function exportTournamentIcal(
-  tournament: TournamentRecord,
-  baseUrl = DEFAULT_BASE_URL
-): string {
-  return buildCalendar(
-    [tournament],
-    `${tournament.name} · OpenBracket`,
-    baseUrl.replace(/\/+$/, "")
-  );
+export function exportTournamentIcal(tournament: TournamentRecord, baseUrl = DEFAULT_BASE_URL): string {
+  return buildCalendar([tournament], `${tournament.name} · OpenBracket`, baseUrl.replace(/\/+$/, ""));
 }
 
 /** Multi-tournament subscription feed for Apple Calendar / Google Calendar. */
 export function exportCalendarIcal(
   tournaments: TournamentRecord[],
   title = "OpenBracket Esports Calendar",
-  baseUrl = DEFAULT_BASE_URL
+  baseUrl = DEFAULT_BASE_URL,
 ): string {
   return buildCalendar(tournaments, title, baseUrl.replace(/\/+$/, ""));
 }
-

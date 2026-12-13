@@ -1,7 +1,10 @@
+import { pageMetadata, siteTitle, siteDescription, origin } from "@/lib/social";
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import { preferenceKey } from "@/lib/aoe2/follow";
 import { AppChrome } from "@/components/layout/app-chrome";
 import "./globals.css";
+import "./discovery.css";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -26,14 +29,16 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
+const defaults = pageMetadata({title:siteTitle,description:siteDescription,alternates:{canonical:"/"}});
 export const metadata: Metadata = {
-  metadataBase: new URL("https://openbrackets.org"),
+  metadataBase: new URL(origin),
+  description: siteDescription,
+  openGraph: defaults.openGraph,
+  twitter: defaults.twitter,
   title: {
-    default: "OpenBracket · Open Esports Encyclopedia",
+    default: siteTitle,
     template: "%s · OpenBracket",
   },
-  description:
-    "The open-source esports encyclopedia, tournament calendar, native player profiles, and interactive bracket platform. Transparent tier rules, zero wikitext.",
   applicationName: "OpenBracket",
   icons: {
     icon: [
@@ -41,28 +46,6 @@ export const metadata: Metadata = {
       { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
     ],
     apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
-  },
-  openGraph: {
-    type: "website",
-    siteName: "OpenBracket",
-    title: "OpenBracket · The Open Esports Encyclopedia",
-    description:
-      "Multi-game tournaments, live embeddable brackets, native player profiles, deterministic tier scoring, and a free open API. Zero wikitext.",
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "OpenBracket — The open esports encyclopedia. Zero wikitext. Transparent rules.",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "OpenBracket · The Open Esports Encyclopedia",
-    description:
-      "Multi-game tournaments, live embeddable brackets, native player profiles, deterministic tier scoring, and a free open API.",
-    images: ["/og-image.png"],
   },
 };
 
@@ -74,7 +57,15 @@ export default function RootLayout({
       lang="en"
       className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}
     >
-      <body>
+      <body suppressHydrationWarning>
+        {/* Never put search terms in the markup. Cached directory pages use
+            only the presence of a query to hold back their default rows
+            until filters load. The timeout preserves the default listings
+            if the application scripts fail to start. */}
+        <script dangerouslySetInnerHTML={{__html:
+          `if(location.search){document.body.dataset.initialQuery="";setTimeout(()=>{delete document.body.dataset.initialQuery},10000)}
+           try{if(!JSON.parse(localStorage.getItem(${JSON.stringify(preferenceKey)}))?.hideScores)document.body.dataset.initialScores="show"}catch{}`
+        }}/>
         <AppChrome>{children}</AppChrome>
       </body>
     </html>

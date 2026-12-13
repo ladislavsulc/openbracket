@@ -1,12 +1,13 @@
-import { resolveCountryCode } from "@/lib/countries";
-import { PLACEHOLDER_LABEL } from "@/lib/player-stats";
+import { isTeam } from "./lineups";
+import { entrantSlug, playerKey, rankedId } from "./aoe2/identity";
+import { resolveCountryCode } from "./countries";
+import { PLACEHOLDER_LABEL } from "./player-stats";
 import {
-  playerSlugFromName,
   type BracketRound,
   type GameSlug,
   type Participant,
   type PlayerRecord,
-} from "@/lib/types";
+} from "./types";
 
 export interface EntrantMetadata {
   country?: string;
@@ -15,6 +16,7 @@ export interface EntrantMetadata {
 }
 
 type EnrichableTournament = {
+  teamSize?: number;
   game: GameSlug;
   participants: Participant[];
   bracket: BracketRound[];
@@ -29,7 +31,7 @@ function toCountryCode(value: string | undefined): string | undefined {
 
 /**
  * Builds a lookup table from player name / slug / full name -> metadata
- * preferring players in the same game before falling back to other titles.
+ * using players in the same game only.
  */
 export function buildEntrantMetadataMap(
   game: GameSlug,
@@ -61,7 +63,7 @@ export function buildEntrantMetadataMap(
       team: player.team,
       avatarUrl: player.avatarUrl,
     };
-    upsert(normalizeName(player.name), meta, false);
+    upsert(playerKey(player.name, game), meta, false);
     upsert(player.slug.toLowerCase(), meta, false);
     if (player.fullName) upsert(normalizeName(player.fullName), meta, false);
   }
@@ -91,10 +93,10 @@ export function enrichTournamentEntrants<T extends EnrichableTournament>(
   players: readonly Pick<PlayerRecord, "slug" | "name" | "fullName" | "game" | "country" | "team" | "avatarUrl">[] = [],
   extra?: ReadonlyMap<string, EntrantMetadata>
 ): T {
-  const lookup = buildEntrantMetadataMap(tournament.game, players, extra);
+  const lookup = isTeam(tournament) ? new Map<string, EntrantMetadata>() : buildEntrantMetadataMap(tournament.game, players, extra);
 
   const registerLocal = (label: string, country: string | undefined, team?: string) => {
-    const clean = normalizeName(label);
+    const clean = playerKey(label, tournament.game);
     if (!clean || PLACEHOLDER_LABEL.test(label)) return;
     const normalizedCountry = toCountryCode(country);
     if (!normalizedCountry && !team) return;
@@ -105,11 +107,16 @@ export function enrichTournamentEntrants<T extends EnrichableTournament>(
       avatarUrl: current.avatarUrl,
     };
     lookup.set(clean, merged);
-    const slug = playerSlugFromName(label);
+    const slug = entrantSlug(label, tournament.game);
     if (slug && !lookup.has(slug)) lookup.set(slug, merged);
   };
 
   for (const participant of tournament.participants) {
+    if (participant.eventOnly || tournament.game === "aoe2" && rankedId(participant.profileUrl)) {
+      // A local handle or ladder account must never inherit a professional player’s
+      // image, team, or flag because the two handles happen to match.
+      lookup.set(playerKey(participant.name, tournament.game), {});
+    }
     registerLocal(participant.name, participant.country, participant.team);
   }
   for (const round of tournament.bracket) {
@@ -121,7 +128,7 @@ export function enrichTournamentEntrants<T extends EnrichableTournament>(
 
   const resolve = (label: string): EntrantMetadata | undefined => {
     if (!label.trim() || PLACEHOLDER_LABEL.test(label)) return undefined;
-    return lookup.get(normalizeName(label)) ?? lookup.get(playerSlugFromName(label));
+    return lookup.get(playerKey(label, tournament.game)) ?? lookup.get(entrantSlug(label, tournament.game));
   };
 
   const participants = tournament.participants.map((participant) => {

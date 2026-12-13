@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import {
   ArrowRight,
   Compass,
-  Import,
+  Swords,
   SlidersHorizontal,
   Users,
 } from "lucide-react";
@@ -11,7 +10,7 @@ import {
 export const metadata: Metadata = {
   title: "Page not found",
   description:
-    "The page you are looking for does not exist on OpenBracket. Head back to the tournament explorer, player directory, studio, or Liquipedia importer.",
+    "The page you are looking for does not exist on OpenBracket. Head back to the tournament explorer, player directory, Studio or AoE2 hub.",
 };
 
 const QUICK_LINKS = [
@@ -34,10 +33,10 @@ const QUICK_LINKS = [
     icon: SlidersHorizontal,
   },
   {
-    href: "/import",
-    label: "Liquipedia Importer",
-    description: "Convert a Liquipedia page into structured data",
-    icon: Import,
+    href: "/games/aoe2",
+    label: "Age of Empires II",
+    description: "Search the competition archive, ranked ladders and game guides",
+    icon: Swords,
   },
 ] as const;
 
@@ -72,8 +71,7 @@ export default function NotFound() {
       </h1>
       <p className="mt-4 max-w-xl text-base leading-relaxed text-pewter">
         The page you&apos;re looking for doesn&apos;t exist or has moved. Check
-        the URL for typos, or jump to one of the places every bracket lives
-        under.
+        the address or try one of these sections.
       </p>
 
       <nav
@@ -81,7 +79,7 @@ export default function NotFound() {
         className="mt-10 grid w-full max-w-4xl gap-3 text-left sm:grid-cols-2"
       >
         {QUICK_LINKS.map((link) => (
-          <Link
+          <a
             key={link.href}
             href={link.href}
             className="group flex items-center gap-4 rounded-card border border-line bg-surface p-4 transition-colors hover:border-amber/60 hover:bg-elevated"
@@ -102,7 +100,7 @@ export default function NotFound() {
               className="size-4 shrink-0 text-pewter transition-transform group-hover:translate-x-0.5"
               aria-hidden="true"
             />
-          </Link>
+          </a>
         ))}
       </nav>
     </section>

@@ -422,7 +422,7 @@ export const SEED_PLAYERS: PlayerInput[] = [
     ],
     links: {
       twitch: `${TWITCH}/mr_yo_aoe`,
-      statsUrl: `${AOE_ELO}/15/Mr_Yo`,
+      statsUrl: `${AOE_ELO}/19/Yo`,
       statsLabel: "AOE-Elo rating",
     },
   },

@@ -1,17 +1,15 @@
 import type { Metadata } from "next";
 import { TournamentBuilder } from "@/components/studio/tournament-builder";
 
-export const dynamic = "force-dynamic";
-
 export const metadata: Metadata = {
   title: "Studio",
   description:
-    "Create and publish esports tournaments with OpenBracket Studio. Zero wikitext, transparent tier rules, and a revision recorded on every save.",
+    "Create an esports tournament, seed your bracket, schedule broadcasts and manage results with OpenBracket Studio.",
   alternates: {
     canonical: "/studio",
   },
 };
 
 export default function StudioCreatePage() {
-  return <TournamentBuilder mode="create" />;
+  return <TournamentBuilder />;
 }

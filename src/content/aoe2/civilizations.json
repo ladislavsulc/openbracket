@@ -1,0 +1,1610 @@
+{
+  "revision": "e56728e76b7d08301fba7b18d5f16bc8554c109a",
+  "patch": "188329",
+  "checks": [
+    "Crop Rotation",
+    "Husbandry",
+    "Blast Furnace",
+    "Plate Barding Armor",
+    "Bracer",
+    "Squires",
+    "Ring Archer Armor",
+    "Two-Man Saw",
+    "Block Printing",
+    "Redemption",
+    "Siege Engineers",
+    "Bloodlines",
+    "Parthian Tactics",
+    "Thumb Ring",
+    "Hand Cannoneer",
+    "Bombard Cannon",
+    "Knight",
+    "Paladin",
+    "Halberdier",
+    "Hussar",
+    "Arbalester",
+    "Siege Ram",
+    "Champion",
+    "Siege Onager"
+  ],
+  "rows": [
+    {
+      "name": "Armenians",
+      "focus": "Infantry and Naval",
+      "units": [
+        "Composite Bowman",
+        "Warrior Priest"
+      ],
+      "techs": [
+        "Cilician Fleet",
+        "Fereters"
+      ],
+      "available": [
+        "Husbandry",
+        "Blast Furnace",
+        "Bracer",
+        "Squires",
+        "Ring Archer Armor",
+        "Block Printing",
+        "Redemption",
+        "Bloodlines",
+        "Knight",
+        "Halberdier",
+        "Arbalester",
+        "Siege Ram",
+        "Champion"
+      ]
+    },
+    {
+      "name": "Aztecs",
+      "focus": "Infantry and Monk",
+      "units": [
+        "Jaguar Warrior"
+      ],
+      "techs": [
+        "Atlatl",
+        "Garland Wars"
+      ],
+      "available": [
+        "Crop Rotation",
+        "Blast Furnace",
+        "Bracer",
+        "Squires",
+        "Block Printing",
+        "Redemption",
+        "Siege Engineers",
+        "Arbalester",
+        "Siege Ram",
+        "Champion",
+        "Siege Onager"
+      ]
+    },
+    {
+      "name": "Bengalis",
+      "focus": "Elephant and Naval",
+      "units": [
+        "Ratha"
+      ],
+      "techs": [
+        "Paiks",
+        "Mahayana"
+      ],
+      "available": [
+        "Crop Rotation",
+        "Husbandry",
+        "Blast Furnace",
+        "Plate Barding Armor",
+        "Bracer",
+        "Squires",
+        "Ring Archer Armor",
+        "Two-Man Saw",
+        "Block Printing",
+        "Redemption",
+        "Siege Engineers",
+        "Bloodlines",
+        "Halberdier",
+        "Arbalester",
+        "Champion"
+      ]
+    },
+    {
+      "name": "Berbers",
+      "focus": "Cavalry and Naval",
+      "units": [
+        "Camel Archer",
+        "Genitour"
+      ],
+      "techs": [
+        "Kasbah",
+        "Maghrebi Camels"
+      ],
+      "available": [
+        "Crop Rotation",
+        "Husbandry",
+        "Blast Furnace",
+        "Plate Barding Armor",
+        "Bracer",
+        "Squires",
+        "Ring Archer Armor",
+        "Redemption",
+        "Siege Engineers",
+        "Bloodlines",
+        "Thumb Ring",
+        "Hand Cannoneer",
+        "Bombard Cannon",
+        "Knight",
+        "Hussar",
+        "Champion"
+      ]
+    },
+    {
+      "name": "Bohemians",
+      "focus": "Gunpowder and Monk",
+      "units": [
+        "Hussite Wagon",
+        "Houfnice"
+      ],
+      "techs": [
+        "Wagenburg Tactics",
+        "Hussite Reforms"
+      ],
+      "available": [
+        "Husbandry",
+        "Blast Furnace",
+        "Bracer",
+        "Squires",
+        "Ring Archer Armor",
+        "Two-Man Saw",
+        "Block Printing",
+        "Redemption",
+        "Siege Engineers",
+        "Hand Cannoneer",
+        "Bombard Cannon",
+        "Knight",
+        "Halberdier",
+        "Arbalester",
+        "Champion"
+      ]
+    },
+    {
+      "name": "Britons",
+      "focus": "Foot Archer",
+      "units": [
+        "Longbowman"
+      ],
+      "techs": [
+        "Yeomen",
+        "Warwolf"
+      ],
+      "available": [
+        "Husbandry",
+        "Blast Furnace",
+        "Plate Barding Armor",
+        "Bracer",
+        "Squires",
+        "Ring Archer Armor",
+        "Two-Man Saw",
+        "Block Printing",
+        "Siege Engineers",
+        "Knight",
+        "Halberdier",
+        "Arbalester",
+        "Champion"
+      ]
+    },
+    {
+      "name": "Bulgarians",
+      "focus": "Infantry and Cavalry",
+      "units": [
+        "Konnik"
+      ],
+      "techs": [
+        "Stirrups",
+        "Bagains"
+      ],
+      "available": [
+        "Crop Rotation",
+        "Husbandry",
+        "Blast Furnace",
+        "Plate Barding Armor",
+        "Bracer",
+        "Squires",
+        "Redemption",
+        "Siege Engineers",
+        "Bloodlines",
+        "Parthian Tactics",
+        "Thumb Ring",
+        "Knight",
+        "Halberdier",
+        "Hussar",
+        "Siege Ram",
+        "Siege Onager"
+      ]
+    },
+    {
+      "name": "Burgundians",
+      "focus": "Cavalry",
+      "units": [
+        "Coustillier",
+        "Flemish Militia"
+      ],
+      "techs": [
+        "Burgundian Vineyards",
+        "Flemish Revolution"
+      ],
+      "available": [
+        "Crop Rotation",
+        "Husbandry",
+        "Blast Furnace",
+        "Plate Barding Armor",
+        "Bracer",
+        "Squires",
+        "Two-Man Saw",
+        "Block Printing",
+        "Redemption",
+        "Hand Cannoneer",
+        "Bombard Cannon",
+        "Knight",
+        "Paladin",
+        "Halberdier",
+        "Hussar",
+        "Champion"
+      ]
+    },
+    {
+      "name": "Burmese",
+      "focus": "Infantry and Cavalry",
+      "units": [
+        "Arambai"
+      ],
+      "techs": [
+        "Manipur Cavalry",
+        "Howdah"
+      ],
+      "available": [
+        "Crop Rotation",
+        "Husbandry",
+        "Blast Furnace",
+        "Plate Barding Armor",
+        "Bracer",
+        "Squires",
+        "Two-Man Saw",
+        "Block Printing",
+        "Redemption",
+        "Siege Engineers",
+        "Bloodlines",
+        "Parthian Tactics",
+        "Bombard Cannon",
+        "Knight",
+        "Halberdier",
+        "Hussar",
+        "Champion"
+      ]
+    },
+    {
+      "name": "Byzantines",
+      "focus": "Defensive",
+      "units": [
+        "Cataphract"
+      ],
+      "techs": [
+        "Greek Fire",
+        "Logistica"
+      ],
+      "available": [
+        "Crop Rotation",
+        "Husbandry",
+        "Plate Barding Armor",
+        "Bracer",
+        "Squires",
+        "Ring Archer Armor",
+        "Two-Man Saw",
+        "Block Printing",
+        "Redemption",
+        "Thumb Ring",
+        "Hand Cannoneer",
+        "Bombard Cannon",
+        "Knight",
+        "Paladin",
+        "Halberdier",
+        "Hussar",
+        "Arbalester",
+        "Siege Ram",
+        "Champion"
+      ]
+    },
+    {
+      "name": "Celts",
+      "focus": "Infantry and Siege",
+      "units": [
+        "Woad Raider"
+      ],
+      "techs": [
+        "Stronghold",
+        "Furor Celtica"
+      ],
+      "available": [
+        "Husbandry",
+        "Blast Furnace",
+        "Ring Archer Armor",
+        "Siege Engineers",
+        "Knight",
+        "Paladin",
+        "Halberdier",
+        "Hussar",
+        "Siege Ram",
+        "Champion",
+        "Siege Onager"
+      ]
+    },
+    {
+      "name": "Chinese",
+      "focus": "Archer and Gunpowder",
+      "units": [
+        "Chu Ko Nu",
+        "Dragon Ship"
+      ],
+      "techs": [
+        "Great Wall",
+        "Rocketry"
+      ],
+      "available": [
+        "Husbandry",
+        "Blast Furnace",
+        "Plate Barding Armor",
+        "Bracer",
+        "Squires",
+        "Ring Archer Armor",
+        "Two-Man Saw",
+        "Block Printing",
+        "Bloodlines",
+        "Thumb Ring",
+        "Knight",
+        "Halberdier",
+        "Arbalester",
+        "Siege Ram",
+        "Champion"
+      ]
+    },
+    {
+      "name": "Cumans",
+      "focus": "Cavalry",
+      "units": [
+        "Kipchak"
+      ],
+      "techs": [
+        "Steppe Husbandry",
+        "Cuman Mercenaries"
+      ],
+      "available": [
+        "Crop Rotation",
+        "Blast Furnace",
+        "Plate Barding Armor",
+        "Squires",
+        "Ring Archer Armor",
+        "Two-Man Saw",
+        "Bloodlines",
+        "Parthian Tactics",
+        "Thumb Ring",
+        "Knight",
+        "Paladin",
+        "Halberdier",
+        "Hussar",
+        "Siege Ram",
+        "Champion",
+        "Siege Onager"
+      ]
+    },
+    {
+      "name": "Danes",
+      "focus": "Infantry and Siege",
+      "units": [
+        "Jomsviking"
+      ],
+      "techs": [
+        "Hamask",
+        "Northmen's Fury"
+      ],
+      "available": [
+        "Husbandry",
+        "Blast Furnace",
+        "Plate Barding Armor",
+        "Bracer",
+        "Squires",
+        "Ring Archer Armor",
+        "Block Printing",
+        "Redemption",
+        "Siege Engineers",
+        "Bloodlines",
+        "Thumb Ring",
+        "Knight",
+        "Halberdier",
+        "Siege Ram",
+        "Champion",
+        "Siege Onager"
+      ]
+    },
+    {
+      "name": "Dravidians",
+      "focus": "Infantry and Naval",
+      "units": [
+        "Urumi Swordsman",
+        "Thirisadai"
+      ],
+      "techs": [
+        "Medical Corps",
+        "Wootz Steel"
+      ],
+      "available": [
+        "Husbandry",
+        "Blast Furnace",
+        "Bracer",
+        "Squires",
+        "Ring Archer Armor",
+        "Two-Man Saw",
+        "Block Printing",
+        "Thumb Ring",
+        "Hand Cannoneer",
+        "Bombard Cannon",
+        "Halberdier",
+        "Arbalester",
+        "Champion",
+        "Siege Onager"
+      ]
+    },
+    {
+      "name": "Ethiopians",
+      "focus": "Archer",
+      "units": [
+        "Shotel Warrior"
+      ],
+      "techs": [
+        "Royal Heirs",
+        "Torsion Engines"
+      ],
+      "available": [
+        "Husbandry",
+        "Blast Furnace",
+        "Bracer",
+        "Squires",
+        "Ring Archer Armor",
+        "Two-Man Saw",
+        "Siege Engineers",
+        "Thumb Ring",
+        "Bombard Cannon",
+        "Knight",
+        "Halberdier",
+        "Hussar",
+        "Arbalester",
+        "Siege Ram",
+        "Siege Onager"
+      ]
+    },
+    {
+      "name": "Franks",
+      "focus": "Cavalry",
+      "units": [
+        "Throwing Axeman"
+      ],
+      "techs": [
+        "Ordonnance Companies",
+        "Chivalry"
+      ],
+      "available": [
+        "Crop Rotation",
+        "Husbandry",
+        "Blast Furnace",
+        "Plate Barding Armor",
+        "Squires",
+        "Block Printing",
+        "Siege Engineers",
+        "Hand Cannoneer",
+        "Bombard Cannon",
+        "Knight",
+        "Paladin",
+        "Halberdier",
+        "Champion"
+      ]
+    },
+    {
+      "name": "Georgians",
+      "focus": "Defensive and Cavalry",
+      "units": [
+        "Monaspa"
+      ],
+      "techs": [
+        "Svan Towers",
+        "Aznauri Cavalry"
+      ],
+      "available": [
+        "Crop Rotation",
+        "Husbandry",
+        "Blast Furnace",
+        "Plate Barding Armor",
+        "Bracer",
+        "Squires",
+        "Block Printing",
+        "Redemption",
+        "Siege Engineers",
+        "Bloodlines",
+        "Parthian Tactics",
+        "Hand Cannoneer",
+        "Knight",
+        "Halberdier",
+        "Hussar",
+        "Siege Ram",
+        "Champion",
+        "Siege Onager"
+      ]
+    },
+    {
+      "name": "Goths",
+      "focus": "Infantry",
+      "units": [
+        "Huskarl"
+      ],
+      "techs": [
+        "Anarchy",
+        "Perfusion"
+      ],
+      "available": [
+        "Crop Rotation",
+        "Husbandry",
+        "Blast Furnace",
+        "Bracer",
+        "Squires",
+        "Ring Archer Armor",
+        "Two-Man Saw",
+        "Bloodlines",
+        "Hand Cannoneer",
+        "Bombard Cannon",
+        "Knight",
+        "Halberdier",
+        "Hussar",
+        "Champion"
+      ]
+    },
+    {
+      "name": "Gurjaras",
+      "focus": "Cavalry and Camel",
+      "units": [
+        "Chakram Thrower",
+        "Shrivamsha Rider",
+        "Camel Scout"
+      ],
+      "techs": [
+        "Kshatriyas",
+        "Frontier Guards"
+      ],
+      "available": [
+        "Crop Rotation",
+        "Husbandry",
+        "Plate Barding Armor",
+        "Bracer",
+        "Redemption",
+        "Bloodlines",
+        "Thumb Ring",
+        "Hand Cannoneer",
+        "Bombard Cannon",
+        "Hussar"
+      ]
+    },
+    {
+      "name": "Hindustanis",
+      "focus": "Camel and Gunpowder",
+      "units": [
+        "Ghulam",
+        "Imperial Camel Rider"
+      ],
+      "techs": [
+        "Grand Trunk Road",
+        "Shatagni"
+      ],
+      "available": [
+        "Husbandry",
+        "Blast Furnace",
+        "Plate Barding Armor",
+        "Bracer",
+        "Squires",
+        "Ring Archer Armor",
+        "Two-Man Saw",
+        "Block Printing",
+        "Redemption",
+        "Siege Engineers",
+        "Bloodlines",
+        "Thumb Ring",
+        "Hand Cannoneer",
+        "Bombard Cannon",
+        "Hussar",
+        "Champion"
+      ]
+    },
+    {
+      "name": "Huns",
+      "focus": "Cavalry",
+      "units": [
+        "Tarkan"
+      ],
+      "techs": [
+        "Marauders",
+        "Atheism"
+      ],
+      "available": [
+        "Husbandry",
+        "Blast Furnace",
+        "Plate Barding Armor",
+        "Bracer",
+        "Squires",
+        "Two-Man Saw",
+        "Bloodlines",
+        "Parthian Tactics",
+        "Thumb Ring",
+        "Knight",
+        "Paladin",
+        "Halberdier",
+        "Hussar",
+        "Siege Ram"
+      ]
+    },
+    {
+      "name": "Incas",
+      "focus": "Infantry",
+      "units": [
+        "Kamayuk"
+      ],
+      "techs": [
+        "Andean Sling",
+        "Fabric Shields"
+      ],
+      "available": [
+        "Crop Rotation",
+        "Blast Furnace",
+        "Bracer",
+        "Squires",
+        "Ring Archer Armor",
+        "Block Printing",
+        "Redemption",
+        "Siege Engineers",
+        "Thumb Ring",
+        "Halberdier",
+        "Arbalester",
+        "Siege Ram"
+      ]
+    },
+    {
+      "name": "Italians",
+      "focus": "Archer and Naval",
+      "units": [
+        "Genoese Crossbowman",
+        "Condottiero"
+      ],
+      "techs": [
+        "Silk Road",
+        "Pirotechnia"
+      ],
+      "available": [
+        "Crop Rotation",
+        "Husbandry",
+        "Blast Furnace",
+        "Plate Barding Armor",
+        "Bracer",
+        "Squires",
+        "Ring Archer Armor",
+        "Two-Man Saw",
+        "Block Printing",
+        "Redemption",
+        "Bloodlines",
+        "Thumb Ring",
+        "Hand Cannoneer",
+        "Bombard Cannon",
+        "Knight",
+        "Hussar",
+        "Arbalester",
+        "Champion"
+      ]
+    },
+    {
+      "name": "Japanese",
+      "focus": "Infantry",
+      "units": [
+        "Samurai"
+      ],
+      "techs": [
+        "Yasama",
+        "Kataparuto"
+      ],
+      "available": [
+        "Husbandry",
+        "Blast Furnace",
+        "Bracer",
+        "Squires",
+        "Ring Archer Armor",
+        "Two-Man Saw",
+        "Block Printing",
+        "Redemption",
+        "Siege Engineers",
+        "Bloodlines",
+        "Parthian Tactics",
+        "Thumb Ring",
+        "Hand Cannoneer",
+        "Knight",
+        "Halberdier",
+        "Arbalester",
+        "Champion"
+      ]
+    },
+    {
+      "name": "Jurchens",
+      "focus": "Cavalry and Gunpowder",
+      "units": [
+        "Iron Pagoda",
+        "Grenadier"
+      ],
+      "techs": [
+        "Fortified Bastions",
+        "Thunderclap Bombs"
+      ],
+      "available": [
+        "Crop Rotation",
+        "Husbandry",
+        "Blast Furnace",
+        "Plate Barding Armor",
+        "Bracer",
+        "Squires",
+        "Ring Archer Armor",
+        "Two-Man Saw",
+        "Block Printing",
+        "Siege Engineers",
+        "Bloodlines",
+        "Bombard Cannon",
+        "Halberdier",
+        "Hussar",
+        "Siege Ram"
+      ]
+    },
+    {
+      "name": "Khitans",
+      "focus": "Infantry and Cavalry",
+      "units": [
+        "Liao Dao",
+        "Mounted Trebuchet"
+      ],
+      "techs": [
+        "Lamellar Armor",
+        "Ordo Cavalry"
+      ],
+      "available": [
+        "Husbandry",
+        "Plate Barding Armor",
+        "Bracer",
+        "Squires",
+        "Ring Archer Armor",
+        "Two-Man Saw",
+        "Siege Engineers",
+        "Parthian Tactics",
+        "Thumb Ring",
+        "Hussar",
+        "Siege Ram",
+        "Champion"
+      ]
+    },
+    {
+      "name": "Khmer",
+      "focus": "Siege and Elephant",
+      "units": [
+        "Ballista Elephant"
+      ],
+      "techs": [
+        "Tusk Swords",
+        "Double Crossbow"
+      ],
+      "available": [
+        "Crop Rotation",
+        "Husbandry",
+        "Blast Furnace",
+        "Plate Barding Armor",
+        "Bracer",
+        "Ring Archer Armor",
+        "Redemption",
+        "Siege Engineers",
+        "Bloodlines",
+        "Parthian Tactics",
+        "Hand Cannoneer",
+        "Knight",
+        "Halberdier",
+        "Hussar",
+        "Arbalester",
+        "Siege Ram"
+      ]
+    },
+    {
+      "name": "Koreans",
+      "focus": "Defensive and Naval",
+      "units": [
+        "War Wagon",
+        "Turtle Ship"
+      ],
+      "techs": [
+        "Eupseong",
+        "Shinkichon"
+      ],
+      "available": [
+        "Husbandry",
+        "Bracer",
+        "Squires",
+        "Ring Archer Armor",
+        "Two-Man Saw",
+        "Block Printing",
+        "Siege Engineers",
+        "Thumb Ring",
+        "Hand Cannoneer",
+        "Bombard Cannon",
+        "Knight",
+        "Halberdier",
+        "Hussar",
+        "Arbalester",
+        "Champion"
+      ]
+    },
+    {
+      "name": "Lithuanians",
+      "focus": "Cavalry and Monk",
+      "units": [
+        "Leitis",
+        "Winged Hussar"
+      ],
+      "techs": [
+        "Hill Forts",
+        "Tower Shields"
+      ],
+      "available": [
+        "Crop Rotation",
+        "Husbandry",
+        "Plate Barding Armor",
+        "Bracer",
+        "Squires",
+        "Ring Archer Armor",
+        "Two-Man Saw",
+        "Block Printing",
+        "Redemption",
+        "Bloodlines",
+        "Thumb Ring",
+        "Hand Cannoneer",
+        "Bombard Cannon",
+        "Knight",
+        "Paladin",
+        "Halberdier",
+        "Champion"
+      ]
+    },
+    {
+      "name": "Magyars",
+      "focus": "Cavalry",
+      "units": [
+        "Magyar Huszar"
+      ],
+      "techs": [
+        "Corvinian Army",
+        "Recurve Bow"
+      ],
+      "available": [
+        "Crop Rotation",
+        "Husbandry",
+        "Blast Furnace",
+        "Plate Barding Armor",
+        "Bracer",
+        "Ring Archer Armor",
+        "Two-Man Saw",
+        "Block Printing",
+        "Siege Engineers",
+        "Bloodlines",
+        "Parthian Tactics",
+        "Thumb Ring",
+        "Knight",
+        "Paladin",
+        "Halberdier",
+        "Hussar",
+        "Arbalester",
+        "Champion"
+      ]
+    },
+    {
+      "name": "Malay",
+      "focus": "Naval",
+      "units": [
+        "Karambit Warrior"
+      ],
+      "techs": [
+        "Thalassocracy",
+        "Forced Levy"
+      ],
+      "available": [
+        "Crop Rotation",
+        "Husbandry",
+        "Blast Furnace",
+        "Bracer",
+        "Squires",
+        "Ring Archer Armor",
+        "Block Printing",
+        "Redemption",
+        "Siege Engineers",
+        "Thumb Ring",
+        "Bombard Cannon",
+        "Knight",
+        "Halberdier",
+        "Arbalester"
+      ]
+    },
+    {
+      "name": "Malians",
+      "focus": "Infantry",
+      "units": [
+        "Gbeto"
+      ],
+      "techs": [
+        "Tigui",
+        "Farimba"
+      ],
+      "available": [
+        "Crop Rotation",
+        "Husbandry",
+        "Plate Barding Armor",
+        "Squires",
+        "Ring Archer Armor",
+        "Block Printing",
+        "Redemption",
+        "Bloodlines",
+        "Thumb Ring",
+        "Hand Cannoneer",
+        "Bombard Cannon",
+        "Knight",
+        "Arbalester",
+        "Champion",
+        "Siege Onager"
+      ]
+    },
+    {
+      "name": "Mapuche",
+      "focus": "Cavalry and Counter-Units",
+      "units": [
+        "Kona",
+        "Bolas Rider"
+      ],
+      "techs": [
+        "Malon",
+        "Butalmapu"
+      ],
+      "available": [
+        "Crop Rotation",
+        "Blast Furnace",
+        "Ring Archer Armor",
+        "Siege Engineers",
+        "Halberdier"
+      ]
+    },
+    {
+      "name": "Mayans",
+      "focus": "Archer",
+      "units": [
+        "Plumed Archer"
+      ],
+      "techs": [
+        "Hul'che Javelineers",
+        "Holcans"
+      ],
+      "available": [
+        "Crop Rotation",
+        "Blast Furnace",
+        "Bracer",
+        "Squires",
+        "Ring Archer Armor",
+        "Two-Man Saw",
+        "Block Printing",
+        "Thumb Ring",
+        "Halberdier",
+        "Arbalester",
+        "Siege Ram"
+      ]
+    },
+    {
+      "name": "Mongols",
+      "focus": "Cavalry Archer",
+      "units": [
+        "Mangudai"
+      ],
+      "techs": [
+        "Nomads",
+        "Drill"
+      ],
+      "available": [
+        "Husbandry",
+        "Blast Furnace",
+        "Bracer",
+        "Squires",
+        "Siege Engineers",
+        "Bloodlines",
+        "Parthian Tactics",
+        "Thumb Ring",
+        "Knight",
+        "Hussar",
+        "Arbalester",
+        "Siege Ram",
+        "Champion",
+        "Siege Onager"
+      ]
+    },
+    {
+      "name": "Muisca",
+      "focus": "Archer and Monk",
+      "units": [
+        "Guecha Warrior",
+        "Temple Guard"
+      ],
+      "techs": [
+        "Herbalism",
+        "Huaracas"
+      ],
+      "available": [
+        "Crop Rotation",
+        "Bracer",
+        "Squires",
+        "Two-Man Saw",
+        "Block Printing",
+        "Redemption",
+        "Siege Engineers",
+        "Thumb Ring",
+        "Arbalester",
+        "Siege Onager"
+      ]
+    },
+    {
+      "name": "Persians",
+      "focus": "Cavalry",
+      "units": [
+        "War Elephant",
+        "Savar"
+      ],
+      "techs": [
+        "Kamandaran",
+        "Citadels"
+      ],
+      "available": [
+        "Crop Rotation",
+        "Husbandry",
+        "Blast Furnace",
+        "Plate Barding Armor",
+        "Squires",
+        "Ring Archer Armor",
+        "Two-Man Saw",
+        "Block Printing",
+        "Bloodlines",
+        "Parthian Tactics",
+        "Thumb Ring",
+        "Hand Cannoneer",
+        "Bombard Cannon",
+        "Knight",
+        "Halberdier",
+        "Hussar",
+        "Siege Ram"
+      ]
+    },
+    {
+      "name": "Poles",
+      "focus": "Cavalry",
+      "units": [
+        "Obuch",
+        "Winged Hussar"
+      ],
+      "techs": [
+        "Szlachta Privileges",
+        "Lechitic Legacy"
+      ],
+      "available": [
+        "Crop Rotation",
+        "Husbandry",
+        "Blast Furnace",
+        "Bracer",
+        "Squires",
+        "Block Printing",
+        "Redemption",
+        "Siege Engineers",
+        "Bloodlines",
+        "Thumb Ring",
+        "Bombard Cannon",
+        "Knight",
+        "Arbalester",
+        "Siege Ram",
+        "Champion"
+      ]
+    },
+    {
+      "name": "Portuguese",
+      "focus": "Naval and Gunpowder",
+      "units": [
+        "Organ Gun",
+        "Caravel"
+      ],
+      "techs": [
+        "Circumnavigation",
+        "Arquebus"
+      ],
+      "available": [
+        "Crop Rotation",
+        "Husbandry",
+        "Blast Furnace",
+        "Plate Barding Armor",
+        "Bracer",
+        "Ring Archer Armor",
+        "Two-Man Saw",
+        "Block Printing",
+        "Siege Engineers",
+        "Bloodlines",
+        "Thumb Ring",
+        "Hand Cannoneer",
+        "Bombard Cannon",
+        "Knight",
+        "Halberdier",
+        "Arbalester",
+        "Champion"
+      ]
+    },
+    {
+      "name": "Romans",
+      "focus": "Infantry and Cavalry",
+      "units": [
+        "Centurion",
+        "Legionary"
+      ],
+      "techs": [
+        "Ballistas",
+        "Comitatenses"
+      ],
+      "available": [
+        "Crop Rotation",
+        "Husbandry",
+        "Blast Furnace",
+        "Plate Barding Armor",
+        "Squires",
+        "Ring Archer Armor",
+        "Block Printing",
+        "Redemption",
+        "Siege Engineers",
+        "Bloodlines",
+        "Knight",
+        "Halberdier",
+        "Siege Ram"
+      ]
+    },
+    {
+      "name": "Saracens",
+      "focus": "Camel and Naval",
+      "units": [
+        "Mameluke"
+      ],
+      "techs": [
+        "Bimaristan",
+        "Counterweights"
+      ],
+      "available": [
+        "Husbandry",
+        "Blast Furnace",
+        "Plate Barding Armor",
+        "Bracer",
+        "Squires",
+        "Ring Archer Armor",
+        "Two-Man Saw",
+        "Block Printing",
+        "Redemption",
+        "Siege Engineers",
+        "Bloodlines",
+        "Parthian Tactics",
+        "Thumb Ring",
+        "Hand Cannoneer",
+        "Bombard Cannon",
+        "Knight",
+        "Hussar",
+        "Arbalester",
+        "Siege Ram",
+        "Champion",
+        "Siege Onager"
+      ]
+    },
+    {
+      "name": "Saxons",
+      "focus": "Infantry and Defensive",
+      "units": [
+        "Hearth Troop"
+      ],
+      "techs": [
+        "Clerical Recruitment",
+        "Shield Wall"
+      ],
+      "available": [
+        "Crop Rotation",
+        "Husbandry",
+        "Bracer",
+        "Squires",
+        "Ring Archer Armor",
+        "Two-Man Saw",
+        "Block Printing",
+        "Redemption",
+        "Siege Engineers",
+        "Bloodlines",
+        "Thumb Ring",
+        "Knight",
+        "Halberdier",
+        "Hussar",
+        "Arbalester",
+        "Siege Ram",
+        "Champion"
+      ]
+    },
+    {
+      "name": "Shu",
+      "focus": "Archer and Siege",
+      "units": [
+        "White Feather Guard",
+        "War Chariot",
+        "Liu Bei"
+      ],
+      "techs": [
+        "Coiled Serpent Array",
+        "Bolt Magazine"
+      ],
+      "available": [
+        "Husbandry",
+        "Plate Barding Armor",
+        "Bracer",
+        "Squires",
+        "Ring Archer Armor",
+        "Two-Man Saw",
+        "Siege Engineers",
+        "Thumb Ring",
+        "Halberdier",
+        "Arbalester",
+        "Siege Ram",
+        "Champion"
+      ]
+    },
+    {
+      "name": "Sicilians",
+      "focus": "Infantry and Cavalry",
+      "units": [
+        "Serjeant"
+      ],
+      "techs": [
+        "First Crusade",
+        "Hauberk"
+      ],
+      "available": [
+        "Crop Rotation",
+        "Husbandry",
+        "Blast Furnace",
+        "Plate Barding Armor",
+        "Bracer",
+        "Squires",
+        "Siege Engineers",
+        "Bloodlines",
+        "Knight",
+        "Halberdier",
+        "Arbalester",
+        "Siege Ram",
+        "Champion",
+        "Siege Onager"
+      ]
+    },
+    {
+      "name": "Slavs",
+      "focus": "Infantry and Siege",
+      "units": [
+        "Boyar"
+      ],
+      "techs": [
+        "Detinets",
+        "Druzhina"
+      ],
+      "available": [
+        "Crop Rotation",
+        "Husbandry",
+        "Blast Furnace",
+        "Plate Barding Armor",
+        "Squires",
+        "Ring Archer Armor",
+        "Two-Man Saw",
+        "Block Printing",
+        "Redemption",
+        "Siege Engineers",
+        "Bloodlines",
+        "Knight",
+        "Halberdier",
+        "Hussar",
+        "Siege Ram",
+        "Champion",
+        "Siege Onager"
+      ]
+    },
+    {
+      "name": "Spanish",
+      "focus": "Gunpowder and Monk",
+      "units": [
+        "Conquistador",
+        "Missionary"
+      ],
+      "techs": [
+        "Inquisition",
+        "Supremacy"
+      ],
+      "available": [
+        "Husbandry",
+        "Blast Furnace",
+        "Plate Barding Armor",
+        "Bracer",
+        "Squires",
+        "Ring Archer Armor",
+        "Two-Man Saw",
+        "Block Printing",
+        "Redemption",
+        "Bloodlines",
+        "Thumb Ring",
+        "Hand Cannoneer",
+        "Bombard Cannon",
+        "Knight",
+        "Paladin",
+        "Halberdier",
+        "Hussar",
+        "Siege Ram",
+        "Champion"
+      ]
+    },
+    {
+      "name": "Tatars",
+      "focus": "Cavalry Archer",
+      "units": [
+        "Keshik",
+        "Flaming Camel"
+      ],
+      "techs": [
+        "Silk Armor",
+        "Timurid Siegecraft"
+      ],
+      "available": [
+        "Crop Rotation",
+        "Husbandry",
+        "Blast Furnace",
+        "Plate Barding Armor",
+        "Bracer",
+        "Squires",
+        "Ring Archer Armor",
+        "Block Printing",
+        "Siege Engineers",
+        "Bloodlines",
+        "Parthian Tactics",
+        "Thumb Ring",
+        "Hand Cannoneer",
+        "Knight",
+        "Halberdier",
+        "Hussar",
+        "Siege Ram"
+      ]
+    },
+    {
+      "name": "Teutons",
+      "focus": "Infantry and Defensive",
+      "units": [
+        "Teutonic Knight"
+      ],
+      "techs": [
+        "Ironclad",
+        "Crenellations"
+      ],
+      "available": [
+        "Crop Rotation",
+        "Blast Furnace",
+        "Plate Barding Armor",
+        "Squires",
+        "Ring Archer Armor",
+        "Two-Man Saw",
+        "Block Printing",
+        "Redemption",
+        "Siege Engineers",
+        "Bloodlines",
+        "Hand Cannoneer",
+        "Bombard Cannon",
+        "Knight",
+        "Paladin",
+        "Halberdier",
+        "Champion",
+        "Siege Onager"
+      ]
+    },
+    {
+      "name": "Tupi",
+      "focus": "Archer and Infantry",
+      "units": [
+        "Blackwood Archer",
+        "Ibirapema Warrior"
+      ],
+      "techs": [
+        "Caciques",
+        "Curare"
+      ],
+      "available": [
+        "Bracer",
+        "Squires",
+        "Ring Archer Armor",
+        "Two-Man Saw",
+        "Redemption",
+        "Halberdier",
+        "Arbalester",
+        "Siege Ram"
+      ]
+    },
+    {
+      "name": "Turks",
+      "focus": "Gunpowder",
+      "units": [
+        "Janissary"
+      ],
+      "techs": [
+        "Sipahi",
+        "Artillery"
+      ],
+      "available": [
+        "Husbandry",
+        "Blast Furnace",
+        "Plate Barding Armor",
+        "Bracer",
+        "Squires",
+        "Ring Archer Armor",
+        "Two-Man Saw",
+        "Redemption",
+        "Bloodlines",
+        "Parthian Tactics",
+        "Thumb Ring",
+        "Hand Cannoneer",
+        "Bombard Cannon",
+        "Knight",
+        "Hussar",
+        "Siege Ram",
+        "Champion"
+      ]
+    },
+    {
+      "name": "Varangians",
+      "focus": "Cavalry and Naval",
+      "units": [
+        "Jarl"
+      ],
+      "techs": [
+        "Vendel Legacy",
+        "Gothikon"
+      ],
+      "available": [
+        "Crop Rotation",
+        "Husbandry",
+        "Blast Furnace",
+        "Plate Barding Armor",
+        "Bracer",
+        "Squires",
+        "Ring Archer Armor",
+        "Two-Man Saw",
+        "Siege Engineers",
+        "Bloodlines",
+        "Knight",
+        "Halberdier",
+        "Hussar",
+        "Siege Ram"
+      ]
+    },
+    {
+      "name": "Vietnamese",
+      "focus": "Archer",
+      "units": [
+        "Rattan Archer",
+        "Imperial Skirmisher"
+      ],
+      "techs": [
+        "Chatras",
+        "Paper Money"
+      ],
+      "available": [
+        "Crop Rotation",
+        "Husbandry",
+        "Plate Barding Armor",
+        "Bracer",
+        "Squires",
+        "Ring Archer Armor",
+        "Two-Man Saw",
+        "Block Printing",
+        "Siege Engineers",
+        "Bloodlines",
+        "Thumb Ring",
+        "Bombard Cannon",
+        "Knight",
+        "Halberdier",
+        "Arbalester",
+        "Champion"
+      ]
+    },
+    {
+      "name": "Vikings",
+      "focus": "Infantry and Naval",
+      "units": [
+        "Berserk"
+      ],
+      "techs": [
+        "Chieftains",
+        "Bogsveigar"
+      ],
+      "available": [
+        "Crop Rotation",
+        "Blast Furnace",
+        "Bracer",
+        "Squires",
+        "Ring Archer Armor",
+        "Two-Man Saw",
+        "Block Printing",
+        "Siege Engineers",
+        "Knight",
+        "Arbalester",
+        "Siege Ram",
+        "Champion"
+      ]
+    },
+    {
+      "name": "Wei",
+      "focus": "Cavalry",
+      "units": [
+        "Tiger Cavalry",
+        "Xianbei Raider",
+        "Cao Cao"
+      ],
+      "techs": [
+        "Tuntian",
+        "Ming Guang Armor"
+      ],
+      "available": [
+        "Crop Rotation",
+        "Husbandry",
+        "Blast Furnace",
+        "Bracer",
+        "Squires",
+        "Ring Archer Armor",
+        "Block Printing",
+        "Bloodlines",
+        "Parthian Tactics",
+        "Thumb Ring",
+        "Halberdier",
+        "Hussar",
+        "Siege Ram"
+      ]
+    },
+    {
+      "name": "Wu",
+      "focus": "Infantry and Naval",
+      "units": [
+        "Fire Archer",
+        "Jian Swordsman",
+        "Sun Jian"
+      ],
+      "techs": [
+        "Red Cliffs Tactics",
+        "Sitting Tiger"
+      ],
+      "available": [
+        "Husbandry",
+        "Blast Furnace",
+        "Plate Barding Armor",
+        "Bracer",
+        "Squires",
+        "Two-Man Saw",
+        "Redemption",
+        "Bloodlines",
+        "Halberdier",
+        "Hussar",
+        "Arbalester",
+        "Champion"
+      ]
+    }
+  ]
+}

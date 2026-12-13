@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 
 const GITHUB_URL = "https://github.com/ladislavsulc/openbracket";
@@ -7,15 +6,17 @@ const FOOTER_COLUMNS = [
   {
     title: "Platform",
     links: [
+      { href: "/games/aoe2", label: "Age of Empires II" },
       { href: "/rules", label: "Tier & Visibility Rules" },
       { href: "/players", label: "Player Directory" },
       { href: "/import", label: "Import Tournaments" },
-      { href: "/organizers", label: "Organizer Directory" },
+      { href: "/organizers#directory", label: "Organizer directory" },
     ],
   },
   {
     title: "Open Data",
     links: [
+      { href: "/games/aoe2/coverage", label: "Data sources & coverage" },
       { href: "/api-docs", label: "API Reference" },
       { href: "/llms.txt", label: "llms.txt" },
       { href: "/api/v1/calendar.ics", label: "Calendar (.ics)" },
@@ -33,11 +34,10 @@ export function SiteFooter() {
             OpenBracket
           </p>
           <p className="mt-2 max-w-xs text-sm leading-relaxed text-meta">
-            An open-source esports encyclopedia with transparent, deterministic
-            tier rules. No wikitext, no editorial gatekeeping.
+            An open esports encyclopedia. Find a tournament, explore a player’s record or run your own bracket.
           </p>
           <ul className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-meta">
-            <li>MIT License · Open Source</li>
+            <li>Code licensed under MIT</li>
             <li aria-hidden="true">·</li>
             <li>
               <a
@@ -61,12 +61,12 @@ export function SiteFooter() {
             <ul className="mt-3 space-y-2">
               {column.links.map((link) => (
                 <li key={link.href}>
-                  <Link
+                  <a
                     href={link.href}
                     className="text-sm text-meta transition-colors hover:text-chalk"
                   >
                     {link.label}
-                  </Link>
+                  </a>
                 </li>
               ))}
             </ul>

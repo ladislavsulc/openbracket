@@ -1,5 +1,5 @@
-import { GAMES } from "@/lib/games";
-import type { GameConfig } from "@/lib/games";
+import { GAMES } from "../games";
+import type { GameConfig } from "../games";
 import type {
   QualificationModel,
   Tier,

@@ -1,3 +1,4 @@
+import { playerKey } from "./aoe2/identity";
 import type { PlayerTournamentAppearance } from "@/db/players-repository";
 import type {
   BracketMatch,
@@ -39,9 +40,13 @@ export interface ProfileMatch {
   roundTitle: string;
   status: BracketMatch["status"];
   bestOf: number;
+  playAll?:boolean;
+  ruling?:BracketMatch["ruling"];
   scheduledAt: string | null;
   dateKey: string;
   opponent: string;
+  rankedProfile?: number;
+  eventOnly?: true;
   opponentCountry?: string;
   opponentSlug: string | null;
   playerScore: number | null;
@@ -151,7 +156,7 @@ export interface PlayerProfileStats {
   roster: Roster;
 }
 
-export const PLACEHOLDER_LABEL = /^(winner|loser|tbd|to be determined|high|low)\b/i;
+export const PLACEHOLDER_LABEL = /^(bye|winner|loser|tbd|to be determined|high|low)\b/i;
 
 const STATUS_RANK: Record<TournamentStatus, number> = {
   live: 0,
@@ -176,10 +181,10 @@ function escapeRegExp(value: string): string {
 }
 
 /** True when the bracket label is the player's handle or full name (optionally decorated, e.g. "Hera (Team Vitality)"). */
-export function isPlayerLabel(label: string, player: Pick<PlayerRecord, "name" | "fullName">): boolean {
-  const value = normalizeName(label);
+export function isPlayerLabel(label: string, player: Pick<PlayerRecord, "name" | "fullName"> & Partial<Pick<PlayerRecord, "game">>): boolean {
+  const value = playerKey(label, player.game);
   return [player.name, player.fullName ?? ""].some((name) => {
-    const normalized = normalizeName(name);
+    const normalized = playerKey(name, player.game);
     if (!normalized) return false;
     return new RegExp(`(^|[^a-z0-9])${escapeRegExp(normalized)}([^a-z0-9]|$)`, "i").test(value);
   });
@@ -211,11 +216,11 @@ export function ordinal(value: number): string {
 /** Which side of the match the player occupies, or null when they are not in it. */
 export function resolvePlayerSide(
   match: BracketMatch,
-  player: Pick<PlayerRecord, "name" | "fullName">
+  player: Pick<PlayerRecord, "name" | "fullName"> & Partial<Pick<PlayerRecord, "game">>
 ): "A" | "B" | null {
   const exact = [match.entrantA.label, match.entrantB.label].map((label) => {
-    const value = normalizeName(label);
-    return [player.name, player.fullName ?? ""].some((name) => normalizeName(name) === value);
+    const value = playerKey(label, player.game);
+    return [player.name, player.fullName ?? ""].some((name) => playerKey(name, player.game) === value);
   });
   if (exact[0] && !exact[1]) return "A";
   if (exact[1] && !exact[0]) return "B";
@@ -256,7 +261,7 @@ function placementFor(roundIndex: number, rounds: TournamentLike["bracket"], fie
  */
 export function inferTournamentPlacement(
   tournament: TournamentLike,
-  player: Pick<PlayerRecord, "name" | "fullName">
+  player: Pick<PlayerRecord, "name" | "fullName"> & Partial<Pick<PlayerRecord, "game">>
 ): Placement | null {
   if (tournament.status !== "completed") return null;
   const rounds = tournament.bracket;
@@ -266,7 +271,7 @@ export function inferTournamentPlacement(
       if (match.status !== "completed") continue;
       const side = resolvePlayerSide(match, player);
       if (!side) continue;
-      const key = match.scheduledAt ?? tournament.endDate;
+      const key = match.playedOn ?? match.scheduledAt ?? tournament.endDate;
       if (
         !latest ||
         roundIndex > latest.roundIndex ||
@@ -277,8 +282,26 @@ export function inferTournamentPlacement(
     }
   }
   if (!latest) return null;
-  const won = resolveOutcome(latest.match, latest.side === "B") === "win";
+  const outcome = resolveOutcome(latest.match, latest.side === "B");
+  if (outcome === null) return null;
+  const won = outcome === "win";
   const round = rounds[latest.roundIndex];
+  if (latest.match.playAll || [latest.match.entrantA.label,latest.match.entrantB.label].includes("BYE") ||
+      round.stage && ["league","group","swiss","upper"].includes(round.stage)) return null;
+  if (round.stage === "lower") {
+    // Every remaining loss in the lower bracket eliminates one more player.
+    if (won) return null;
+    const remaining = rounds.slice(latest.roundIndex+1).filter(r => r.stage === "lower")
+      .flatMap(r => r.matches).filter(m => ![m.entrantA.label,m.entrantB.label].includes("BYE")).length;
+    const count = round.matches.filter(m => ![m.entrantA.label,m.entrantB.label].includes("BYE")).length;
+    const low = 3 + remaining, high = Math.min(tournament.participantCount,low + count - 1);
+    if (low > high) return null;
+    return { rank:low,label:low === high ? ordinal(low) : ordinal(low) + "–" + ordinal(high),medal:low === 3 ? "bronze" : null };
+  }
+  // Standalone source results do not describe an elimination tree. A last
+  // listed match is only a final when it is explicitly identified as one.
+  if (!round.stage && (latest.match.playedOn || /^E\d+-/.test(latest.match.id)) &&
+      !/^(?:grand |grand-|the |playoffs? (?:- )?)?final(?:s|e)?(?: reset| match)?$/i.test(round.title.trim())) return null;
   const isDecidingMatch = latest.roundIndex === rounds.length - 1 && round?.matches.length === 1;
   if (won) {
     return isDecidingMatch ? { rank: 1, label: ordinal(1), medal: "gold" } : null;
@@ -316,11 +339,12 @@ export function inferPrizeEarnedUsd(
 
 function listMatches(
   appearance: PlayerTournamentAppearance,
-  player: Pick<PlayerRecord, "name" | "fullName">,
+  player: Pick<PlayerRecord, "name" | "fullName"> & Partial<Pick<PlayerRecord, "game">>,
   lookupOpponent: (label: string) => PlayerRecord | undefined
 ): ProfileMatch[] {
   const { tournament } = appearance;
   return appearance.matches
+    .filter((match) => ![match.entrantA, match.entrantB].some(entrant => entrant.label === "BYE"))
     .filter((match) => match.status !== "pending" || Boolean(match.scheduledAt))
     .map((match) => {
       const side = resolvePlayerSide(match, player);
@@ -329,7 +353,11 @@ function listMatches(
       const theirs = playerIsB ? match.entrantA : match.entrantB;
       const round = tournament.bracket.find((entry) => entry.id === match.roundId);
       const label = roundLabel(match.roundId);
-      const opponentRecord = PLACEHOLDER_LABEL.test(theirs.label)
+      const opponentKey = playerKey(theirs.label, player.game);
+      const rankedProfile = appearance.rankedProfiles && Object.hasOwn(appearance.rankedProfiles, opponentKey)
+        ? appearance.rankedProfiles[opponentKey] : undefined;
+      const eventOnly=appearance.eventOnlyNames?.includes(opponentKey);
+      const opponentRecord = eventOnly || rankedProfile || PLACEHOLDER_LABEL.test(theirs.label)
         ? undefined
         : lookupOpponent(theirs.label);
       return {
@@ -345,9 +373,12 @@ function listMatches(
         roundTitle: round?.title ?? label,
         status: match.status,
         bestOf: match.bestOf,
+        playAll:match.playAll, ruling:match.ruling,
         scheduledAt: match.scheduledAt ?? null,
-        dateKey: match.scheduledAt ?? tournament.startDate,
+        dateKey: match.playedOn ?? match.scheduledAt ?? tournament.startDate,
         opponent: theirs.label,
+        ...(rankedProfile ? { rankedProfile } : {}),
+        ...(eventOnly && {eventOnly:true as const}),
         opponentCountry: theirs.country ?? opponentRecord?.country,
         opponentSlug: opponentRecord?.slug ?? null,
         playerScore: mine.score ?? null,
@@ -386,11 +417,12 @@ export function computePlayerProfileStats(
 ): PlayerProfileStats {
   const directory = new Map<string, PlayerRecord>();
   for (const entry of allPlayers) {
-    directory.set(normalizeName(entry.name), entry);
+    if (entry.game !== player.game) continue;
+    directory.set(playerKey(entry.name, player.game), entry);
     if (entry.fullName) directory.set(normalizeName(entry.fullName), entry);
   }
   const lookupOpponent = (label: string): PlayerRecord | undefined =>
-    directory.get(normalizeName(label));
+    directory.get(playerKey(label, player.game));
 
   const ordered = [...appearances].sort(compareAppearances);
   const results: TournamentResult[] = ordered.map((appearance) => {
@@ -476,8 +508,8 @@ export function computePlayerProfileStats(
 
   const headToHeadMap = new Map<string, HeadToHeadEntry>();
   for (const match of completed) {
-    if (!match.outcome) continue;
-    const key = normalizeName(match.opponent);
+    if (!match.outcome || match.eventOnly) continue;
+    const key = match.rankedProfile ? "de:" + match.rankedProfile : playerKey(match.opponent, player.game);
     const entry = headToHeadMap.get(key) ?? {
       opponent: match.opponent,
       opponentCountry: match.opponentCountry,

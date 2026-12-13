@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import Link from "next/link";
 import { ArrowLeft, RotateCcw, TriangleAlert } from "lucide-react";
 
 export default function Error({
@@ -65,13 +64,13 @@ export default function Error({
             <RotateCcw className="size-4" aria-hidden="true" />
             Try again
           </button>
-          <Link
+          <a
             href="/"
             className="inline-flex items-center gap-2 rounded-md border border-line bg-surface px-5 py-2.5 text-sm font-semibold text-chalk transition-colors hover:border-pewter/60 hover:bg-elevated"
           >
             <ArrowLeft className="size-4" aria-hidden="true" />
             Back to Explore
-          </Link>
+          </a>
         </div>
       </div>
     </section>

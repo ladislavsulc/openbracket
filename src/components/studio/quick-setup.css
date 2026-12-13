@@ -1,0 +1,165 @@
+.st-dialog.st-wide:has(.st-quick) {
+  width: min(990px, 100% - 32px);
+  background: #10151e;
+}
+.st-dialog.st-wide .st-dialog-body:has(> .st-quick) {
+  --quick-gutter: 22px;
+  padding: var(--quick-gutter);
+}
+.st-quick {
+  display: grid;
+  grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+.st-quick-pair,
+.st-quick-dates {
+  display: grid;
+  align-items: start;
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.st-quick-dates {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.st-quick-radios {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+.st-quick-radios label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 7px;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.35;
+  border: 1px solid #354153;
+  border-radius: 8px;
+  text-align: center;
+  cursor: pointer;
+  background: #161d28;
+}
+.st-quick-radios label:has(:checked) {
+  background: #eeb64210;
+  color: var(--amber);
+  border-color: var(--amber);
+}
+.st-quick-radios label:focus-within {
+  outline: 2px solid var(--ice);
+  outline-offset: 3px;
+}
+.st-quick-summary {
+  background: #131b26;
+  border: 1px solid #303d4e;
+  border-radius: 12px;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.st-quick-art {
+  padding: 50px 16px 16px;
+  background:
+    linear-gradient(180deg, #0f161d00, #0c131dbf 39%, #0c131de8 80%),
+    url("/images/aoe2/valley.webp") 83% center/cover;
+  border-bottom: 1px solid #303d4e;
+  font-size: 13px;
+}
+.st-dialog .st-quick-art h3 {
+  font-size: 25px;
+  line-height: 1.12;
+  font-weight: 720;
+  margin-block: 7px;
+}
+.st-quick-art p {
+  line-height: 1.55;
+}
+.st-quick-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid #354153;
+  padding: 12px 22px;
+  background: #10151efa;
+  position: sticky;
+  bottom: -1px;
+  margin: 4px calc(-1 * var(--quick-gutter)) calc(-1 * var(--quick-gutter));
+  z-index: 12;
+}
+.st-quick-footer button {
+  flex-shrink: 0;
+}
+@media (max-width: 900px) {
+  .st-quick {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .st-dialog.st-wide:has(.st-quick) {
+    width: min(620px, 100% - 24px);
+  }
+  .st-quick-art {
+    padding-top: 72px;
+  }
+}
+@media (max-width: 640px) {
+  .st-dialog.st-wide .st-dialog-body:has(> .st-quick) {
+    --quick-gutter: 14px;
+  }
+  .st-quick-pair,
+  .st-quick-dates {
+    gap: 10px;
+  }
+  .st-quick-dates {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .st-quick-dates > :last-child {
+    grid-column: 1/-1;
+  }
+  .st-quick .st-field > label {
+    font-size: 13px;
+  }
+  .st-quick-radios label {
+    flex-direction: column;
+    padding: 8px 3px;
+    font-size: 12px;
+  }
+  .st-quick input[type="time"],
+  .st-quick input[type="date"],
+  .st-quick input[type="datetime-local"] {
+    padding-inline: 7px;
+  }
+  .st-quick-footer {
+    margin-top: 0;
+    padding: 10px 14px;
+    gap: 9px;
+  }
+  .st-quick-footer > span {
+    font-size: 11px;
+    line-height: 1.4;
+  }
+  .st-quick-footer > span svg {
+    display: none;
+  }
+  .st-quick-footer button {
+    min-height: 44px;
+    padding-inline: 10px;
+  }
+}
+@media (370px < width <= 460px) {
+  /* Reserve the longer side for the format and the chosen map pool. */
+  .st-quick-format {
+    grid-template-columns: minmax(0, 1fr) 27vw;
+  }
+  .st-quick-pool {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+  }
+}
+@media (max-width: 370px) {
+  .st-quick-pair,
+  .st-quick-dates {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/social";
 import type { Metadata } from "next";
 import { BookOpen, Bot, Check, Gavel, X } from "lucide-react";
 import {
@@ -33,14 +34,14 @@ import {
 import { TIERS } from "@/lib/types";
 import type { Tier, VisibilityPlacement } from "@/lib/types";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Rules, Tier Formula & Transparency Sandbox",
   description:
     "Every OpenBracket tier and homepage placement rule, published in plain English with a live sandbox. Deterministic formula v2026.1: no secret debates, no exceptions.",
   alternates: {
     canonical: "/rules",
   },
-};
+});
 
 const CONTAINER = "mx-auto w-full max-w-[1380px] px-4 sm:px-6 lg:px-8";
 const PANEL = "rounded-md border border-[#263042] bg-[#121720]";

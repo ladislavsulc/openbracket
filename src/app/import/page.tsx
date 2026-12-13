@@ -1,19 +1,20 @@
+import { pageMetadata } from "@/lib/social";
 import type { Metadata } from "next";
 import { WikitextImporter } from "@/components/importer/wikitext-importer";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Import from Liquipedia",
   description:
     "Fetch a Liquipedia tournament URL or paste wikitext to convert it into a validated OpenBracket tournament with a deterministic tier, YAML, JSON and Markdown exports.",
   alternates: {
     canonical: "/import",
   },
-};
+});
 
 const STEPS = [
   {
     title: "Fetch a URL or paste source",
-    body: "Enter any liquipedia.net tournament URL or paste its wikitext — infobox, participants, maps, prize pool, bracket and broadcast crew.",
+    body: "Use tournament data you own or have permission to reuse. Include the infobox, roster and results.",
   },
   {
     title: "Review the parsed draft",
@@ -21,7 +22,7 @@ const STEPS = [
   },
   {
     title: "Publish or export",
-    body: "Publish straight to the calendar, or download clean YAML / JSON for a git-friendly pull request.",
+    body: "Fill in missing details and preview the page in Studio, or download a YAML or JSON file.",
   },
 ];
 
@@ -38,8 +39,7 @@ export default function ImportPage() {
         <p className="mt-3 leading-relaxed text-pewter">
           Paste an existing <code className="rounded-sm bg-elevated px-1.5 py-0.5 font-mono text-[13px] text-chalk">{"{{Infobox league}}"}</code>{" "}
           page. OpenBracket parses the metadata, participants, map pool, prize distribution, bracket and
-          broadcast crew into a validated draft — then publishes it with a deterministic tier. No
-          reviewer queue, no logo tribunal.
+          broadcast crew into a local draft. Review the source and verify the details before publishing.
         </p>
       </header>
 

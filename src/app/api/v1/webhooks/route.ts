@@ -1,3 +1,5 @@
+import { randomBytes } from "node:crypto";
+import { editHash } from "@/lib/studio/access";
 import { z } from "zod";
 import { createWebhook, listWebhooks } from "@/db/repository";
 import {
@@ -17,7 +19,7 @@ import { GAME_SLUGS } from "@/lib/types";
 
 const registerBodySchema = z
   .object({
-    url: z.string().trim().url(),
+    url: z.string().trim().url().max(2048),
     events: z.array(z.enum(WEBHOOK_EVENTS)).min(1).max(10),
     gameFilter: z.enum(GAME_SLUGS).nullable().optional(),
   })
@@ -51,14 +53,16 @@ export async function POST(request: Request) {
   }
 
   try {
+    const managementKey = randomBytes(32).toString("hex");
     const webhook = await createWebhook({
       url: parsed.data.url,
       events: parsed.data.events,
       gameFilter: parsed.data.gameFilter ?? null,
-    });
+    },editHash(managementKey));
+    if (!webhook) return apiError(409,"subscription_limit","The webhook delivery limit has been reached. Use the calendar or results feed instead.");
     return apiJson(
       {
-        webhook,
+        webhook, managementKey,
         signatureHeader: WEBHOOK_SIGNATURE_HEADER,
         signatureEnabled: Boolean(getWebhookSecret()),
       },

@@ -1,3 +1,4 @@
+import { utcMatchDate } from "@/lib/utc";
 import type { Medal, ProfileMatch } from "@/lib/player-stats";
 import type { TournamentStatus } from "@/lib/types";
 
@@ -23,17 +24,6 @@ const MONTH_DAY = new Intl.DateTimeFormat("en-US", {
   month: "short",
   day: "numeric",
 });
-const DATE_TIME = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "UTC",
-  weekday: "short",
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-});
-
 export const STATUS_META: Record<
   TournamentStatus,
   { label: string; className: string; live?: boolean }
@@ -82,7 +72,7 @@ function parseDate(value: string): Date | null {
 export function formatMatchDate(match: ProfileMatch): string {
   if (match.scheduledAt) {
     const date = parseDate(match.scheduledAt);
-    if (date) return `${DATE_TIME.format(date)} UTC`;
+    if (date) return utcMatchDate(date);
   }
   const date = parseDate(`${match.dateKey.slice(0, 10)}T00:00:00Z`);
   return date ? DAY_MONTH_YEAR.format(date) : match.dateKey;

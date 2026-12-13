@@ -12,7 +12,6 @@ import {
   type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
-import Link from "next/link";
 import {
   Clock,
   Columns3,
@@ -22,13 +21,18 @@ import {
   Trophy,
   X,
 } from "lucide-react";
+import { formatSeries, recordingLink } from "@/lib/series-details";
+import { utcClock, utcSchedule } from "@/lib/utc";
 import { CountryFlag } from "@/components/ui/country-flag";
 import { getCountryName } from "@/lib/countries";
 import {
-  playerSlugFromName,
+  type GameSlug,
+  type Participant,
   type BracketMatch,
   type BracketRound,
 } from "@/lib/types";
+
+import { profilePath, playerKey } from "@/lib/aoe2/identity";
 
 export type BracketTheme = "dark" | "light" | "koe";
 
@@ -38,6 +42,9 @@ export interface BracketTreeProps {
   accentColor?: string;
   compact?: boolean;
   tournamentSlug?: string;
+  game?: GameSlug;
+  participants?: readonly Participant[];
+  teamSize?: number;
 }
 
 type Side = "A" | "B";
@@ -93,7 +100,7 @@ const KOE_ORIGIN = "https://openbrackets.org";
 const LIVE_COLOR = "#e5484d";
 const SIDES: readonly Side[] = ["A", "B"];
 const TRAILING_BEST_OF = /\s*[·•-]\s*BO\s*\d+\s*$/i;
-const PLACEHOLDER_LABEL = /^(winner|loser|tbd|to be determined)\b/i;
+const PLACEHOLDER_LABEL = /^(bye|winner|loser|tbd|to be determined)\b/i;
 
 const THEME_TOKENS: Record<BracketTheme, Record<string, string>> = {
   dark: {
@@ -143,28 +150,6 @@ const THEME_TOKENS: Record<BracketTheme, Record<string, string>> = {
 const corner = (square: boolean, rounded: string): string =>
   square ? "rounded-none" : rounded;
 
-function profileHref(label: string, compact: boolean): string {
-  const path = `/players/${playerSlugFromName(label)}`;
-  return compact ? `${KOE_ORIGIN}${path}` : path;
-}
-
-const UTC_CLOCK = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "UTC",
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-});
-
-const UTC_SCHEDULE = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "UTC",
-  weekday: "short",
-  day: "numeric",
-  month: "short",
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-});
-
 const LOCAL_SCHEDULE = new Intl.DateTimeFormat(undefined, {
   weekday: "short",
   day: "numeric",
@@ -203,6 +188,7 @@ function isWinnerSide(match: BracketMatch, side: Side): boolean {
   const entrant = getEntrant(match, side);
   const other = getEntrant(match, side === "A" ? "B" : "A");
   if (entrant.winner !== undefined) return entrant.winner;
+  if (other.winner) return false;
   if (hasScore(entrant) && hasScore(other) && entrant.score !== other.score) {
     return entrant.score > other.score;
   }
@@ -387,7 +373,7 @@ function EntrantRow({
         onSelect({ matchId: match.id, side });
       }}
       aria-pressed={isSelected}
-      aria-label={`${entrant.label}${entrant.seed ? `, seed ${entrant.seed}` : ""}${entrant.country ? `, ${countryName ?? entrant.country}` : ""} — score ${score}`}
+      aria-description={[entrant.seed && "Seed " + entrant.seed, countryName, winner && "Winner", "Score " + score].filter(Boolean).join(", ")}
       className={`relative flex w-full items-center gap-2 ${corner(square, "rounded-md")} px-2 text-left transition-colors ${
         compact ? "py-0.5" : "py-1.5"
       } ${
@@ -468,7 +454,7 @@ function MatchCard({
         type="button"
         onClick={() => onSelect({ matchId: match.id, side: null })}
         aria-pressed={selected?.matchId === match.id && selected.side === null}
-        aria-label={`${match.entrantA.label} vs ${match.entrantB.label}, best of ${match.bestOf}`}
+        aria-description={`${match.entrantA.label} vs ${match.entrantB.label}, ${formatSeries(match)}`}
         className={`flex w-full items-center justify-between gap-2 border-b border-[color:var(--bt-border)] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--bt-accent)] ${
           compact ? "px-2.5 py-1" : "px-3 py-1.5"
         }`}
@@ -485,11 +471,11 @@ function MatchCard({
               dateTime={match.scheduledAt}
               className="font-mono text-[11px] text-[var(--bt-meta)] tabular-nums"
             >
-              {UTC_CLOCK.format(date)}
+              {utcClock(date)}
             </time>
           )}
           <span className={`${corner(square, "rounded")} border border-[color:var(--bt-border)] px-1 py-px font-mono text-[10px] font-medium text-[var(--bt-muted)]`}>
-            BO{match.bestOf}
+            {formatSeries(match).toUpperCase()}
           </span>
         </span>
       </button>
@@ -515,6 +501,12 @@ function MatchCard({
           onSelect={onSelect}
         />
       </div>
+      {(match.ruling || match.playAll && match.status === "completed" && match.entrantA.score === match.entrantB.score || !!match.games?.length) &&
+        <p className="border-t border-[color:var(--bt-border)] px-3 py-1.5 text-xs text-[var(--bt-accent-text)]">
+          {[match.ruling ? match.ruling.type === "admin" ? "Admin decision" : "Forfeit" :
+            match.playAll && match.status === "completed" && match.entrantA.score === match.entrantB.score ? "Draw" : "",
+            match.games?.length ? "Game log available" : ""].filter(Boolean).join(" · ")}
+        </p>}
       {match.note && (
         <p className="border-t border-[color:var(--bt-border)] px-3 py-1.5 text-[11px] leading-snug text-[var(--bt-muted)]">
           {match.note}
@@ -552,7 +544,7 @@ function RoundHeading({
           </span>
         )}
         <span className={`${corner(square, "rounded-full")} border border-[color:var(--bt-border)] px-1.5 py-px font-mono text-[10px] text-[var(--bt-muted)]`}>
-          BO{round.bestOf}
+          {round.matches[0]?.playAll ? "All " : "BO"}{round.bestOf}
         </span>
         {liveCount > 0 && (
           <span className="ml-auto inline-flex items-center gap-1 font-mono text-[10px] font-semibold text-[var(--bt-live-text)]">
@@ -585,6 +577,9 @@ export function BracketTree({
   accentColor = DEFAULT_ACCENT,
   compact = false,
   tournamentSlug,
+  game,
+  participants,
+  teamSize = 1,
 }: BracketTreeProps) {
   const baseId = useId();
   const canvasRef = useRef<HTMLDivElement>(null);
@@ -777,11 +772,11 @@ export function BracketTree({
   const nextMatch =
     activeMatch?.nextMatchId ? (byId.get(activeMatch.nextMatchId) ?? null) : null;
   const activeDate = parseDate(activeMatch?.scheduledAt);
-  const profileLinks = activeMatch
+  const profileLinks = activeMatch && teamSize === 1
     ? [
         ...new Set(
           [activeMatch.entrantA.label, activeMatch.entrantB.label].filter(
-            (label) => !PLACEHOLDER_LABEL.test(label)
+            (label) => !PLACEHOLDER_LABEL.test(label) && !participants?.some(p=>p.eventOnly && playerKey(p.name,game)===playerKey(label,game))
           )
         ),
       ]
@@ -804,7 +799,8 @@ export function BracketTree({
                 {activeMatch.id}
               </span>
               {activeMatch.status === "live" && <LiveIndicator />}
-              <BestOfPill bestOf={activeMatch.bestOf} square={square} />
+              {activeMatch.playAll ? <span className="text-xs">All {activeMatch.bestOf}</span> :
+                <BestOfPill bestOf={activeMatch.bestOf} square={square} />}
             </div>
             <p className="flex flex-wrap items-center font-semibold text-[var(--bt-text)]">
               <span className="inline-flex items-center gap-1.5">
@@ -845,12 +841,12 @@ export function BracketTree({
               <p className="flex items-center gap-1.5 font-mono text-xs text-[var(--bt-muted)] tabular-nums">
                 <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                 <time dateTime={activeMatch.scheduledAt}>
-                  {UTC_SCHEDULE.format(activeDate)} UTC
+                  {utcSchedule(activeDate)} UTC
                   {mounted && ` · ${LOCAL_SCHEDULE.format(activeDate)}`}
                 </time>
               </p>
             )}
-            {activeMatch.streamUrl && (
+            {recordingLink(activeMatch.streamUrl) && (
               <a
                 href={activeMatch.streamUrl}
                 target="_blank"
@@ -858,14 +854,21 @@ export function BracketTree({
                 className="inline-flex items-center gap-1 font-medium text-[var(--bt-live-text)] hover:underline"
               >
                 <Radio className="h-3.5 w-3.5" aria-hidden="true" />
-                Watch stream
+                {activeMatch.status === "completed" ? "Watch recording" : "Watch stream"}
               </a>
             )}
+            {!!activeMatch.games?.length && tournamentSlug && <a className="text-sm font-semibold text-[var(--bt-accent-text)] hover:underline"
+              target={compact ? "_blank" : undefined} rel={compact ? "noreferrer" : undefined}
+              href={(compact ? KOE_ORIGIN : "") + "/tournaments/" + tournamentSlug + "#results/" + activeMatch.id}>View game log →</a>}
             {nextMatch && (
               <p className="font-mono text-xs text-[var(--bt-muted)] tabular-nums">
                 Winner advances to{" "}
                 <span className="text-[var(--bt-text)]">{nextMatch.id}</span>
               </p>
+            )}
+            {teamSize > 1 && tournamentSlug && (
+              <a className="text-sm font-medium hover:underline" href={(compact ? KOE_ORIGIN : "") + "/tournaments/" + tournamentSlug + "#participants"}
+                target={compact ? "_blank" : undefined} rel={compact ? "noopener noreferrer" : undefined}>View team lineups</a>
             )}
             {profileLinks.length > 0 && (
               <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
@@ -873,7 +876,9 @@ export function BracketTree({
                   Profiles
                 </span>
                 {profileLinks.map((label) => {
-                  const href = profileHref(label, compact);
+                  const participant = participants?.find(p => playerKey(p.name, game) === playerKey(label, game));
+                  const path = profilePath(label, game, participant?.profileUrl);
+                  const href = compact ? KOE_ORIGIN + path : path;
                   const linkClass =
                     "inline-flex items-center gap-1 font-medium text-[var(--bt-muted)] hover:text-[var(--bt-accent-text)] hover:underline";
                   return compact ? (
@@ -891,11 +896,11 @@ export function BracketTree({
                       </span>
                     </a>
                   ) : (
-                    <Link key={label} href={href} className={linkClass}>
+                    <a key={label} href={href} className={linkClass}>
                       {label}
                       <ExternalLink className="h-3 w-3" aria-hidden="true" />
                       <span className="sr-only">OpenBracket profile</span>
-                    </Link>
+                    </a>
                   );
                 })}
               </p>

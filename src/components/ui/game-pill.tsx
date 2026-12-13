@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { GAMES } from "@/lib/games";
 import type { GameSlug } from "@/lib/types";
 
@@ -28,13 +27,13 @@ export function GamePill({ game, linked }: GamePillProps) {
 
   if (linked) {
     return (
-      <Link
+      <a
         href={`/?game=${game}`}
         className={`${className} transition-colors hover:border-pewter hover:text-chalk`}
         style={{ backgroundColor: config.accentSoft }}
       >
         {content}
-      </Link>
+      </a>
     );
   }
 

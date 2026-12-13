@@ -1,3 +1,6 @@
+import { maps, type terrains } from "@/lib/aoe2/maps";
+import { slugifyName } from "@/lib/aoe2/identity";
+
 /**
  * Inner SVG markup for AoE2 minimap art, drawn inside a `viewBox="0 0 160 100"`.
  * Markup is static and self-contained: no ids, references, or external resources.
@@ -82,7 +85,106 @@ const dots = (fill: string, r: number, ...pts: [number, number][]) =>
 const towers = (...pts: [number, number][]) =>
   pts.map(([x, y]) => `<rect x="${x - 1.5}" y="${y - 3.5}" width="3" height="4.5" fill="#c4c9cf" stroke="#5a6068" stroke-width=".5"/>`).join("");
 
+// A location marker on an original world diagram keeps geographic maps
+// recognizable without implying exact terrain or in-game spawn positions.
+const regions: Record<string,[number,number]> = {
+  Amazon:[-62,-5], Antarctica:[0,-80], "Aral Sea":[60,45], Australia:[134,-25],
+  "Black Sea":[34,43], Bohemia:[15,50], Britain:[-3,54], Byzantium:[29,41],
+  Caucasus:[45,42], "Central America":[-88,15], China:[105,35], France:[2,46],
+  "Horn of Africa":[46,7], Iberia:[-4,40], India:[79,21], Indochina:[105,16],
+  Indonesia:[116,-4], Italy:[13,42], Madagascar:[47,-20], Manchuria:[125,44],
+  Mideast:[43,28], "Norse Lands":[17,64], Philippines:[122,12],
+  "Sea of Japan":[135,40], Siberia:[98,63], "Strait of Malacca":[100,4],
+  Texas:[-99,31], "West Africa":[-6,10],
+};
+function locationArt(name:string) {
+  const pos = regions[name];
+  const x = pos ? 80+pos[0]*.279 : 80;
+  const y = pos ? 50-pos[1]*.288 : 50;
+  return bg("#12364b") +
+    '<ellipse cx="80" cy="50" rx="52" ry="29" fill="#195373" stroke="#709fbd" stroke-width=".6"/>' +
+    '<path d="M28 50h104M36 35h88M36 65h88M80 21v58M80 21c-38 0-38 58 0 58M80 21c38 0 38 58 0 58" fill="none" stroke="#73a6c8" stroke-width=".35"/>' +
+    '<path fill="#8bb27e" stroke="#bfd498" stroke-width=".4" d="M35 42l6-9 13-2 7 3-6 7-5 2-1 5-6-4-1-5zM47 44l6 5 5 1 7 4-5 7-4 9-2-9-4-6 1-4zM60 29l8-2 4 2-6 6zM77 40l4-6 8-2 5 2 15-3 13 5-3 4-5-1-4 6-3 2-2 5-4-6-3 4-5-7-5 1-4-4zM77 41l8 1 5 6-4 4 1 4-4 6-3-7v-5l-6-1-1-4zM108 60l3-6 6-1 4 6-3 3-4-2zM69 72l18 1 9-2-5 4-18 1z"/>' +
+    (pos ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="#342918" stroke="#ffcd69" stroke-width="1"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2" fill="#ffcd69"/>` : "");
+}
+
+// Schematic previews of the main terrain feature. The real layout changes
+// with map seed, game version, settings and tournament map pack.
+function sketch(name: string, layout: keyof typeof terrains) {
+  if (layout === "world") return locationArt(name);
+  const seed = Array.from(name).reduce((sum, c) => (sum * 31 + c.charCodeAt(0)) % 997, 0);
+  const offset = (seed % 15) - 7;
+  const land = ["#9da85b", "#afad63", "#a9b871", "#92ac63"][seed % 4];
+  const shore = "#2876ac";
+  const waterStart = layout === "coast" || layout === "islands";
+  const sand = name === "Atacama" || name === "Haboob";
+  const snow = name === "Scandinavia" || name === "Alpine Lakes" || name === "Ghost Lake";
+  const field = sand ? "#d5ad68" : snow ? "#b9c9b8" : land;
+  let art = bg(waterStart ? shore : field);
+  switch (layout) {
+    case "special": {
+      if (/Island|Archipelago/.test(name))
+        art = bg(shore) + dia(52, 48, 23, field, SHORE) + dia(108, 52, 24, field, SHORE)
+          + dia(80, 31 + offset, 11, field, SHORE) + dia(80, 67 + offset, 10, field, SHORE);
+      else if (/River|Stream|Water|Yin|Eye/.test(name))
+        art += oval(80, 50, 29, shore) + oval(80, 50, 19, field) + water(80+offset, 50, 6);
+      else if (/Forest|Jungle/.test(name))
+        art += grove(80, 35, 29, 13, 30, seed) + grove(80, 65, 29, 13, 30, seed+1);
+      else if (/Front|Stones|Canyons|Line/.test(name))
+        art += plateau(80, 32, 13, "#aca278") + plateau(80, 68, 13, "#aca278") + stone(80, 50);
+      else art += oval(80, 50, 21+offset, "#c4bb77") + towers([79+offset, 38], [81-offset, 62]);
+      break;
+    }
+    case "coast":
+      art += dia(80, 50, name === "Socotra" ? 41 : 53, field, SHORE);
+      break;
+    case "islands":
+      art += dia(48, 50 + offset, 21, field, SHORE) + dia(112, 50 - offset, 21, field, SHORE)
+        + dia(80, 28, 10 + offset, field, SHORE) + dia(80, 72, 10 - offset, field, SHORE);
+      if (name === "Bog Islands") art += ridge([65, 50, 80, 45, 98, 50, 80, 55], "#76a6a0", SAND);
+      break;
+    case "river":
+      art += ridge([75, 12, 72 + offset, 35, 83 + offset, 50, 72, 70, 78, 89, 84, 88, 81, 70, 90 + offset, 50, 81 + offset, 35, 83, 12], shore, SAND);
+      art += wall([67 + offset, 35, 87 + offset, 35], "#bf9f73");
+      break;
+    case "forest":
+      art += grove(80, 49, name === "Michi" ? 13 : 26, name === "Michi" ? 38 : 22, 38, seed);
+      if (name === "Amazon Tunnels") art += wall([58, 52, 81, 49, 102, 52], "#d9b970");
+      if (name === "Oasis") art += water(80, 50, 12);
+      break;
+    case "lake":
+      art += name === "Ghost Lake" ? oval(80, 50, 23, "#b2e2f2") :
+        name === "Alpine Lakes" || name === "Kawasan" ? water(68, 32, 13) + water(96, 65, 10) : water(80, 50, 22 + offset);
+      if (name === "Golden Swamp") art += gold(80, 50, 6);
+      break;
+    case "ridge":
+      art += name === "Golden Pit" || name === "Valley" ? oval(80, 50, 21, "#7a7a4e") :
+        plateau(80, 50, 26 + offset, "#c8b681");
+      if (name === "Golden Pit") art += gold(80, 48, 6) + gold(70, 54) + gold(90, 54);
+      if (name === "Hill Fort") art += wall([34, 50, 48, 39, 62, 50, 48, 61, 34, 50]) + wall([98, 50, 112, 39, 126, 50, 112, 61, 98, 50]);
+      break;
+    case "random":
+      art += plateau(65, 39, 17, "#d0b672") + water(86, 62, 18) + grove(94, 34, 9, 6, 8);
+      break;
+    case "nomad":
+      if (name !== "Land Nomad") art += water(76, 25, 16) + water(96, 70, 10);
+      break;
+    case "open":
+      art += name === "Atacama" ? grove(80, 50, 20, 14, 24) : oval(80, 50, 17 + offset, "#c3ae66");
+      break;
+  }
+  art += grove(53, 42 + offset, 8, 4, 5, seed) + grove(107, 58 - offset, 8, 4, 5, seed)
+    + gold(53, 55 + offset, 3) + gold(107, 45 - offset, 3);
+  if (layout === "nomad") return art + dots(RED, 2, [52, 51], [88, 62], [65, 35]) + dots(BLUE, 2, [102, 34], [62, 67], [94, 51]);
+  if (name === "Budapest") art += bases([62, 65], [98, 35]);
+  const inset = name === "Socotra" || name === "Border Dispute" ? 15 : 0;
+  return art + bases([48 + inset, 50 + offset], [112 - inset, 50 - offset]);
+}
+
+
 export const AOE2_MAP_ART: Readonly<Record<string, string>> = {
+  ...Object.fromEntries(maps.map(([name, layout]) => [slugifyName(name), sketch(name, layout)])),
+
   arabia: `${bg("#cfae63")}${oval(70, 62, 10, "#dcbd74")}${oval(92, 38, 10, "#dcbd74")}${oval(80, 50, 7, "#b8945a")}${grove(30, 36, 8, 5, 6)}${grove(130, 64, 8, 5, 6)}${grove(64, 22, 9, 4, 6)}${grove(96, 78, 9, 4, 6)}${gold(58, 42)}${gold(102, 58)}${stone(56, 60)}${stone(104, 40)}${bases([44, 50], [116, 50])}`,
 
   arena: `${bg("#bfa862")}${oval(80, 50, 14, "#aaa55c")}${wall([44, 39, 58, 50, 44, 61, 30, 50, 44, 39])}${wall([116, 39, 130, 50, 116, 61, 102, 50, 116, 39])}${bases([44, 50], [116, 50])}${dia(80, 50, 3, "#f0e6c8", 'stroke="#c9a23a" stroke-width=".8"')}${grove(70, 26, 8, 4, 5)}${grove(90, 74, 8, 4, 5)}`,

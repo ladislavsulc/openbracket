@@ -1,0 +1,65 @@
+{
+  "checked": "2026-12-13",
+  "player": {
+    "linked": 1765,
+    "indexed": 1765,
+    "matched": 1765,
+    "missing": [],
+    "extra": []
+  },
+  "tournament": {
+    "linked": 902,
+    "indexed": 898,
+    "matched": 898,
+    "missing": [],
+    "extra": []
+  },
+  "placeholders": [
+    {
+      "id": 10,
+      "path": "/tournament/10/Escape-Champions-League",
+      "name": "Escape Champions League",
+      "series": "ecl",
+      "events": [
+        99,
+        44,
+        67,
+        12,
+        14
+      ],
+      "checked": "2026-12-13"
+    },
+    {
+      "id": 13,
+      "path": "/tournament/13/Nili-s-Appartment-Cup-2",
+      "name": "Nili's Appartment Cup 2",
+      "events": [
+        58
+      ],
+      "checked": "2026-12-13"
+    },
+    {
+      "id": 20,
+      "path": "/tournament/20/WSVG-2015",
+      "name": "WSVG 2015",
+      "series": "wsvg",
+      "events": [
+        19,
+        21,
+        18,
+        29,
+        34
+      ],
+      "checked": "2026-12-13"
+    },
+    {
+      "id": 81,
+      "path": "/tournament/81/Top-Experts-League--1",
+      "name": "Top Experts League #1",
+      "events": [
+        74
+      ],
+      "checked": "2026-12-13"
+    }
+  ]
+}

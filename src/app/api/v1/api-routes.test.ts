@@ -426,7 +426,7 @@ describe("PATCH /api/v1/tournaments/[slug]", () => {
             events: ["match.score_updated", "tournament.updated"],
           })
         )
-      ).json()) as { webhook: { id: string } };
+      ).json()) as { webhook: { id: string }; managementKey:string };
 
       afterMock.mockClear();
       const response = await patchTournament(
@@ -472,7 +472,7 @@ describe("PATCH /api/v1/tournaments/[slug]", () => {
       ).json()) as { revisions: { action: string }[] };
       expect(revisions.revisions[0].action).toBe("score-update");
 
-      const removed = await deleteWebhook(request(`/api/v1/webhooks/${registered.webhook.id}`), context({ id: registered.webhook.id }));
+      const removed = await deleteWebhook(request(`/api/v1/webhooks/${registered.webhook.id}`,{headers:{"X-OpenBracket-Edit-Key":registered.managementKey}}), context({ id: registered.webhook.id }));
       expect(removed.status).toBe(200);
     } finally {
       vi.unstubAllGlobals();
@@ -788,6 +788,7 @@ describe("GET /api/v1/maps/[slug]", () => {
 });
 
 describe("/api/v1/webhooks", () => {
+  let managementKey:string;
   const SECRET_URL = "https://hooks.example.com/openbracket/8f3a-secret-bearer-token";
 
   it("returns the full URL once on registration", async () => {
@@ -801,9 +802,12 @@ describe("/api/v1/webhooks", () => {
     expect(response.status).toBe(201);
     const payload = (await response.json()) as {
       webhook: { id: string; url: string; events: string[]; gameFilter: string | null; active: boolean };
+      managementKey:string;
       signatureHeader: string;
       signatureEnabled: boolean;
     };
+    managementKey = payload.managementKey;
+    expect(managementKey).toMatch(/^[a-f0-9]{64}$/);
     expect(payload.webhook.id).toBeTruthy();
     expect(payload.webhook.url).toBe(SECRET_URL);
     expect(payload.webhook.events).toEqual(["tournament.created"]);
@@ -820,7 +824,8 @@ describe("/api/v1/webhooks", () => {
     expect(payload.count).toBe(1);
     expect(payload.webhooks).toHaveLength(1);
     const [webhook] = payload.webhooks;
-    expect(webhook.url).toBe(`https://hooks.example.com/openbracket/${REDACTED}`);
+    expect(webhook.url).toBe(`https://hooks.example.com/${REDACTED}`);
+    expect(JSON.stringify(payload)).not.toContain(managementKey);
     expect(webhook.url).toContain(REDACTED);
     expect(webhook.url).not.toContain("secret-bearer-token");
     expect(webhook.url).not.toContain("8f3a");
@@ -858,7 +863,10 @@ describe("/api/v1/webhooks", () => {
     const { id } = listed.webhooks[0];
     const ctx = () => context({ id });
 
-    const response = await deleteWebhook(request(`/api/v1/webhooks/${id}`), ctx());
+    const path = `/api/v1/webhooks/${id}`;
+    expect((await deleteWebhook(request(path),ctx())).status).toBe(403);
+    expect((await deleteWebhook(request(path,{headers:{"X-OpenBracket-Edit-Key":"ab".repeat(32)}}),ctx())).status).toBe(403);
+    const response = await deleteWebhook(request(path,{headers:{"X-OpenBracket-Edit-Key":managementKey}}), ctx());
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ deleted: true, id });
 

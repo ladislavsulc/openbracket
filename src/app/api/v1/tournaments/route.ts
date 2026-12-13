@@ -1,3 +1,7 @@
+import { createBodySchema } from "@/lib/studio/patch";
+import { isEditor } from "@/lib/editor-access";
+import { same } from "@/lib/studio/changes";
+import { editAccess, editHash, matchesEditKey, validKey } from "@/lib/studio/access";
 import { after } from "next/server";
 import { z } from "zod";
 import {
@@ -30,13 +34,6 @@ const listQuerySchema = z.object({
   status: z.enum(TOURNAMENT_STATUSES).optional(),
   q: z.string().trim().min(1).optional(),
 });
-
-const createBodySchema = tournamentInputSchema
-  .extend({
-    actor: z.string().trim().min(1).max(80).default("Organizer"),
-    action: z.enum(["create", "import"]).default("create"),
-  })
-  .strict();
 
 function isUniqueSlugConflict(error: unknown): boolean {
   const messages = [error, (error as { cause?: unknown })?.cause]
@@ -75,9 +72,35 @@ export async function POST(request: Request) {
   const parsed = createBodySchema.safeParse(body.data);
   if (!parsed.success) return validationErrorResponse(parsed.error);
   const { actor, action, ...input } = parsed.data;
+  if (input.verifiedOrganizer && !isEditor(request)) {
+    return apiError(403, "verification_required", "Only a reviewer can verify the organizer.");
+  }
+  const key = request.headers.get("X-OpenBracket-Edit-Key");
+  if (input.registration?.mode === "openbracket" && !key && !(input.verifiedOrganizer && isEditor(request))) {
+    return apiError(400, "owner_required", "Create a tournament with an edit key to review registrations.");
+  }
+  if (key !== null && !validKey(key)) {
+    return apiError(400, "invalid_edit_key", "Edit keys must be 32 random bytes encoded in lowercase hexadecimal.");
+  }
 
   try {
-    if (await getTournamentBySlug(input.slug)) {
+    const existing = await getTournamentBySlug(input.slug);
+    if (existing) {
+      // The response can be lost after the insert commits. A replay from the
+      // same private organizer must never write a second revision or webhook.
+      if (key) {
+        const owner = await editAccess(existing);
+        if (owner.type === "private" && matchesEditKey(key, owner.hash)) {
+          if (!same(tournamentInputSchema.parse(existing), input)) {
+            return apiError(409, "already_published",
+              "An earlier version of this draft is public. Review that page to make further changes.");
+          }
+          return apiJson(toPublicTournament(existing), {
+            status: 200,
+            headers: { ETag: JSON.stringify(existing.updatedAt), Location: `/api/v1/tournaments/${existing.slug}` },
+          });
+        }
+      }
       return apiError(
         409,
         "conflict",
@@ -85,7 +108,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const record = await createTournament(input, actor, action);
+    const record = await createTournament(input, actor, action, key ? editHash(key) : undefined);
     const tournament = toPublicTournament(record);
     after(() =>
       dispatchWebhooks("tournament.created", { tournament }, record.game)
@@ -93,7 +116,7 @@ export async function POST(request: Request) {
 
     return apiJson(tournament, {
       status: 201,
-      headers: { Location: `/api/v1/tournaments/${record.slug}` },
+      headers: { ETag: JSON.stringify(record.updatedAt), Location: `/api/v1/tournaments/${record.slug}` },
     });
   } catch (error) {
     if (isUniqueSlugConflict(error)) {

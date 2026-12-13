@@ -1,10 +1,10 @@
 import { twMerge } from "tailwind-merge";
-import { getCountryName, normalizeCountryCode, resolveCountryCode } from "@/lib/countries";
+import { SUPPLEMENTAL_FLAGS, getCountryName, normalizeCountryCode, resolveCountryCode } from "@/lib/countries";
 
 /**
- * Self-contained 4:3 inline SVG flags (viewBox 24×18). Every flag is authored
- * as static markup so it renders identically on macOS, Windows, Linux, and
- * Cloudflare Workers without emoji fonts, raster assets, or runtime deps.
+ * Hand-drawn 4:3 inline flags use a 24×18 viewBox. Additional ISO flags
+ * use local SVG images (flag-icons, MIT, public/images/flags/LICENSE.txt).
+ * No emoji fonts or remote image requests are required.
  */
 
 const r = (value: number): number => Math.round(value * 100) / 100;
@@ -382,7 +382,7 @@ export const FLAG_CODES: readonly string[] = Object.keys(COUNTRY_FLAG_ART);
 
 export function hasFlagArt(code: string | null | undefined): boolean {
   const normalized = normalizeCountryCode(code);
-  return normalized !== null && Object.hasOwn(COUNTRY_FLAG_ART, normalized);
+  return normalized !== null && (Object.hasOwn(COUNTRY_FLAG_ART, normalized) || Object.hasOwn(SUPPLEMENTAL_FLAGS, normalized));
 }
 
 export type CountryFlagSize = "xs" | "sm" | "md" | "lg";
@@ -441,6 +441,12 @@ export function CountryFlag({
   const normalized = resolveCountryCode(code);
   const countryName = normalized ? getCountryName(normalized) : null;
   const art = normalized ? COUNTRY_FLAG_ART[normalized] : undefined;
+  const accessibleLabel = label ?? (countryName ? `${countryName} flag` : normalized ? `${normalized} flag` : "Unknown country");
+  if (!art && normalized && Object.hasOwn(SUPPLEMENTAL_FLAGS,normalized)) {
+    return <img width={24} height={18} src={"/images/flags/"+normalized.toLowerCase()+".svg"}
+      alt={decorative ? "" : accessibleLabel} title={title} aria-hidden={decorative || undefined}
+      loading="lazy" decoding="async" className={twMerge(FLAG_CLASS,SIZE_CLASS[size],className)} />;
+  }
   const markup =
     (art ??
       fallbackBadge(
@@ -448,7 +454,6 @@ export function CountryFlag({
         typeof code === "string" && code.trim() ? code.trim() : null
       )) +
     (title ? `<title>${escapeHtml(title)}</title>` : "");
-  const accessibleLabel = label ?? (countryName ? `${countryName} flag` : normalized ? `${normalized} flag` : "Unknown country");
 
   return (
     <svg

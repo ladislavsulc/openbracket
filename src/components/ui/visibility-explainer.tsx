@@ -1,7 +1,6 @@
 "use client";
 
 import { HelpCircle, X } from "lucide-react";
-import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import type { VisibilityEvaluation } from "@/lib/types";
 
@@ -120,13 +119,13 @@ export function VisibilityExplainer({ visibility }: VisibilityExplainerProps) {
                 : "This tournament is outside its tier's lead-time window.")}
           </p>
 
-          <Link
+          <a
             href="/rules#homepage-visibility"
             onClick={() => setOpen(false)}
             className="mt-3 inline-block text-xs font-medium text-amber hover:underline"
           >
             Read the visibility rules →
-          </Link>
+          </a>
         </div>
       ) : null}
     </div>

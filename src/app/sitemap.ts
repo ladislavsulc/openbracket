@@ -1,3 +1,12 @@
+import { oldClubs } from "@/lib/aoe2/team-history.server";
+import { countries,countryDate } from "@/lib/aoe2/countries.server";
+import { countryPath } from "@/lib/aoe2/countries";
+import { seriesIndex, seriesPath, tournamentSeries } from "@/lib/aoe2/tournament-series";
+import { players as indexedPlayers, events, teams, civs, asOf } from "@/lib/aoe2/catalog";
+import { noticePages, listingPath } from "@/lib/aoe2/listings";
+import { archiveProfile, archiveEvent, civPath, teamPath } from "@/lib/aoe2/identity";
+import { techPath } from "@/lib/aoe2/tech";
+import tree from "@/content/aoe2/tech-tree.json";
 import type { MetadataRoute } from "next";
 import { GAME_LIST } from "@/lib/games";
 import { listTournaments } from "@/db/repository";
@@ -52,8 +61,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.75,
   }));
 
+  const reference: MetadataRoute.Sitemap = [
+    ...["tournaments", "schedule", "results", "players", "players/compare", "countries", "ladder", "stats", "stats/teams", "teams", "teams/history", "civilizations", "civilizations/compare", "maps", "draft", "tech-tree", "tech-tree/compare", "updates", "coverage", "coverage/players"]
+      .map(path => ({ url: BASE + "/games/aoe2/" + path })),
+    { url: BASE + seriesIndex },
+    ...tournamentSeries.map(s => ({ url: BASE + seriesPath(s.slug), lastModified: asOf })),
+    ...noticePages.map(item => ({ url: BASE + listingPath(item), lastModified: item.checked })),
+    ...countries.filter(c=>c.entrants || c.profiles>=5)
+      .map(c=>({url:BASE+countryPath(c.code),lastModified:countryDate>asOf?countryDate:asOf})),
+    ...indexedPlayers.map(p => ({ url: BASE + archiveProfile(p.id), lastModified: asOf })),
+    ...events.filter(e=>!e.emptyRecord).map(e => ({ url: BASE + archiveEvent(e.id), lastModified: e.checked && e.checked > asOf ? e.checked : asOf })),
+    ...[...oldClubs.values()].map(team=>({url:BASE+teamPath(team)})),
+    ...[...teams.values()].map(team => ({ url: BASE + teamPath(team.name) })),
+    ...civs.map(c => ({ url: BASE + civPath(c.name) })),
+    ...tree.map(item => ({ url: BASE + techPath(item.kind, item.name) })),
+  ];
   return [
     ...staticRoutes,
+    ...reference,
     ...gameRoutes,
     ...tournamentRoutes,
     ...playerRoutes,

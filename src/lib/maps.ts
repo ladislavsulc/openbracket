@@ -1,4 +1,5 @@
-import { GAMES } from "@/lib/games";
+import { maps as additionalMaps, terrains } from "./aoe2/maps";
+import { GAMES } from "./games";
 import type { GameSlug } from "@/lib/types";
 
 export interface MapCatalogEntry {
@@ -162,6 +163,10 @@ const RAW_CATALOG: readonly Omit<MapCatalogEntry, "slug">[] = [
     description:
       "Custom European tournament map featuring a decisive central ridge overlooking split flanks, rewarding elevation control and coordinated Castle Age timing pushes.",
   },
+
+  ...additionalMaps.map(([name, layout, description]) => ({
+    name, game: "aoe2" as const, defaultMode: "Random Map", category: terrains[layout], description,
+  })),
 
   // ─── Counter-Strike 2 ───
   {

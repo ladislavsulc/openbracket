@@ -1,0 +1,56 @@
+[
+  {
+    "id": 129288,
+    "slug": "medieval-masters-2",
+    "name": "Medieval Masters 2",
+    "start": "2027-06-14",
+    "end": "2027-07-04",
+    "source": "https://www.ageofempires.com/events/medieval-masters-2/",
+    "checked": "2026-12-13"
+  },
+  {
+    "id": 134733,
+    "slug": "the-garrison-2026",
+    "name": "The Garrison 2026",
+    "start": "2026-11-25",
+    "end": "2026-11-29",
+    "source": "https://www.ageofempires.com/events/the-garrison-2026/",
+    "checked": "2026-12-13"
+  },
+  {
+    "id": 135485,
+    "slug": "warlords-vi",
+    "name": "MembTV Event - TBA",
+    "start": "2027-04-26",
+    "end": "2027-06-06",
+    "source": "https://www.ageofempires.com/events/warlords-vi/",
+    "checked": "2026-12-13"
+  },
+  {
+    "id": 135486,
+    "slug": "t90s-titans-league-season-6",
+    "name": "T90's Titans League - Season 6",
+    "start": "2027-02-01",
+    "end": "2027-03-28",
+    "source": "https://www.ageofempires.com/events/t90s-titans-league-season-6/",
+    "checked": "2026-12-13"
+  },
+  {
+    "id": 135487,
+    "slug": "sudden-dessaster-3",
+    "name": "Sudden Dessaster 3",
+    "start": "2026-10-05",
+    "end": "2026-11-08",
+    "source": "https://www.ageofempires.com/events/sudden-dessaster-3/",
+    "checked": "2026-12-13"
+  },
+  {
+    "id": 135492,
+    "slug": "royal-blood-aoe-ii",
+    "name": "Royal Blood: AoE II",
+    "start": "2027-04-15",
+    "end": "2027-04-18",
+    "source": "https://www.ageofempires.com/events/royal-blood-aoe-ii/",
+    "checked": "2026-12-13"
+  }
+]

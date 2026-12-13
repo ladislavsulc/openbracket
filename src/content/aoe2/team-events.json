@@ -1,0 +1,1198 @@
+[
+  {
+    "slug": "the-league-2026",
+    "name": "The League 2026",
+    "start": "2026-08-10",
+    "end": "2026-11-28",
+    "size": 3,
+    "format": "3v3",
+    "prize": 58500,
+    "source": "https://www.esportsearnings.com/tournaments/75241-the-league-division-1",
+    "checked": "2026-12-12",
+    "division": 1,
+    "field": 9,
+    "placements": [
+      [1,"Onimaru Capybaras",[1342,31,29,55]],
+      [2,"Team Vitality",[26,28,25]],
+      [3,"LingYuan",[21,35,19]],
+      [4,"Taiwan AoE Gamer",[24,878,12,445]],
+      [5,"Wonders",[14,1332,27,936]],
+      [6,"Nocturna eSports",[981,616,1126,1066]],
+      [7,"DarkSidE",[1205,642,603]],
+      [8,"Onimaru Vanguard",[1,635,30]],
+      [9,"SalzZ",[99,752,1259,118,1317]]
+    ]
+  },
+  {
+    "slug": "the-transatlantic-cup",
+    "name": "The Transatlantic Cup",
+    "start": "2026-09-28",
+    "end": "2026-10-18",
+    "format": "1v1, 2v2 and 4v4",
+    "prize": 3000,
+    "source": "https://www.esportsearnings.com/tournaments/74903-the-transatlantic-cup",
+    "checked": "2026-12-13",
+    "field": 2,
+    "rules": "https://www.reddit.com/r/aoe2/comments/1v1mfil/the_transatlantic_cup_vs_20_v_20_players_4v4_2v2/",
+    "placements": [
+      [1,"United States",[1872,69,1818,1641,1546,1878,"Froman",1740,1875,1819,"Kalpit00",1382,1758,1750,"Rovsea","S0LAF1D3",78,1371,498,1541],"US"],
+      [2,"United Kingdom",[1044,1078,"Capyphract",1235,729,166,613,1761,"HiddenZebra",1060,1342,"Matt107","Pete26196",1602,"Satsuma",801,1093,1703,"Trundle the Great","TwEpY"],"GB"]
+    ]
+  },
+  {
+    "slug": "the-league-2026",
+    "name": "The League 2026",
+    "start": "2026-08-07",
+    "end": "2026-09-18",
+    "size": 3,
+    "format": "3v3",
+    "prize": 16500,
+    "source": "https://www.esportsearnings.com/tournaments/74756-the-league-division-2",
+    "checked": "2026-12-12",
+    "division": 2,
+    "field": 12,
+    "placements": [
+      [1,"Old School+",[68,1725,32,1322]],
+      [2,"Rulers of Rome",[1729,73,446,1807,129]],
+      ["3–4","CN ZhongSheng",[736,69,198,1715]],
+      ["3–4","Wonders B",[273,153,159,1224]],
+      ["5–6","The Amigos",[1889,79,458,853]],
+      ["5–6","Onimaru Barbetacos",[4,7,976,2]],
+      ["7–8","Suomi",[636,1020,52,51]],
+      ["7–8","R1",[1208,1210,612,1733,1732]],
+      ["9–10","Down Under",[1051,608,1141]],
+      ["9–10","Club Olimpo Esports",[1721,1305,1794,1049,1350]],
+      ["11–12","Uxmal Esports",[1632,879,1180,502]],
+      ["11–12","DarkSidE L",[783,1295,927,784]]
+    ]
+  },
+  {
+    "slug": "rage-forest-6",
+    "name": "Rage Forest 6",
+    "start": "2026-07-20",
+    "end": "2026-08-30",
+    "size": 4,
+    "format": "4v4",
+    "prize": 5939.01,
+    "source": "https://www.esportsearnings.com/tournaments/74577-rage-forest-6",
+    "checked": "2026-12-12",
+    "placements": [
+      [1,"Team TeMo",[1889,"IamZak","INeedMoney","Rooster",1322]],
+      [2,"Team Valas",[166,1650,159,853,1850]],
+      ["3–4","Team ACCM",[14,"Grinchy Noob",1345,1051]],
+      ["3–4","Team Barles",[79,"Edgar Davids",785,"Matt107","Nervkeks"]]
+    ]
+  },
+  {
+    "slug": "kings-gauntlet-bonus-teams",
+    "name": "The King’s Gauntlet · Bonus showmatch 1",
+    "start": "2026-06-22",
+    "end": "2026-06-22",
+    "size": 4,
+    "format": "4v4",
+    "prize": 3200,
+    "source": "https://www.esportsearnings.com/tournaments/74349-the-kings-gauntlet-bonus-showmatch-1",
+    "checked": "2026-12-13",
+    "field": 2,
+    "placements": [
+      [1,"Team 1",["iyouxin","Lowko","PiG","YamatoCannon"]],
+      [2,"Team 2",["ItsJabo","MrLlamaSC","SingSing","Wagamama"]]
+    ]
+  },
+  {
+    "slug": "linghe-asian-duo",
+    "name": "LingHe Asian Duo Invitational",
+    "start": "2026-06-08",
+    "end": "2026-06-21",
+    "size": 2,
+    "format": "2v2",
+    "prize": 8715.43,
+    "source": "https://www.esportsearnings.com/tournaments/74344-linghe-asian-duo-invitational-2v2",
+    "checked": "2026-12-13",
+    "field": 12,
+    "placements": [
+      [1,"LingYuan",[21,35,19]],
+      [2,"Team Vietnam",[14,1220],"VN"],
+      ["3–4","BLACKSAILS",[886,603]],
+      ["3–4","Taiwan AoE Gamer",[445,963]],
+      ["5–8","Tomorrow Light 2",[69,198]],
+      ["5–8","Tomorrow Light 1",[736,1715]],
+      ["5–8","DenCha",[68,1676]],
+      ["5–8","Team 惡魔bb",[1737,1880]],
+      ["9–12","Team 猪咪",[1894,1514]],
+      ["9–12","Team Amo",[94,1302,"夢夢"]],
+      ["9–12","Team Collapse",[1893,"Guardian of Goddess Gabi"]],
+      ["9–12","Team Hamachi",[1360,723,900]]
+    ]
+  },
+  {
+    "slug": "kings-gauntlet-ladder",
+    "name": "The King’s Gauntlet · Ladder race",
+    "start": "2026-06-01",
+    "end": "2026-06-16",
+    "format": "Team ladder race",
+    "prize": 3000,
+    "source": "https://www.esportsearnings.com/tournaments/74311-the-kings-gauntlet-ladder-race",
+    "checked": "2026-12-13",
+    "field": 4,
+    "rules": "https://aoe2.criticalbit.gg/kings-gauntlet/",
+    "placements": [
+      [1,"Team Lance",["Atrioc","CaptainLance9","Lowko","Pestily","The Spiffing Brit"]],
+      [2,"Team Grubby",["AquaFPS","Deathnote","Grubby","KnOfF","MrLlamaSC"]]
+    ]
+  },
+  {
+    "slug": "the-cartographers-2",
+    "name": "The Cartographers 2",
+    "start": "2025-06-02",
+    "end": "2025-06-22",
+    "size": 2,
+    "format": "2v2",
+    "prize": 14000,
+    "source": "https://www.esportsearnings.com/tournaments/72545-the-cartographers-2",
+    "checked": "2026-12-12",
+    "placements": [
+      [1,"GamerLegion A",[1,28]],
+      [2,"LingYuan A",[21,19]],
+      ["3–4","Hearttt and larry",[26,25]],
+      ["3–4","mYinsanity",[14,32]]
+    ]
+  },
+  {
+    "slug": "masters-of-rage-forest",
+    "name": "Masters of Rage Forest",
+    "start": "2025-03-24",
+    "end": "2025-04-20",
+    "size": 4,
+    "format": "4v4",
+    "prize": 10000,
+    "source": "https://www.esportsearnings.com/tournaments/72171-masters-of-rage-forest",
+    "checked": "2026-12-12",
+    "placements": [
+      [1,"GamerLegion",[1,28,31,29]],
+      [2,"The Amigos",[79,458,598,853]]
+    ]
+  },
+  {
+    "slug": "darkside-team-league",
+    "name": "DarkSidE Invitational Team Game League",
+    "start": "2025-02-03",
+    "end": "2025-04-17",
+    "size": 4,
+    "format": "4v4",
+    "prize": 1500,
+    "source": "https://www.esportsearnings.com/tournaments/72145-darkside-invitational-team-game-league",
+    "checked": "2026-12-13",
+    "placements": [
+      [1,"Wonders",[273,153,26,1332,159,27,1224]],
+      [2,"Nocturna eSports A",[981,1071,908,616,1126]],
+      [3,"Fox",[1205,752,651,878,936]],
+      [4,"Nocturna eSports B",[1309,1315,1310,1066,1160]]
+    ]
+  },
+  {
+    "slug": "the-garrison-2025-2v2",
+    "name": "The Garrison 2025 · Amateur 2v2",
+    "start": "2025-03-13",
+    "end": "2025-03-16",
+    "size": 2,
+    "format": "2v2",
+    "prize": 1500,
+    "source": "https://www.esportsearnings.com/tournaments/72022-the-garrison-amateur-event-aoe2-2v2",
+    "checked": "2026-12-13",
+    "placements": [
+      [1,"Nocturna eSports",[616,1126]],
+      [2,"osnoc",[812,1160]],
+      ["3–4","Random Team",[1765,878]],
+      ["3–4","The Carry & The Cactus",[635,"leogrampy"]]
+    ]
+  },
+  {
+    "slug": "coma-cup-2",
+    "name": "Coma Cup 2",
+    "start": "2024-10-18",
+    "end": "2024-11-24",
+    "format": "Team competition",
+    "prize": 2823.77,
+    "source": "https://www.esportsearnings.com/tournaments/70951-coma-cup-2",
+    "checked": "2026-12-13",
+    "placements": [
+      [1,"Team Mununez",[666,"KnightLifeAoc",1643,1345,"Rodney McKay"]],
+      [2,"Team steak",[1603,"danger_noodle42",1650,"Multimorbid","steak"]],
+      [3,"Team R4v3N",["aleksanderG",1640,1155,1247,"TheVuki"]]
+    ]
+  },
+  {
+    "slug": "world-desert-championship-2-sand-league",
+    "name": "World Desert Championship 2 · Sand League",
+    "start": "2024-09-09",
+    "end": "2024-11-14",
+    "prize": 1050,
+    "source": "https://www.esportsearnings.com/tournaments/70804-world-desert-championship-2-sand-league",
+    "checked": "2026-12-12",
+    "archive": 756,
+    "format": "1v1 and 3v3",
+    "placements": [
+      [1,"DarkSidE A",[747,499,784]],
+      [2,"LACA and Friends",[1309,73,908,1066]],
+      ["3–4","Killing Generation of Brazil",[5,782,7]],
+      ["3–4","Vietnam Legends",[743,43,15,1220]]
+    ]
+  },
+  {
+    "slug": "sax-nations-cup",
+    "name": "SAX Nations Cup",
+    "start": "2024-10-19",
+    "end": "2024-11-03",
+    "prize": 46000,
+    "source": "https://www.esportsearnings.com/tournaments/70625-sax-nations-cup",
+    "checked": "2026-12-12",
+    "archive": 743,
+    "format": "1v1 to 4v4",
+    "rules": "https://www.ageofempires.com/events/sax-nations-cup/",
+    "placements": [
+      [1,"China",[736,198,21,35,19],"CN"],
+      [2,"France",[984,1205,605,651,12],"FR"],
+      [3,"Argentina",[273,153,173,1332,913,159,27],"AR"],
+      [4,"Brazil",[4,5,7,2,18],"BR"]
+    ]
+  },
+  {
+    "slug": "world-desert-championship-2",
+    "name": "World Desert Championship 2",
+    "start": "2024-09-05",
+    "end": "2024-09-29",
+    "prize": 30000,
+    "source": "https://www.esportsearnings.com/tournaments/70013-world-desert-championship-2",
+    "checked": "2026-12-12",
+    "archive": 740,
+    "format": "1v1 and 3v3",
+    "rules": "https://www.ageofempires.com/events/world-desert-championship-2/",
+    "placements": [
+      [1,"GamerLegion",[1,28,31,29]],
+      [2,"Barbetacos",[4,976,2]],
+      ["3–4","Dreamers",[153,173,1332,913,159,27]],
+      ["3–4","mYinsanity",[14,981,69,1573,12]]
+    ]
+  },
+  {
+    "slug": "rage-forest-5",
+    "name": "Rage Forest 5",
+    "start": "2024-06-10",
+    "end": "2024-07-21",
+    "size": 4,
+    "format": "4v4",
+    "prize": 10000,
+    "source": "https://www.esportsearnings.com/tournaments/69254-rage-forest-5",
+    "checked": "2026-12-12",
+    "placements": [
+      [1,"Team Sitaux",[786,446,878,12,603]],
+      [2,"Team Valas",["Chrisyboo","Matt107",1245,"teutonic_tanks",853]],
+      [3,"Team Ganji",[458,785,913,"mratin",908]],
+      [4,"Team Barles",[79,"coolcat23",2,1345,660]]
+    ]
+  },
+  {
+    "slug": "town-center-tango",
+    "name": "Town Center Tango",
+    "start": "2024-02-04",
+    "end": "2024-04-07",
+    "size": 3,
+    "format": "3v3 · Sudden Death",
+    "prize": 1500,
+    "source": "https://www.esportsearnings.com/tournaments/67609-town-center-tango",
+    "checked": "2026-12-13",
+    "rules": "https://challonge.com/qzd4dyto",
+    "placements": [
+      [1,"GamerLegion",[1,28,31,29]],
+      [2,"All Around The World",[14,635,32]],
+      [3,"Fox A",[752,651,878,936]],
+      [4,"SalzZ",[99,1259,55]]
+    ]
+  },
+  {
+    "slug": "the-cartographers",
+    "name": "The Cartographers",
+    "start": "2023-11-20",
+    "end": "2023-12-03",
+    "size": 2,
+    "format": "2v2",
+    "prize": 15000,
+    "source": "https://www.esportsearnings.com/tournaments/65589-the-cartographers",
+    "checked": "2026-12-12",
+    "placements": [
+      [1,"GL Honeybadgers",[30,29]],
+      [2,"Aftermath",[26,25]],
+      [3,"200 kg",[35,19]],
+      [4,"GamerLegion",[1,11,31]]
+    ]
+  },
+  {
+    "slug": "delicious-whirled-cup-2023",
+    "name": "Delicious Whirled Cup 2023",
+    "start": "2023-07-08",
+    "end": "2023-07-30",
+    "size": 3,
+    "format": "3v3",
+    "prize": 23172,
+    "source": "https://www.esportsearnings.com/tournaments/62652-delicious-whirled-cup-2023",
+    "checked": "2026-12-12",
+    "placements": [
+      [1,"Team GamerLegion",[1,30,31,29]],
+      [2,"Aftermath",[26,28,25,24]],
+      [3,"Barbeguettes",[4,2,12]],
+      [4,"mYi and Friends",[981,69,635,651]]
+    ]
+  },
+  {
+    "slug": "nations-cup-2023",
+    "name": "Nations Cup 2023",
+    "start": "2023-02-20",
+    "end": "2023-06-03",
+    "size": 4,
+    "format": "4v4",
+    "prize": 16733.28,
+    "source": "https://www.esportsearnings.com/tournaments/61652-nations-cup-2023-main-event",
+    "checked": "2026-12-12",
+    "placements": [
+      [1,"China A",[21,"Mists",33,35,19],"CN"],
+      [2,"Canada A",[60,28,6,148,"silverstar",32,656,1856],"CA"],
+      [3,"Finland A",[53,52,853,51],"FI"],
+      [4,"Brazil A",[4,5,7,2],"BR"]
+    ]
+  },
+  {
+    "slug": "rage-forest-4",
+    "name": "Rage Forest 4",
+    "start": "2023-03-27",
+    "end": "2023-04-23",
+    "size": 4,
+    "format": "4v4",
+    "prize": 10638,
+    "source": "https://www.esportsearnings.com/tournaments/61203-rage-forest-4",
+    "checked": "2026-12-12",
+    "placements": [
+      [1,"Team Barles",[79,913,1345,733,601]],
+      [2,"Team Valas",["MrPlanner","Rgeadn","teutonic_tanks",853,"Zastosy"]],
+      [3,"Team Ganji",[153,458,245,"Sleepyswede",748]],
+      [4,"Team Villese",[1889,102,"Nick",603,51]]
+    ]
+  },
+  {
+    "slug": "nomad-wars-3",
+    "name": "Nomad Wars 3",
+    "start": "2022-11-08",
+    "end": "2022-12-20",
+    "size": 3,
+    "format": "3v3",
+    "prize": 1505,
+    "source": "https://www.esportsearnings.com/tournaments/57951-nomad-wars-3",
+    "checked": "2026-12-13",
+    "placements": [
+      [1,"Amigos",[79,458,137,893,853]],
+      [2,"BABYSHARK",[611,94,660,445,963]],
+      ["3–4","Brazil B",[4,84,2],"BR"],
+      ["3–4","DarkSidE",[747,783,1224,936,784]]
+    ]
+  },
+  {
+    "slug": "battle-of-africa-3",
+    "name": "Battle of Africa 3",
+    "start": "2022-06-02",
+    "end": "2022-06-26",
+    "size": 3,
+    "format": "3v3",
+    "prize": 30000,
+    "source": "https://www.esportsearnings.com/tournaments/53627-battle-of-africa-3",
+    "checked": "2026-12-12",
+    "field": 16,
+    "placements": [
+      [1,"Aftermath",[26,28,25,24,27]],
+      [2,"Team GamerLegion",[1,30,31,29]],
+      ["3–4","Los Machos",[4,2,32]],
+      ["3–4","Suomi",[53,52,51,50]]
+    ]
+  },
+  {
+    "slug": "rage-forest-3",
+    "name": "Rage Forest 3",
+    "start": "2022-04-07",
+    "end": "2022-05-01",
+    "size": 4,
+    "format": "4v4",
+    "prize": 10000,
+    "source": "https://www.esportsearnings.com/tournaments/52289-rage-forest-3",
+    "checked": "2026-12-12",
+    "placements": [
+      [1,"Team Barles",[79,"Fresh To Death",785,"Matt107",893,"Zastosy"]],
+      [2,"Team Villese",[102,608,53,660,51]],
+      [3,"Team Valas",["Edgar Davids",166,"MrPlanner",908,"teutonic_tanks",853]],
+      [4,"Team TaToH",[153,159,1245,"Skittle",31,1856]]
+    ]
+  },
+  {
+    "slug": "return-of-the-clans",
+    "name": "Return of the Clans",
+    "start": "2022-01-31",
+    "end": "2022-03-20",
+    "size": 3,
+    "format": "3v3",
+    "prize": 5100,
+    "source": "https://www.esportsearnings.com/tournaments/51763-return-of-the-clans",
+    "checked": "2026-12-12",
+    "placements": [
+      [1,"Aftermath",[26,25,24,27]],
+      [2,"Team GamerLegion",[1,30,11,32,31,29]],
+      ["3–4","Deceptive Baguettes",[981,956,651,12]],
+      ["3–4","White Wolf Palace",[736,21,20,35,19]]
+    ]
+  },
+  {
+    "slug": "rage-forest",
+    "name": "Rage Forest",
+    "start": "2021-09-22",
+    "end": "2021-10-16",
+    "size": 4,
+    "format": "4v4",
+    "prize": 5600,
+    "source": "https://www.esportsearnings.com/tournaments/49315-rage-forest",
+    "checked": "2026-12-12",
+    "placements": [
+      [1,"Team Modri",[166,635,598,1242]],
+      [2,"Team slam",["IamZak","Jimmy2Timez",32,893,627,"yanki"]],
+      [3,"Team Valas",[666,73,"Professor4k",853,"Zastosy","__John__"]]
+    ]
+  },
+  {
+    "slug": "empire-wars-duo-2",
+    "name": "Empire Wars Duo 2",
+    "start": "2021-08-19",
+    "end": "2021-09-05",
+    "size": 2,
+    "format": "2v2",
+    "prize": 22781,
+    "source": "https://www.esportsearnings.com/tournaments/48805-empire-wars-duo-2",
+    "checked": "2026-12-12",
+    "placements": [
+      [1,"Aftermath B",[28,25]],
+      [2,"Heresy",[4,2]],
+      ["3–4","Suomi",[52,51]],
+      ["3–4","Vietnam Strategy B",[743,852]]
+    ]
+  },
+  {
+    "slug": "world-desert-championship-sand-league",
+    "name": "World Desert Championship · Sand League",
+    "start": "2021-05-03",
+    "end": "2021-06-12",
+    "prize": 350,
+    "source": "https://www.esportsearnings.com/tournaments/47314-world-desert-championship-sand-league",
+    "checked": "2026-12-12",
+    "archive": 308,
+    "format": "1v1 and 3v3",
+    "placements": [
+      [1,"Inc’s Alarm Clocks",[323,123,1128]],
+      [2,"PL",[1114,1573,127]],
+      ["3–4","The BrotherHood Kappa A",[610,966,734,815]],
+      ["3–4","new Chapter B",[74,1126,1127]]
+    ]
+  },
+  {
+    "slug": "world-desert-championship",
+    "name": "World Desert Championship",
+    "start": "2021-04-30",
+    "end": "2021-05-28",
+    "prize": 6600,
+    "source": "https://www.esportsearnings.com/tournaments/47071-world-desert-championship-main-event",
+    "checked": "2026-12-12",
+    "archive": 262,
+    "format": "1v1 and 3v3",
+    "placements": [
+      [1,"GamerLegion A",[30,31,29]],
+      [2,"Suomi",[53,52,51,50]],
+      ["3–4","Tempo Storm",[26,28,25]],
+      ["3–4","Vietnam Legends",[14,743,15,852]]
+    ]
+  },
+  {
+    "slug": "two-pools-2",
+    "name": "Two Pools 2",
+    "start": "2021-04-02",
+    "end": "2021-04-25",
+    "size": 2,
+    "format": "2v2",
+    "prize": 10503,
+    "source": "https://www.esportsearnings.com/tournaments/46416-two-pools-2",
+    "checked": "2026-12-12",
+    "placements": [
+      [1,"Tempo Storm",[28,25]],
+      [2,"Suomi",[52,51]],
+      ["3–4","Aftermath",[24,27]],
+      ["3–4","White Wolf Palace",[21,19]]
+    ]
+  },
+  {
+    "slug": "2v2-world-cup-2020-silver",
+    "name": "2v2 World Cup 2020 · Silver League",
+    "start": "2020-11-09",
+    "end": "2021-01-24",
+    "size": 2,
+    "format": "2v2",
+    "prize": 3200,
+    "source": "https://www.esportsearnings.com/tournaments/45437-2v2-world-cup-2020-silver-league",
+    "checked": "2026-12-13",
+    "field": 8,
+    "placements": [
+      [1,"Italy A",[446,619,129],"IT"],
+      [2,"Vietnam C",[15,143],"VN"],
+      ["3–4","Chile A",[459,67],"CL"],
+      ["3–4","China E",[64,42],"CN"],
+      ["5–8","Chile B",[816,748],"CL"],
+      ["5–8","Finland C",["Emalius",249,853],"FI"],
+      ["5–8","Brazil C",[149,18],"BR"],
+      ["5–8","Vietnam D",[241,"Sida_RollsRoyce"],"VN"]
+    ]
+  },
+  {
+    "slug": "2v2-world-cup-2020",
+    "name": "2v2 World Cup 2020",
+    "start": "2020-11-09",
+    "end": "2020-12-20",
+    "size": 2,
+    "format": "2v2",
+    "prize": 28570,
+    "source": "https://www.esportsearnings.com/tournaments/44699-2v2-world-cup-2020-main-event",
+    "checked": "2026-12-12",
+    "placements": [
+      [1,"China A",[21,19],"CN"],
+      [2,"Norway A",[24,29],"NO"],
+      [3,"Spain A",[62,31],"ES"],
+      [4,"Brazil A",[4,84,2],"BR"]
+    ]
+  },
+  {
+    "slug": "aoelympics-2020",
+    "name": "2020 AOElympics",
+    "start": "2020-06-09",
+    "end": "2020-10-04",
+    "format": "1v1 to 4v4",
+    "prize": 7001,
+    "source": "https://www.esportsearnings.com/tournaments/43648-2020-aoelympics",
+    "checked": "2026-12-13",
+    "placements": [
+      [1,"Brazil",[142,"BoidaBlackFace",149,4,610,84,966,947,734,2,650,815,18,"Thor SC"],"BR"],
+      [2,"Norway",["Adalwolf","Akkal",1188,"Gluttony_","HJFE",735,24,29,"Tiger"],"NO"],
+      [3,"Vietnam",[14,16,743,241,15,143,"Sida_RollsRoyce",1153],"VN"],
+      [4,"Russia",["CrazyHamster_",752,649,872,740,746,245,726,802,55,118],"RU"]
+    ]
+  },
+  {
+    "slug": "empire-wars-duo",
+    "name": "Empire Wars Duo",
+    "start": "2020-08-31",
+    "end": "2020-09-13",
+    "size": 2,
+    "format": "2v2",
+    "prize": 1168,
+    "source": "https://www.esportsearnings.com/tournaments/43355-empire-wars-duo",
+    "checked": "2026-12-13",
+    "placements": [
+      [1,"Aftermath D",[28,25]],
+      [2,"Joadn is Back",[30,31,29]],
+      ["3–4","MbL + Nicov",[24,27]],
+      ["3–4","Heresy",[4,62,2]]
+    ]
+  },
+  {
+    "slug": "battle-of-africa-2",
+    "name": "Battle of Africa 2",
+    "start": "2020-05-23",
+    "end": "2020-06-07",
+    "size": 3,
+    "format": "3v3",
+    "prize": 20187.5,
+    "source": "https://www.esportsearnings.com/tournaments/42039-battle-of-africa-2-main-event",
+    "checked": "2026-12-12",
+    "placements": [
+      [1,"Aftermath",[28,25,24,27]],
+      [2,"Team Secret",[1,11,32,31,29]],
+      ["3–4","YinYang",[21,20,19]],
+      ["3–4","Suomi",[53,52,51,50]]
+    ]
+  },
+  {
+    "slug": "battle-of-africa-2-gold",
+    "name": "Battle of Africa 2 · Gold League",
+    "start": "2020-05-23",
+    "end": "2020-06-05",
+    "size": 3,
+    "format": "3v3",
+    "prize": 1062.5,
+    "source": "https://www.esportsearnings.com/tournaments/42238-battle-of-africa-2-gold-league",
+    "checked": "2026-12-13",
+    "placements": [
+      [1,"Fei Mei San Dao",[198,33,35]],
+      [2,"Heresy B",[84,195,12,9]],
+      ["3–4","Slavic Supremacy",[79,91,598,55]],
+      ["3–4","[_AreS_]",["DaMiMi","Maverick",1149,64]]
+    ]
+  },
+  {
+    "slug": "tete-invitational",
+    "name": "TeTe Invitational 3v3",
+    "start": "2020-04-07",
+    "end": "2020-04-17",
+    "size": 3,
+    "format": "3v3",
+    "prize": 3000,
+    "source": "https://www.esportsearnings.com/tournaments/41172-tete-invitational-3v3",
+    "checked": "2026-12-13",
+    "placements": [
+      [1,"Team Secret",[1,11,32,31,29]],
+      [2,"Aftermath",[26,28,25,24,27]],
+      [3,"Suomi",[53,52,51,50]],
+      [4,"China",[21,20,35,19],"CN"],
+      [5,"VNS",[14,16,17,15]]
+    ]
+  },
+  {
+    "slug": "ecl-lan-finals",
+    "name": "Escape Champions League · LAN Finals",
+    "start": "2019-08-30",
+    "end": "2019-09-01",
+    "prize": 8760,
+    "source": "https://www.esportsearnings.com/tournaments/37476-ecl-lan-final-showdown",
+    "checked": "2026-12-13",
+    "archive": 99,
+    "format": "1v1 to 4v4",
+    "rules": "https://cdn.ageofempires.com/aoe/wp-content/uploads/2018/06/ECL-Handbook-v1.4.pdf#page=19",
+    "placements": [
+      [1,"Team Secret",[1,30,32,31,29]],
+      [2,"Aftermath",[26,28,25,24,27]],
+      [3,"Suomi",[44,53,52,51,50]]
+    ]
+  },
+  {
+    "slug": "two-pools",
+    "name": "Two Pools",
+    "start": "2019-08-22",
+    "end": "2019-08-25",
+    "size": 2,
+    "format": "2v2",
+    "prize": 1025,
+    "source": "https://www.esportsearnings.com/tournaments/37673-two-pools-tournament",
+    "checked": "2026-12-13",
+    "placements": [
+      [1,"Aftermath",[28,24,27]],
+      [2,"Team Secret",[31,29]],
+      ["3–4","Team Heresy",[4,62,2]],
+      ["3–4","Team Secret",[1,32]]
+    ]
+  },
+  {
+    "slug": "ecl-europe-west-3v3",
+    "name": "Escape Champions League · Europe West 3v3",
+    "start": "2019-06-29",
+    "end": "2019-07-06",
+    "size": 3,
+    "format": "3v3",
+    "prize": 4200,
+    "source": "https://www.esportsearnings.com/tournaments/35959-ecl-europe-west-3v3",
+    "checked": "2026-12-13",
+    "placements": [
+      [1,"Team Secret",[1,30,31,29]],
+      [2,"Suomi",[53,52,51,50]],
+      ["3–4","Heresy",[4,62,2]],
+      ["3–4","SY",[54,21,19]]
+    ]
+  },
+  {
+    "slug": "doubles-age",
+    "name": "Doubles Age",
+    "start": "2019-04-15",
+    "end": "2019-06-01",
+    "size": 2,
+    "format": "2v2",
+    "prize": 3001,
+    "source": "https://www.esportsearnings.com/tournaments/35019-doubles-age",
+    "checked": "2026-12-13",
+    "field": 8,
+    "placements": [
+      [1,"Team Secret",[1,32]],
+      [2,"Aftermath",[26,25]],
+      [3,"VNA",[14,16,15]],
+      [4,"Team Secret",[30,31,29]],
+      ["5–6","Heresy",[4,2]],
+      ["5–6","Suomi",[53,52]],
+      ["7–8","SY",[21,19]],
+      ["7–8","Aftermath",[24,27]]
+    ]
+  },
+  {
+    "slug": "ecl-americas-4v4",
+    "name": "Escape Champions League · Americas 4v4",
+    "start": "2019-05-04",
+    "end": "2019-05-11",
+    "size": 4,
+    "format": "4v4",
+    "prize": 5700,
+    "source": "https://www.esportsearnings.com/tournaments/34607-ecl-americas-4v4",
+    "checked": "2026-12-13",
+    "placements": [
+      [1,"Aftermath",[26,28,25,24,27]],
+      [2,"Suomi",[53,52,51,50]],
+      ["3–4","SY",[198,21,20,19]],
+      ["3–4","Vietnam Legends",[14,16,17,15,18]]
+    ]
+  },
+  {
+    "slug": "ecl-americas-2v2",
+    "name": "Escape Champions League · Americas 2v2",
+    "start": "2019-04-13",
+    "end": "2019-04-20",
+    "size": 2,
+    "format": "2v2",
+    "prize": 3500,
+    "source": "https://www.esportsearnings.com/tournaments/34404-ecl-americas-2v2",
+    "checked": "2026-12-13",
+    "placements": [
+      [1,"Aftermath",[25,27]],
+      [2,"Team Secret",[31,29]],
+      ["3–4","Heresy",[4,2]],
+      ["3–4","Brazukas",[5,7]]
+    ]
+  },
+  {
+    "slug": "ecl-southeast-asia-3v3",
+    "name": "Escape Champions League · Southeast Asia 3v3",
+    "start": "2019-03-16",
+    "end": "2019-03-23",
+    "size": 3,
+    "format": "3v3",
+    "prize": 4200,
+    "source": "https://www.esportsearnings.com/tournaments/34402-ecl-southeast-asia-3v3",
+    "checked": "2026-12-13",
+    "placements": [
+      [1,"Aftermath",[25,24,27]],
+      [2,"Team Secret",[1,30,31,29]],
+      ["3–4","Suomi",[53,52,51,50]],
+      ["3–4","Frantic",[34,33,35,36]]
+    ]
+  },
+  {
+    "slug": "ecl-east-asia-4v4",
+    "name": "Escape Champions League · East Asia 4v4",
+    "start": "2019-01-26",
+    "end": "2019-02-02",
+    "size": 4,
+    "format": "4v4",
+    "prize": 5700,
+    "source": "https://www.esportsearnings.com/tournaments/34400-ecl-east-asia-4v4",
+    "checked": "2026-12-13",
+    "placements": [
+      [1,"Suomi",[53,52,51,50]],
+      [2,"Team Secret",[1,30,32,31,29]],
+      ["3–4","SY",[54,21,20,19]],
+      ["3–4","Aftermath",[26,28,25,24]]
+    ]
+  },
+  {
+    "slug": "ecl-east-asia-2v2",
+    "name": "Escape Champions League · East Asia 2v2",
+    "start": "2018-12-15",
+    "end": "2018-12-22",
+    "size": 2,
+    "format": "2v2",
+    "prize": 3500,
+    "source": "https://www.esportsearnings.com/tournaments/34399-ecl-east-asia-2v2",
+    "checked": "2026-12-13",
+    "placements": [
+      [1,"Suomi",[52,51]],
+      [2,"Team Secret",[1,29]],
+      ["3–4","Brazukas",[2,3]],
+      ["3–4","Frantic",[33,35]]
+    ]
+  },
+  {
+    "slug": "ecl-middle-east-3v3",
+    "name": "Escape Champions League · Middle East 3v3",
+    "start": "2018-11-17",
+    "end": "2018-11-24",
+    "size": 3,
+    "format": "3v3",
+    "prize": 4200,
+    "source": "https://www.esportsearnings.com/tournaments/34403-ecl-middle-east-3v3",
+    "checked": "2026-12-13",
+    "placements": [
+      [1,"Aftermath",[26,25,24,27]],
+      [2,"SY",[54,21,19]],
+      ["3–4","Suomi",[53,52,51,50]],
+      ["3–4","Frantic",[34,33,35]]
+    ]
+  },
+  {
+    "slug": "ecl-africa-3v3",
+    "name": "Escape Champions League · Africa 3v3",
+    "start": "2018-07-29",
+    "end": "2018-10-06",
+    "size": 3,
+    "format": "3v3",
+    "prize": 4200,
+    "source": "https://www.esportsearnings.com/tournaments/34398-ecl-africa-3v3",
+    "checked": "2026-12-13",
+    "placements": [
+      [1,"Team Secret",[1,30,31,29]],
+      [2,"Frantic",[34,33,35]],
+      ["3–4","SY",[22,54,21,19]],
+      ["3–4","Aftermath",[26,25,24,27]]
+    ]
+  },
+  {
+    "slug": "ecl-africa-2v2",
+    "name": "Escape Champions League · Africa 2v2",
+    "start": "2018-08-18",
+    "end": "2018-09-18",
+    "size": 2,
+    "format": "2v2",
+    "prize": 3500,
+    "source": "https://www.esportsearnings.com/tournaments/32611-ecl-africa-2v2",
+    "checked": "2026-12-13",
+    "placements": [
+      [1,"SY",[21,19]],
+      [2,"Frantic",[34,33]],
+      ["3–4","Vietnam Legends",[16,15]],
+      ["3–4","Suomi",[52,50]]
+    ]
+  },
+  {
+    "slug": "ecl-europe-east-4v4",
+    "name": "Escape Champions League · Europe East 4v4",
+    "start": "2018-08-10",
+    "end": "2018-08-18",
+    "size": 4,
+    "format": "4v4",
+    "prize": 5700,
+    "source": "https://www.esportsearnings.com/tournaments/30984-ecl-europe-east-4v4",
+    "checked": "2026-12-13",
+    "placements": [
+      [1,"Team Secret",[1,30,32,31,29]],
+      [2,"SY",[22,54,21,20,19]],
+      ["3–4","Lords of Skull",[4,5,6,2,3]],
+      ["3–4","Vietnam Legends",[14,16,17,15]]
+    ]
+  },
+  {
+    "slug": "battle-of-africa",
+    "name": "Battle of Africa",
+    "start": "2018-03-11",
+    "end": "2018-04-30",
+    "size": 3,
+    "format": "3v3",
+    "prize": 6503,
+    "source": "https://www.esportsearnings.com/tournaments/26715-battle-of-africa",
+    "checked": "2026-12-13",
+    "placements": [
+      [1,"TyRanT",[1,30,31,29]],
+      [2,"Aftermath",[26,25,24,27]],
+      ["3–4","Suomi",[53,52,51,50]],
+      ["3–4","SY",[21,35,19]]
+    ]
+  },
+  {
+    "slug": "sy-nations-cup-3",
+    "name": "SY Nations Cup III",
+    "start": "2017-06-19",
+    "end": "2017-11-04",
+    "size": 4,
+    "format": "4v4",
+    "prize": 30000,
+    "source": "https://www.esportsearnings.com/tournaments/25387-sy-nations-cup-iii",
+    "checked": "2026-12-13",
+    "placements": [
+      [1,"Brazil B",[4,84,2,18],"BR"],
+      [2,"Finland A",[44,53,52,51,50],"FI"],
+      [3,"China Frantic",[34,"geoffrey",33,35,59],"CN"],
+      [4,"Brazil A",[142,149,5,7,3],"BR"]
+    ]
+  },
+  {
+    "slug": "sy-nations-cup-3-silver",
+    "name": "SY Nations Cup III · Silver League",
+    "start": "2017-06-19",
+    "end": "2017-10-08",
+    "size": 4,
+    "format": "4v4",
+    "prize": 3000,
+    "source": "https://www.esportsearnings.com/tournaments/25110-sy-nations-cup-iii-silver-league",
+    "checked": "2026-12-13",
+    "placements": [
+      [1,"Czech Republic A",[1257,102,219,"Error_cz","ExIT",91],"CZ"],
+      [2,"China EMA",["BAT001",90,64,"Work0fart","yanqiang",856,"_EMA_sn","_LHD_xiaohai"],"CN"],
+      [3,"Japan A",["Bustos43",68,238,66,894,239,119,"_Escape"],"JP"],
+      [4,"Austria A",["Imp_Goten","Lavie_Head",74,25,"teutonic_tanks"],"AT"]
+    ]
+  },
+  {
+    "slug": "return-of-the-kings",
+    "name": "Return of the Kings",
+    "start": "2017-02-18",
+    "end": "2017-02-19",
+    "size": 2,
+    "format": "2v2",
+    "prize": 5050,
+    "source": "https://www.esportsearnings.com/tournaments/24671-return-of-the-kings",
+    "checked": "2026-12-13",
+    "placements": [
+      [1,"TheViper + DauT",[1,29]],
+      [2,"Nicov + TaToH",[27,31]],
+      [3,"slam + MbL",[24,32]],
+      [4,"BacT + ACCM",[14,16],"VN"]
+    ]
+  },
+  {
+    "slug": "who-will-take-over-the-world",
+    "name": "Who Will Take Over the World? · Season 1",
+    "start": "2016-10-26",
+    "end": "2017-01-07",
+    "format": "Team competition",
+    "prize": 21400,
+    "source": "https://www.esportsearnings.com/tournaments/37848-who-will-take-over-the-world-s1",
+    "checked": "2026-12-13",
+    "placements": [
+      [1,"The Wizard",[22,"loveloveloveme",165,"POL_north",33,"_LK_SkyWalkeR_"]],
+      [2,"The Terran",[34,"Whoop","YangGe","_nozuonodie_"]],
+      [3,"The Old God",[90,"World_Chief_dj",19,"_VG_KG","_VG_longsan"]],
+      [4,"The Monster",["Eminme_",111,"Gaodi","_CX_youwei","_VG_YouShang",36]]
+    ]
+  },
+  {
+    "slug": "clan-masters-final-showdown",
+    "name": "Clan Masters · The Final Showdown",
+    "start": "2016-06-20",
+    "end": "2016-10-30",
+    "format": "Clan competition",
+    "prize": 29550,
+    "source": "https://www.esportsearnings.com/tournaments/23658-clan-masters-the-final-showdown",
+    "checked": "2026-12-13",
+    "placements": [
+      [1,"SY",[112,4,54,21,20,19]],
+      [2,"TyRanT",[1,5,3,32,29]],
+      [3,"Vietnam Legends",[14,16,17,15]],
+      [4,"Chao Ren",[34,22,90,"Jax_",33,35,"_cannon","_Super_XuE",36]]
+    ]
+  },
+  {
+    "slug": "clan-masters-invitational",
+    "name": "Clan Masters · Invitational",
+    "start": "2015-11-16",
+    "end": "2015-12-20",
+    "format": "Clan competition",
+    "prize": 5000,
+    "source": "https://www.esportsearnings.com/tournaments/34473-clan-masters-invitational",
+    "checked": "2026-12-13",
+    "placements": [
+      [1,"TyRanT",[1,3,32,29]],
+      [2,"Old Boy’s",[22,54,21,42,19]],
+      [3,"Nadya’s Boys",[56,58,44,50]],
+      [4,"Unforeseen Consequences",[60,6,2,27]]
+    ]
+  },
+  {
+    "slug": "sy-nations-cup-2",
+    "name": "SY Nations Cup II",
+    "start": "2015-08-30",
+    "end": "2015-10-04",
+    "size": 4,
+    "format": "4v4",
+    "prize": 47400,
+    "source": "https://www.esportsearnings.com/tournaments/15511-sy-nations-cup-ii",
+    "checked": "2026-12-13",
+    "placements": [
+      [1,"China A",["jamesXX",54,"NO_23",20,35,42,19,"_SY_"],"CN"],
+      [2,"Canada",[60,28,6,148,32],"CA"],
+      [3,"Finland",[249,44,53,1490,52,50],"FI"],
+      [4,"Vietnam A",[14,16,17,241,15,143],"VN"]
+    ]
+  },
+  {
+    "slug": "tyrant-war-3",
+    "name": "TyRanT War 3",
+    "start": "2015-04-13",
+    "end": "2015-04-16",
+    "format": "Team showmatch",
+    "prize": 9000,
+    "source": "https://www.esportsearnings.com/tournaments/38676-tyrant-war-3",
+    "checked": "2026-12-13",
+    "field": 2,
+    "placements": [
+      [1,"TyRanT Warlords",[16,5,622,3,32]],
+      [2,"TyRanT Legends",[1,30,203,29]]
+    ]
+  },
+  {
+    "slug": "war-is-coming",
+    "name": "War is Coming",
+    "start": "2014-11-03",
+    "end": "2015-03-23",
+    "format": "1v1 to 4v4",
+    "prize": 109000,
+    "source": "https://www.esportsearnings.com/tournaments/9754-war-is-coming",
+    "checked": "2026-12-13",
+    "archive": 103,
+    "field": 22,
+    "placements": [
+      [1,"TyRanT Legends",[1,30,203,"Nv_",29]],
+      [2,"TyRanT Warlords",[16,5,622,3,32]],
+      [3,"Legion Clan",[149,273,60,4,84,"I2aGE_","IGs",2,"True","_WraTh_"]],
+      [4,"SY",["Air_M_Abu","jamesXX",54,220,20,19,"_SY_"]]
+    ]
+  },
+  {
+    "slug": "sy-nations-cup-1",
+    "name": "SY Nations Cup I",
+    "start": "2014-05-26",
+    "end": "2014-08-17",
+    "size": 4,
+    "format": "4v4",
+    "prize": 28000,
+    "source": "https://www.esportsearnings.com/tournaments/9148-sy-nations-cup-i",
+    "checked": "2026-12-13",
+    "placements": [
+      [1,"China A",["Air_M_Abu","Goodboy1","jamesXX",54,"NO_23",20,19,"_SY_"],"CN"],
+      [2,"Brazil A",[5,7,3,18],"BR"],
+      [3,"Argentina A",[1590,153,"Gary","JuanNNN",27,163],"AR"],
+      [4,"Brazil B",[142,149,4,84,2,82],"BR"]
+    ]
+  },
+  {
+    "slug": "the-medieval-wars-2013",
+    "name": "The Medieval Wars 2013",
+    "start": "2013-07-01",
+    "end": "2013-09-22",
+    "format": "1v1 to 4v4",
+    "prize": 9300,
+    "source": "https://www.esportsearnings.com/tournaments/7848-the-medieval-wars-2013",
+    "checked": "2026-12-13",
+    "archive": 101,
+    "placements": [
+      [1,"TyRanT",[1,30,203,29]],
+      [2,"Revenge of Knight",[142,60,4,84,18]],
+      [3,"Chinese Kung Fu",[112,22,90,54,20,33]],
+      [4,"SY",["Goodboy1","jamesXX",220,"xiaoying",19,327,206]]
+    ]
+  },
+  {
+    "slug": "world-clan-league-7",
+    "name": "World Clan League 7",
+    "start": "2011-05-09",
+    "end": "2011-11-05",
+    "format": "1v1, 3v3 and 4v4",
+    "prize": 7035,
+    "source": "https://www.esportsearnings.com/tournaments/37794-world-clan-league-7",
+    "checked": "2026-12-13",
+    "archive": 100,
+    "placements": [
+      [1,"TyRanT",[1,210,205,203]],
+      [2,"RVK",[4,30,3,1010,29]],
+      [3,"CSC",[22,"Goodboy1",33,867,206]],
+      [4,"poZ",["cloud",164,"poZ_Eason",302,"Tammy"]]
+    ]
+  },
+  {
+    "slug": "world-clan-league-6",
+    "name": "World Clan League 6",
+    "start": "2007-07-23",
+    "end": "2007-10-08",
+    "format": "Clan competition",
+    "prize": 10000,
+    "source": "https://www.esportsearnings.com/tournaments/37818-world-clan-league-6",
+    "checked": "2026-12-13",
+    "placements": [
+      [1,"Legion Clan",[259,142,"B1ade",297,273,60,267,"Praxes",168,"Spring_"]],
+      [2,"poZ",[274,210,"poZ_Cammy","poZ_Owl",302,242,"Tammy"]],
+      [3,"Sun",["ChileSun",947,163,"VicVega","xMexicanx"]],
+      [4,"DnB",["bvirusZilla__",262,1,167,"PL_PeEL","Poisn"]]
+    ]
+  },
+  {
+    "slug": "world-clan-league-5",
+    "name": "World Clan League 5",
+    "start": "2006-09-24",
+    "end": "2006-12-03",
+    "format": "Clan competition",
+    "prize": 5000,
+    "source": "https://www.esportsearnings.com/tournaments/37817-world-clan-league-5",
+    "checked": "2026-12-13",
+    "placements": [
+      [1,"CsI",[1,622,277,"xMexicanx"]],
+      [2,"ThuG",[311,302,279,168]],
+      [3,"Legion Clan",[271,273,60,267]],
+      [4,"Tsu",["Berlin",276,11,260]]
+    ]
+  },
+  {
+    "slug": "world-clan-league-4",
+    "name": "World Clan League 4",
+    "start": "2005-09-17",
+    "end": "2006-02-19",
+    "format": "Clan competition",
+    "prize": 19550,
+    "source": "https://www.esportsearnings.com/tournaments/37719-world-clan-league-4",
+    "checked": "2026-12-13",
+    "placements": [
+      [1,"BsK",[274,210,205,254,622,203,392,"Poisn","WraTh"]],
+      [2,"Legion Clan",[259,297,271,273,60,"Praxes",316]],
+      [3,"Tsu",["Berlin",276,11,260]],
+      [4,"ThuG",["Chero",311,302,279,168]]
+    ]
+  },
+  {
+    "slug": "world-clan-league-3",
+    "name": "World Clan League 3",
+    "start": "2005-01-31",
+    "end": "2005-06-15",
+    "format": "Clan competition",
+    "prize": 14500,
+    "source": "https://www.esportsearnings.com/tournaments/36189-world-clan-league-3",
+    "checked": "2026-12-13",
+    "placements": [
+      [1,"Legion Clan",[259,297,271,273,60,312,316]],
+      [2,"MyST",[261,"BT_002","feng_yun",254]],
+      [3,"ThuG",["Chero",311,279,168]],
+      [4,"PL",["PL_Cienki_",127,"PL_Komuch","PL_PeEL"]]
+    ]
+  },
+  {
+    "slug": "world-clan-league-2",
+    "name": "World Clan League 2",
+    "start": "2004-07-15",
+    "end": "2004-12-12",
+    "format": "Clan competition",
+    "prize": 11000,
+    "source": "https://www.esportsearnings.com/tournaments/36167-world-clan-league-2",
+    "checked": "2026-12-13",
+    "placements": [
+      [1,"BsK",[210,205,203,392]],
+      [2,"Legion Clan",[297,271,273,60,312]],
+      [3,"ThuG",["Chero",311,279,168]],
+      [4,"MyST",[261,"BT_002","feng_yun",254]]
+    ]
+  },
+  {
+    "slug": "world-clan-league-1",
+    "name": "World Clan League 1",
+    "start": "2004-02-01",
+    "end": "2004-06-13",
+    "size": 3,
+    "format": "3v3",
+    "prize": 25000,
+    "source": "https://www.esportsearnings.com/tournaments/35482-world-clan-league-1",
+    "checked": "2026-12-13",
+    "placements": [
+      [1,"BsK",[274,210,205,203]],
+      [2,"Legion Clan",[259,297,271,273,1,991,993,"WraTh"]],
+      [3,"StorM",[277,312,"StorM_FletcheR","StorM_Nazarean"]],
+      [4,"Cath",[329,"_Cath_Areo","_Cath_Bika"]]
+    ]
+  }
+]

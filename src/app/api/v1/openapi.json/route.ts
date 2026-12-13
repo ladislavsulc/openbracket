@@ -1,3 +1,5 @@
+import { categories, reviewTypes } from "@/lib/corrections";
+import requests from "@/lib/integrations/request-schemas.json";
 import {
   FEED_CACHE_CONTROL,
   apiJson,
@@ -28,11 +30,7 @@ const notFound = errorResponse("Tournament not found.");
 
 const enumOf = (values: readonly string[]): Schema => ({ type: "string", enum: [...values] });
 
-const queryParam = (
-  name: string,
-  schema: Schema,
-  description: string
-): Schema => ({
+const queryParam = (name: string, schema: Schema, description: string): Schema => ({
   name,
   in: "query",
   required: false,
@@ -54,21 +52,12 @@ const PLAYER_SLUG_SCHEMA: Schema = {
   maxLength: 64,
 };
 
-const ID_SCHEMA: Schema = {
-  type: "string",
-  pattern: "^[A-Za-z0-9._-]+$",
-  minLength: 1,
-  maxLength: 80,
-};
-
 const ISO_DATE_SCHEMA: Schema = {
   type: "string",
   format: "date",
   pattern: "^\\d{4}-\\d{2}-\\d{2}$",
   description: "Calendar date in YYYY-MM-DD form.",
 };
-
-const URL_SCHEMA = { type: "string", maxLength: 2000 };
 
 const slugPath: Schema = {
   name: "slug",
@@ -89,55 +78,6 @@ const TIER_ENUM = ["S", "A", "B", "C", "Community"];
 const STATUS_ENUM = ["upcoming", "live", "completed", "cancelled"];
 const WEBHOOK_EVENT_ENUM = ["tournament.created", "tournament.updated", "match.score_updated"];
 
-const tournamentInputProperties: Schema = {
-  slug: SLUG_SCHEMA,
-  name: { type: "string", minLength: 2, maxLength: 140 },
-  shortName: { type: "string", maxLength: 64 },
-  game: enumOf(GAMES_ENUM),
-  gameVersion: { type: "string", maxLength: 80 },
-  summary: { type: "string", minLength: 10, maxLength: 1000 },
-  location: { type: "string", maxLength: 160, default: "Online" },
-  isLan: { type: "boolean", default: false },
-  organizerSlug: { type: "string" },
-  organizers: { type: "array", items: { type: "string" }, minItems: 1 },
-  casters: { type: "array", items: { type: "string" }, default: [] },
-  admins: { type: "array", items: { type: "string" }, default: [] },
-  logoSvg: {
-    type: "string",
-    maxLength: 200000,
-    description:
-      "Inline SVG logo. Must be a single <svg> document built only from svg, g, path, circle, ellipse, rect, line, polyline, polygon, defs, linearGradient, radialGradient, stop, clipPath, mask, title, and desc. Scripts, styles, event handlers, external references, and active content are rejected.",
-  },
-  logoUrl: URL_SCHEMA,
-  accentColor: { type: "string", maxLength: 32 },
-  startDate: ISO_DATE_SCHEMA,
-  endDate: { ...ISO_DATE_SCHEMA, description: "Must be on or after startDate." },
-  status: { type: "string", enum: STATUS_ENUM, default: "upcoming" },
-  format: {
-    type: "string",
-    enum: ["single-elimination", "double-elimination", "swiss-playoffs", "round-robin", "groups-playoffs"],
-    default: "single-elimination",
-  },
-  qualificationModel: {
-    type: "string",
-    enum: ["open-qualifier", "mixed", "invitational"],
-    default: "invitational",
-  },
-  participantCount: { type: "number", minimum: 2, maximum: 512, default: 16 },
-  topRankedCount: { type: "number", minimum: 0, maximum: 64, default: 0 },
-  prizePoolUsd: { type: "number", minimum: 0, default: 0 },
-  crowdfundingEnabled: { type: "boolean", default: false },
-  crowdfundingGoalUsd: { type: "number", minimum: 0 },
-  participants: { type: "array", items: ref("Participant"), maxItems: 512, default: [] },
-  bracket: { type: "array", items: ref("BracketRound"), maxItems: 16, default: [] },
-  schedule: { type: "array", items: ref("ScheduleSlot"), maxItems: 256, default: [] },
-  mapPool: { type: "array", items: ref("MapPoolItem"), default: [] },
-  prizeDistribution: { type: "array", items: ref("PrizeDistributionRow"), default: [] },
-  specialRules: { type: "array", items: { type: "string" }, default: [] },
-  links: ref("ExternalLinks"),
-  verifiedOrganizer: { type: "boolean", default: false },
-};
-
 const tierCriteria: Schema = {
   type: "object",
   required: ["id", "label", "score", "maxScore", "detail"],
@@ -151,28 +91,50 @@ const tierCriteria: Schema = {
 };
 
 const schemas: Schema = {
+  ...requests,
+  EditView: {
+    type: "object",
+    required: ["tournament", "access"],
+    properties: {
+      tournament: {
+        allOf: [
+          ref("TournamentInput"),
+          {
+            type: "object",
+            required: ["updatedAt"],
+            properties: { updatedAt: { type: "string", format: "date-time" } },
+          },
+        ],
+      },
+      access: enumOf(["open", "private", "reviewer"]),
+    },
+  },
+  Receipt: {
+    type: "object",
+    required: ["id", "status"],
+    properties: {
+      id: { type: "string", format: "uuid" },
+      status: enumOf(["pending", "resolved", "declined"]),
+      profile: { type: "string" },
+      tournament: { type: "string" },
+      page: { type: "string" },
+    },
+  },
+  EntryReceipt: {
+    type: "object",
+    required: ["id", "status"],
+    properties: {
+      id: { type: "string", format: "uuid" },
+      status: enumOf(["pending", "accepted", "declined", "withdrawn"]),
+    },
+  },
   Error: {
     type: "object",
     required: ["error", "message"],
     properties: {
       error: {
         type: "string",
-        enum: [
-          "invalid_json",
-          "validation_error",
-          "immutable_slug",
-          "invalid_webhook_url",
-          "payload_too_large",
-          "invalid_liquipedia_url",
-          "empty_wikitext",
-          "upstream_error",
-          "upstream_rate_limited",
-          "upstream_unavailable",
-          "upstream_timeout",
-          "not_found",
-          "conflict",
-          "internal_error",
-        ],
+        description: "Stable error code, such as invalid_json, validation_error, not_found, or edit_conflict.",
       },
       message: { type: "string" },
       details: {
@@ -186,8 +148,7 @@ const schemas: Schema = {
   },
   TierEvaluation: {
     type: "object",
-    description:
-      "Deterministic tier score produced by the published OpenBracket formula (v2026.1).",
+    description: "Deterministic tier score produced by the published OpenBracket formula (v2026.1).",
     required: ["tier", "totalScore", "maxScore", "thresholds", "criteria", "rationale", "formulaVersion"],
     properties: {
       tier: enumOf(TIER_ENUM),
@@ -214,134 +175,6 @@ const schemas: Schema = {
       reason: { type: "string" },
       nextTransitionAt: { type: ["string", "null"] },
       ruleRef: { type: "string", example: "/rules#homepage-visibility" },
-    },
-  },
-  Participant: {
-    type: "object",
-    required: ["id", "name"],
-    properties: {
-      id: { type: "string" },
-      name: { type: "string" },
-      seed: { type: "string" },
-      region: { type: "string" },
-      country: { type: "string" },
-      team: { type: "string" },
-      avatarUrl: { type: "string" },
-      profileUrl: { type: "string" },
-      confirmed: { type: "boolean" },
-    },
-  },
-  BracketMatch: {
-    type: "object",
-    required: ["id", "roundId", "order", "entrantA", "entrantB"],
-    properties: {
-      id: ID_SCHEMA,
-      roundId: ID_SCHEMA,
-      order: { type: "number" },
-      bestOf: { type: "number" },
-      scheduledAt: { type: "string" },
-      status: { type: "string", enum: ["pending", "live", "completed"] },
-      entrantA: ref("Entrant"),
-      entrantB: ref("Entrant"),
-      nextMatchId: ID_SCHEMA,
-      streamUrl: URL_SCHEMA,
-      note: { type: "string" },
-    },
-  },
-  Entrant: {
-    type: "object",
-    required: ["label"],
-    properties: {
-      label: { type: "string" },
-      seed: { type: "string" },
-      country: { type: "string" },
-      score: { type: ["number", "null"] },
-      winner: { type: "boolean" },
-    },
-  },
-  BracketRound: {
-    type: "object",
-    required: ["id", "title", "matches"],
-    properties: {
-      id: ID_SCHEMA,
-      title: { type: "string" },
-      dateLabel: { type: "string" },
-      bestOf: { type: "number" },
-      matches: { type: "array", items: ref("BracketMatch") },
-    },
-  },
-  ScheduleSlot: {
-    type: "object",
-    required: ["id", "dayLabel", "startsAt", "title"],
-    properties: {
-      id: ID_SCHEMA,
-      dayLabel: { type: "string" },
-      startsAt: { type: "string" },
-      endsAt: { type: "string" },
-      title: { type: "string" },
-      stage: { type: "string" },
-      bestOf: { type: "string" },
-      streamChannel: { type: "string" },
-    },
-  },
-  MapPoolItem: {
-    type: "object",
-    required: ["name"],
-    properties: {
-      name: { type: "string" },
-      mode: { type: "string" },
-      note: { type: "string" },
-      custom: { type: "boolean" },
-    },
-  },
-  PrizeDistributionRow: {
-    type: "object",
-    required: ["placement", "players", "amountUsd"],
-    properties: {
-      placement: { type: "string" },
-      players: { type: "number" },
-      amountUsd: { type: "number" },
-      sharePercent: { type: "number" },
-    },
-  },
-  ExternalLinks: {
-    type: "object",
-    properties: {
-      website: URL_SCHEMA,
-      matcherinoId: { type: "string", maxLength: 64 },
-      matcherinoUrl: URL_SCHEMA,
-      twitch: { type: "string", maxLength: 200 },
-      youtube: URL_SCHEMA,
-      discord: URL_SCHEMA,
-      liquipediaUrl: URL_SCHEMA,
-      rulebookUrl: URL_SCHEMA,
-    },
-  },
-  TournamentInput: {
-    type: "object",
-    description: "Full tournament payload. endDate must be on or after startDate.",
-    required: ["slug", "name", "game", "summary", "organizerSlug", "organizers", "startDate", "endDate"],
-    properties: tournamentInputProperties,
-  },
-  TournamentCreateRequest: {
-    allOf: [
-      ref("TournamentInput"),
-      {
-        type: "object",
-        properties: {
-          actor: { type: "string", default: "Organizer", description: "Name recorded in the public audit log." },
-          action: { type: "string", enum: ["create", "import"], default: "create" },
-        },
-      },
-    ],
-  },
-  TournamentPatchRequest: {
-    type: "object",
-    description: "Any subset of TournamentInput fields. Unknown fields are rejected; slug is immutable.",
-    properties: {
-      ...tournamentInputProperties,
-      slug: { ...SLUG_SCHEMA, description: "Immutable; must match the path slug if present." },
-      actor: { type: "string", default: "Organizer" },
     },
   },
   Tournament: {
@@ -399,38 +232,6 @@ const schemas: Schema = {
       },
     ],
   },
-  PlayerLinks: {
-    type: "object",
-    properties: {
-      website: URL_SCHEMA,
-      twitch: { type: "string", maxLength: 200, description: "Handle or full URL." },
-      youtube: URL_SCHEMA,
-      x: URL_SCHEMA,
-      statsUrl: URL_SCHEMA,
-      statsLabel: { type: "string", maxLength: 80 },
-    },
-  },
-  PlayerInput: {
-    type: "object",
-    description: "Player profile. Unknown fields are ignored.",
-    required: ["slug", "name", "game", "country", "countryName", "region", "bio"],
-    properties: {
-      slug: PLAYER_SLUG_SCHEMA,
-      name: { type: "string", minLength: 1, maxLength: 80 },
-      fullName: { type: "string", maxLength: 120 },
-      game: enumOf(GAMES_ENUM),
-      country: { type: "string", minLength: 2, maxLength: 4, description: "ISO 3166-1 alpha-2 or similar short code." },
-      countryName: { type: "string", minLength: 2, maxLength: 80 },
-      region: { type: "string", minLength: 2, maxLength: 60 },
-      team: { type: "string", maxLength: 80 },
-      role: { type: "string", maxLength: 80 },
-      bio: { type: "string", minLength: 10, maxLength: 1000 },
-      achievements: { type: "array", items: { type: "string", maxLength: 300 }, maxItems: 50, default: [] },
-      earningsUsd: { type: "number", minimum: 0 },
-      avatarUrl: URL_SCHEMA,
-      links: { ...ref("PlayerLinks"), description: "External profile links." },
-    },
-  },
   Player: {
     allOf: [
       ref("PlayerInput"),
@@ -444,7 +245,20 @@ const schemas: Schema = {
   PlayerAppearance: {
     type: "object",
     description: "One tournament the player is entered in, with every bracket match that names them.",
-    required: ["slug", "name", "game", "startDate", "endDate", "status", "tier", "prizePoolUsd", "seed", "region", "confirmed", "matches"],
+    required: [
+      "slug",
+      "name",
+      "game",
+      "startDate",
+      "endDate",
+      "status",
+      "tier",
+      "prizePoolUsd",
+      "seed",
+      "region",
+      "confirmed",
+      "matches",
+    ],
     properties: {
       slug: SLUG_SCHEMA,
       name: { type: "string" },
@@ -470,7 +284,15 @@ const schemas: Schema = {
   },
   Game: {
     type: "object",
-    required: ["slug", "name", "shortName", "genre", "prizeBenchmarksUsd", "homepageWindowDays", "tournamentCount"],
+    required: [
+      "slug",
+      "name",
+      "shortName",
+      "genre",
+      "prizeBenchmarksUsd",
+      "homepageWindowDays",
+      "tournamentCount",
+    ],
     properties: {
       slug: enumOf(GAMES_ENUM),
       name: { type: "string" },
@@ -481,7 +303,9 @@ const schemas: Schema = {
       description: { type: "string" },
       prizeBenchmarksUsd: {
         type: "object",
-        properties: Object.fromEntries(TIER_ENUM.filter((t) => t !== "Community").map((t) => [t, { type: "number" }])),
+        properties: Object.fromEntries(
+          TIER_ENUM.filter((t) => t !== "Community").map((t) => [t, { type: "number" }]),
+        ),
       },
       homepageWindowDays: {
         type: "object",
@@ -530,7 +354,12 @@ const schemas: Schema = {
     description:
       "Provide either wikitext or a liquipedia.net page URL. When both are sent, the wikitext fetched from the URL is used.",
     properties: {
-      wikitext: { type: "string", minLength: 1, maxLength: 200000, description: "Raw {{Infobox league}} wikitext." },
+      wikitext: {
+        type: "string",
+        minLength: 1,
+        maxLength: 200000,
+        description: "Raw {{Infobox league}} wikitext.",
+      },
       url: {
         type: "string",
         format: "uri",
@@ -550,16 +379,26 @@ const schemas: Schema = {
       detectedTemplates: { type: "array", items: { type: "string" } },
       rawFieldsCount: { type: "number" },
       tierEvaluation: ref("TierEvaluation"),
-      wikitext: { type: "string", description: "Raw wikitext fetched from Liquipedia; only present when a url was supplied." },
-      sourceUrl: { type: "string", format: "uri", description: "Canonical liquipedia.net URL; only present when a url was supplied." },
-      resolvedTitle: { type: "string", description: "Liquipedia page title; only present when a url was supplied." },
+      wikitext: {
+        type: "string",
+        description: "Raw wikitext fetched from Liquipedia; only present when a url was supplied.",
+      },
+      sourceUrl: {
+        type: "string",
+        format: "uri",
+        description: "Canonical liquipedia.net URL; only present when a url was supplied.",
+      },
+      resolvedTitle: {
+        type: "string",
+        description: "Liquipedia page title; only present when a url was supplied.",
+      },
     },
   },
   Webhook: {
     type: "object",
     required: ["id", "url", "events", "active", "createdAt"],
     description:
-      "Subscription record. GET /api/v1/webhooks redacts url to the origin plus first path segment (…/••••) so bearer secrets are never exposed; POST returns the full url.",
+      "Subscription record. GET /api/v1/webhooks redacts url to the origin with a masked path (…/••••) so bearer secrets are never exposed; POST returns the full url.",
     properties: {
       id: { type: "string" },
       url: { type: "string", description: "Full URL on registration; redacted when listed." },
@@ -573,16 +412,29 @@ const schemas: Schema = {
     type: "object",
     required: ["url", "events"],
     properties: {
-      url: { type: "string", format: "uri", description: "Public HTTPS endpoint. Private and localhost targets are rejected in production." },
+      url: {
+        type: "string",
+        format: "uri",
+        description: "Public HTTPS endpoint. Private and localhost targets are rejected in production.",
+      },
       events: { type: "array", items: enumOf(WEBHOOK_EVENT_ENUM), minItems: 1, maxItems: 10 },
-      gameFilter: { type: ["string", "null"], enum: [...GAMES_ENUM, null], description: "Only deliver events for this game." },
+      gameFilter: {
+        type: ["string", "null"],
+        enum: [...GAMES_ENUM, null],
+        description: "Only deliver events for this game.",
+      },
     },
   },
   WebhookRegisterResponse: {
     type: "object",
-    required: ["webhook", "signatureHeader", "signatureEnabled"],
+    required: ["webhook", "signatureHeader", "signatureEnabled", "managementKey"],
     properties: {
       webhook: ref("Webhook"),
+      managementKey: {
+        type: "string",
+        pattern: "^[0-9a-f]{64}$",
+        description: "Returned once. Keep it private for removal.",
+      },
       signatureHeader: { type: "string", example: "X-OpenBracket-Signature" },
       signatureEnabled: { type: "boolean" },
     },
@@ -609,10 +461,586 @@ const tags = [
   { name: "import", description: "Liquipedia wikitext conversion." },
   { name: "revisions", description: "Public audit log." },
   { name: "webhooks", description: "Webhook subscriptions and deliveries." },
+  { name: "aoe2", description: "AoE2 directory, tournament archive and calendar." },
+  { name: "community", description: "Evidence, receipts, version history and review." },
+  { name: "scoring", description: "Time-limited scorekeeper access and live match results." },
+  { name: "registrations", description: "Tournament entries and organizer decisions." },
+  { name: "maps", description: "Game maps and tournament pools." },
+  { name: "organizers", description: "Organizer profiles and events." },
   { name: "meta", description: "API metadata." },
 ];
 
+const reviewer = { editor: [] };
+const management = [{ owner: [] }, reviewer];
+const entrant = { entry: [] };
+const forbidden = errorResponse("The supplied key does not authorize this action.");
+const stale = errorResponse("The saved version has changed. Read it again before retrying.");
+const ifMatch = {
+  name: "If-Match",
+  in: "header",
+  schema: { type: "string" },
+  description: "Use the exact quoted ETag from GET to prevent overwriting a newer edit.",
+};
+
+const uuid = { type: "string", format: "uuid" };
+const object = { type: "object" };
+const string = { type: "string" };
+const stamp = { type: "string", format: "date-time" };
+const rows = (items: Schema = object) => ({ type: "array", items });
+const shape = (properties: Record<string, Schema>) => ({
+  type: "object",
+  properties,
+  required: Object.keys(properties),
+});
+const inputErrors = {
+  400: errorResponse("Invalid or missing fields."),
+  413: errorResponse("Request too large."),
+  415: errorResponse("Send application/json."),
+};
+const reviewErrors = {
+  400: inputErrors[400],
+  403: forbidden,
+  409: errorResponse("The record has already been reviewed or the target has changed."),
+  413: inputErrors[413],
+};
+const awaiting = jsonResponse("Saved for review. Keep the receipt id to check progress.", ref("Receipt"));
+const accessResponse = shape({
+  stamp,
+  access: enumOf(["open", "private", "reviewer"]),
+  scorekeepers: { type: "integer" },
+});
+const catalogResponse = shape({
+  asOf: ISO_DATE_SCHEMA,
+  players: rows({
+    type: "object",
+    properties: {
+      id: { type: "integer" },
+      name: string,
+      rank: { type: ["integer", "null"] },
+      elo: { type: ["integer", "null"] },
+      country: string,
+      aliases: rows(string),
+      path: string,
+    },
+  }),
+  events: rows({
+    type: "object",
+    properties: {
+      id: { type: "integer" },
+      name: string,
+      start: string,
+      end: string,
+      roster: rows({ type: "integer" }),
+      resultsChecked: string,
+      path: string,
+    },
+  }),
+  sourceAudit: object,
+  teamEvents: rows(),
+  historicalTeams: rows(string),
+  listings: rows(),
+  countries: rows(string),
+  tournamentSeries: rows(),
+  civs: rows(),
+  items: rows(),
+  releases: rows(),
+  patch: string,
+  sources: object,
+});
+const scoreResponse = shape({
+  source: string,
+  columns: rows(string),
+  weeklyChecked: { type: ["string", "null"] },
+  weekly: rows(),
+  events: rows({
+    type: "object",
+    properties: {
+      id: { type: "integer" },
+      checked: stamp,
+      rows: rows({
+        type: "array",
+        minItems: 13,
+        maxItems: 13,
+        description:
+          "Read by the columns array. Sides a, b and winner use tournament player IDs. Absent dates and decisions are null.",
+      }),
+    },
+  }),
+});
+const passShape = shape({
+  id: uuid,
+  label: string,
+  matchId: { type: ["string", "null"] },
+  matchLabel: { type: ["string", "null"] },
+  createdAt: stamp,
+  expiresAt: stamp,
+});
+const sessionResponse = shape({
+  tournament: ref("Tournament"),
+  pass: { oneOf: [passShape, { type: "null" }] },
+});
+const scoringAuth = [{ scorer: [] }, ...management];
+const extraPaths = {
+  "/api/v1/aoe2/catalog": {
+    get: {
+      tags: ["aoe2"],
+      summary: "Read the dated player, event, series and reference catalog",
+      description:
+        "Archive player IDs and event IDs have separate namespaces. DE account IDs are independent. Organizer records are in /aoe2/local.",
+      responses: { 200: jsonResponse("Public archive and source credits.", catalogResponse) },
+    },
+  },
+  "/api/v1/aoe2/series": {
+    get: {
+      tags: ["aoe2"],
+      summary: "Read tournament match results and weekly ratings",
+      description:
+        "Use event id to join to /aoe2/catalog. A selective event may omit matches. Treat results as spoilers.",
+      responses: { 200: jsonResponse("Compact result sheets with their column names.", scoreResponse) },
+    },
+  },
+  "/api/v1/aoe2/local": {
+    get: {
+      tags: ["aoe2"],
+      summary: "Read organizer listings, matches and stored player summaries",
+      description:
+        "Join fixtures to events by event href for exact starts, channels and published match states. The sourceEventId on a community submission is a proposed reference. Only eloId is a reviewed cross-link. The other group holds team series and entrants without a tournament identity. Keep their results separate from ranked singles.",
+      responses: {
+        200: jsonResponse(
+          "Organizer data.",
+          shape({ events: rows(), fixtures: rows(), matches: rows(), other: rows(), profiles: rows() }),
+        ),
+      },
+    },
+  },
+  "/api/v1/aoe2/calendar.ics": {
+    get: {
+      tags: ["calendar", "aoe2"],
+      summary: "Subscribe to the combined AoE2 calendar",
+      description: "Recent and upcoming dated listings, with organizer schedules and planned match broadcasts.",
+      responses: { 200: textResponse("Combined iCalendar feed.", "text/calendar") },
+    },
+  },
+  "/api/v1/aoe2/feed/{name}": {
+    parameters: [
+      { in: "path", name: "name", required: true, schema: enumOf(["players", "tournaments", "scores"]) },
+    ],
+    get: {
+      tags: ["aoe2"],
+      summary: "Check the optional Cloudflare refresh feed",
+      description:
+        "A supplemental cache for current records only. Use the published snapshot on failure or 204. This route can return an earlier successful check.",
+      parameters: [
+        queryParam(
+          "event",
+          { type: "integer", minimum: 1 },
+          "Request a known active score table on the scores feed.",
+        ),
+      ],
+      responses: {
+        200: jsonResponse("A cached source update.", { oneOf: [object, rows()] }),
+        204: { description: "No feed available." },
+        404: errorResponse("Unknown feed."),
+      },
+    },
+  },
+  "/api/v1/organizers": {
+    get: {
+      tags: ["organizers"],
+      summary: "List organizers and hosted tournament summaries",
+      responses: {
+        200: jsonResponse("Public host directory.", shape({ organizers: rows(), tournaments: rows() })),
+      },
+    },
+  },
+  "/api/v1/maps": {
+    get: {
+      tags: ["maps"],
+      summary: "Search maps by game or name",
+      parameters: [
+        queryParam("game", enumOf(GAMES_ENUM), "Game slug."),
+        queryParam("q", string, "Search term."),
+      ],
+      responses: {
+        200: jsonResponse("Map directory.", shape({ count: { type: "integer" }, maps: rows() })),
+        400: inputErrors[400],
+      },
+    },
+  },
+  "/api/v1/maps/{slug}": {
+    parameters: [{ in: "path", name: "slug", required: true, schema: string }],
+    get: {
+      tags: ["maps"],
+      summary: "Get map details and appearances",
+      parameters: [queryParam("format", enumOf(["markdown"]), "Return Markdown instead of JSON.")],
+      responses: {
+        200: {
+          description: "Map details.",
+          content: {
+            "application/json": { schema: shape({ map: object }) },
+            "text/markdown": { schema: string },
+          },
+        },
+        404: errorResponse("Unknown map."),
+      },
+    },
+  },
+  "/api/v1/contributions/players": {
+    get: {
+      tags: ["community"],
+      summary: "Check the current stored AoE2 profile before editing",
+      parameters: [{ name: "slug", in: "query", required: true, schema: PLAYER_SLUG_SCHEMA }],
+      responses: {
+        200: jsonResponse(
+          "Null when the address is unused.",
+          shape({ profile: { oneOf: [ref("Player"), { type: "null" }] } }),
+        ),
+        400: inputErrors[400],
+        409: errorResponse("The address belongs to another game."),
+      },
+    },
+    post: {
+      tags: ["community"],
+      summary: "Propose a new player or a sourced profile edit",
+      requestBody: jsonBody("Profile fields, timestamp and source link.", ref("ProfileProposal")),
+      responses: {
+        202: awaiting,
+        ...inputErrors,
+        404: errorResponse("Unknown tournament player."),
+        409: errorResponse("Wrong identity or stale edit."),
+      },
+    },
+  },
+  "/api/v1/contributions/pages": {
+    get: {
+      tags: ["community"],
+      summary: "Read a published page note or the 30 latest updates",
+      parameters: [
+        queryParam(
+          "page",
+          { type: "string" },
+          "Canonical path of an AoE2 event, team, country, map, series, civilization or tech tree entry.",
+        ),
+      ],
+      responses: {
+        200: jsonResponse("Latest note or recent updates. Version 0 indicates an empty history.", {
+          oneOf: [
+            shape({
+              page: { type: "string" },
+              category: { type: "string" },
+              title: { type: "string" },
+              version: { type: "integer" },
+              note: { oneOf: [ref("PageNote"), { type: "null" }] },
+              publishedAt: { oneOf: [stamp, { type: "null" }] },
+            }),
+            shape({
+              updates: rows(
+                shape({
+                  page: { type: "string" },
+                  category: { type: "string" },
+                  title: { type: "string" },
+                  version: { type: "integer" },
+                  publishedAt: stamp,
+                }),
+              ),
+            }),
+          ],
+        }),
+        404: notFound,
+      },
+    },
+    post: {
+      tags: ["community"],
+      summary: "Submit a sourced note, revision or removal for review",
+      requestBody: jsonBody("Note, page, version, private reason and consent.", ref("PageProposal")),
+      responses: {
+        202: awaiting,
+        ...inputErrors,
+        404: notFound,
+        409: errorResponse("Page note changed before submission."),
+      },
+    },
+  },
+  "/api/v1/corrections": {
+    get: {
+      tags: ["community"],
+      summary: "Look up a receipt or review the pending inbox",
+      description:
+        "Anyone holding a receipt can read its status. The pending queue requires reviewer authorization and returns up to 50 items.",
+      parameters: [
+        queryParam(
+          "receipt",
+          uuid,
+          "Opaque id from an earlier submission. All other parameters are for reviewers only.",
+        ),
+        queryParam("kind", { type: "string", enum: Object.keys(reviewTypes) }, "Type of change to review."),
+        queryParam("category", { type: "string", enum: [...categories] }, "Subject category."),
+        queryParam("q", { type: "string", maxLength: 160 }, "Literal part of the subject or receipt ID."),
+        queryParam("after", string, "The next cursor from the previous page. Keep all filters unchanged."),
+        queryParam(
+          "limit",
+          { type: "integer", minimum: 1, maximum: 50, default: 50 },
+          "Maximum number of items.",
+        ),
+      ],
+      security: [{}, reviewer],
+      responses: {
+        200: jsonResponse(
+          "One receipt or the private inbox, oldest first. A null next cursor means there are no more pending items.",
+          { oneOf: [ref("Receipt"), shape({ items: rows(), next: { type: ["string", "null"] } })] },
+        ),
+        400: errorResponse("Invalid inbox filters or cursor."),
+        403: forbidden,
+        404: errorResponse("Unknown receipt."),
+      },
+    },
+    post: {
+      tags: ["community"],
+      summary: "Report missing or incorrect information",
+      requestBody: jsonBody("Describe the correction and cite a public source.", ref("Correction")),
+      responses: { 202: awaiting, ...inputErrors },
+    },
+    patch: {
+      tags: ["community"],
+      summary: "Resolve a report, publish a profile or reference note, or decline a submission",
+      security: [reviewer],
+      description:
+        "Resolving a profile requires publishProfile=true. Publishing a page note or removal requires publishNote=true. Approve tournament changes through their own suggestions path.",
+      requestBody: jsonBody("Reviewer decision.", ref("CorrectionDecision")),
+      responses: { 200: jsonResponse("Decision saved.", ref("Receipt")), ...reviewErrors },
+    },
+  },
+  "/api/v1/tournaments/{slug}/versions": {
+    parameters: [slugPath],
+    get: {
+      tags: ["community"],
+      summary: "Read up to 20 private versions or a specific snapshot",
+      security: management,
+      parameters: [queryParam("id", string, "Revision id from the versions list.")],
+      responses: {
+        200: jsonResponse("A saved snapshot or recent changes.", {
+          oneOf: [shape({ versions: rows() }), shape({ tournament: ref("TournamentInput") })],
+        }),
+        403: forbidden,
+        404: notFound,
+      },
+    },
+  },
+  "/api/v1/tournaments/{slug}/suggestions": {
+    parameters: [slugPath],
+    get: {
+      tags: ["community"],
+      summary: "Read pending edits or compare one change",
+      security: management,
+      parameters: [queryParam("id", uuid, "Suggestion id to compare with the current page.")],
+      responses: {
+        200: jsonResponse("Pending edits or the selected comparison.", {
+          oneOf: [
+            shape({ items: rows(), stamp }),
+            shape({ item: object, current: ref("TournamentInput"), stamp }),
+          ],
+        }),
+        403: forbidden,
+        404: notFound,
+        409: reviewErrors[409],
+      },
+    },
+    post: {
+      tags: ["community"],
+      summary: "Propose a sourced tournament patch for review",
+      requestBody: jsonBody("Proposed fields and the tournament updatedAt stamp.", ref("TournamentSuggestion")),
+      responses: { 202: awaiting, ...inputErrors, 403: forbidden, 404: notFound, 412: stale },
+    },
+    patch: {
+      tags: ["community"],
+      summary: "Publish or decline an edit",
+      security: management,
+      requestBody: jsonBody("Approval requires the current stamp and publish=true.", ref("SuggestionDecision")),
+      responses: {
+        200: jsonResponse("Decision saved.", ref("Receipt")),
+        ...reviewErrors,
+        404: notFound,
+        412: stale,
+      },
+    },
+  },
+  "/api/v1/tournaments/{slug}/access": {
+    parameters: [slugPath],
+    get: {
+      tags: ["community"],
+      summary: "Check authority to replace an event key",
+      security: management,
+      responses: {
+        200: jsonResponse("Access type, version and active scorekeeper count.", accessResponse),
+        403: forbidden,
+        404: notFound,
+      },
+    },
+    patch: {
+      tags: ["community"],
+      summary: "Assign or replace a private tournament key and revoke scorekeeper access",
+      description:
+        "Only reviewers can assign the first owner. Back up the new key separately and send it as X-OpenBracket-New-Edit-Key. Check with GET and the new key if the response is lost.",
+      security: [
+        { owner: [], replacement: [] },
+        { editor: [], replacement: [] },
+      ],
+      requestBody: jsonBody("Latest stamp and confirmation.", ref("EditAccessRequest")),
+      responses: {
+        200: jsonResponse("Key updated.", accessResponse),
+        400: inputErrors[400],
+        403: forbidden,
+        404: notFound,
+        409: errorResponse("The supplied key is already active."),
+        412: stale,
+        413: inputErrors[413],
+      },
+    },
+  },
+  "/api/v1/tournaments/{slug}/scorekeepers": {
+    parameters: [slugPath],
+    get: {
+      tags: ["scoring"],
+      summary: "List active scorekeepers without exposing keys",
+      security: management,
+      responses: {
+        200: jsonResponse(
+          "Public labels and access windows for this event.",
+          shape({ passes: rows(passShape), stamp }),
+        ),
+        403: forbidden,
+        404: notFound,
+      },
+    },
+    post: {
+      tags: ["scoring"],
+      summary: "Issue a scorekeeper key",
+      security: management,
+      requestBody: jsonBody(
+        "Use updatedAt as stamp. Match ID is optional. The public label identifies the scorer on each saved revision. Valid for up to 72 hours.",
+        ref("ScorekeeperRequest"),
+      ),
+      responses: {
+        201: jsonResponse("One-time key and scope.", shape({ pass: passShape, key: string })),
+        ...reviewErrors,
+        404: notFound,
+        412: stale,
+      },
+    },
+    delete: {
+      tags: ["scoring"],
+      summary: "Revoke a scorekeeper key immediately",
+      security: management,
+      requestBody: jsonBody("Send the grant ID.", ref("ScorekeeperRevoke")),
+      responses: {
+        200: jsonResponse("Key revoked.", shape({ revoked: { type: "boolean" } })),
+        400: inputErrors[400],
+        403: forbidden,
+        404: notFound,
+        413: inputErrors[413],
+      },
+    },
+  },
+  "/api/v1/tournaments/{slug}/scores": {
+    parameters: [slugPath],
+    get: {
+      tags: ["scoring"],
+      summary: "Read the current draw and your scoring scope",
+      security: scoringAuth,
+      responses: {
+        200: jsonResponse("Current record and optional scorekeeper scope.", sessionResponse),
+        403: forbidden,
+        404: notFound,
+      },
+    },
+    post: {
+      tags: ["scoring"],
+      summary: "Publish a live score or a final result",
+      security: scoringAuth,
+      requestBody: jsonBody(
+        "Supply both scores, match ID, status and updatedAt as stamp. Include the complete log when a match has games. Final results can only be changed through Studio or a full tournament edit.",
+        ref("ScoreRequest"),
+      ),
+      responses: {
+        200: jsonResponse("Updated draw with the winner advanced as needed.", sessionResponse),
+        ...reviewErrors,
+        404: notFound,
+        412: stale,
+      },
+    },
+  },
+  "/api/v1/tournaments/{slug}/registrations": {
+    parameters: [slugPath],
+    get: {
+      tags: ["registrations"],
+      summary: "Check one entry or read the organizer queue",
+      security: [entrant, ...management],
+      description:
+        "Use an entry key to see your receipt. Use only a management key to read up to 50 pending applications.",
+      parameters: [
+        queryParam(
+          "offset",
+          { type: "integer", minimum: 0, maximum: 1024 },
+          "Number of pending entries to skip.",
+        ),
+      ],
+      responses: {
+        200: jsonResponse("Individual receipt or private entries.", {
+          oneOf: [ref("EntryReceipt"), shape({ items: rows(), pending: { type: "integer" }, stamp })],
+        }),
+        400: inputErrors[400],
+        403: forbidden,
+        404: notFound,
+      },
+    },
+    post: {
+      tags: ["registrations"],
+      summary: "Register a player or team with a fresh entry key",
+      security: [entrant],
+      requestBody: jsonBody(
+        "Current tournament stamp, exact roster and explicit consent for publication on acceptance.",
+        ref("RegistrationRequest"),
+      ),
+      responses: {
+        200: jsonResponse("Previous entry for this key.", ref("EntryReceipt")),
+        202: jsonResponse("Entry submitted.", ref("EntryReceipt")),
+        ...inputErrors,
+        404: notFound,
+        409: errorResponse("Registration closed, capacity reached or duplicate entry."),
+        412: stale,
+      },
+    },
+    delete: {
+      tags: ["registrations"],
+      summary: "Withdraw a pending entry",
+      security: [entrant],
+      responses: {
+        200: jsonResponse("Entry withdrawn.", ref("EntryReceipt")),
+        400: inputErrors[400],
+        404: notFound,
+        409: errorResponse("No pending entry."),
+      },
+    },
+    patch: {
+      tags: ["registrations"],
+      summary: "Accept or decline up to 32 entries together",
+      security: management,
+      requestBody: jsonBody(
+        "Approval adds participants to the public roster. Existing matches stay in place.",
+        ref("RegistrationDecision"),
+      ),
+      responses: {
+        200: jsonResponse("Decision saved.", shape({ ids: rows(uuid), status: string, stamp })),
+        ...reviewErrors,
+        404: notFound,
+        412: stale,
+      },
+    },
+  },
+};
+
 const paths: Record<string, Record<string, unknown>> = {
+  ...extraPaths,
   "/api/v1/tournaments": {
     get: {
       tags: ["tournaments"],
@@ -637,10 +1065,16 @@ const paths: Record<string, Record<string, unknown>> = {
     post: {
       tags: ["tournaments"],
       summary: "Create a tournament",
+      security: [{}, ...management],
       description:
-        "Creates a tournament, records a revision in the public audit log, and fires the `tournament.created` webhook.",
+        "Use X-OpenBracket-Edit-Key on creation to protect later edits. Generate 32 random bytes as lowercase hex and keep the key private. Omitting it leaves an unverified page open to edits. Direct sign-ups require a private or verified page. Only reviewers can set verifiedOrganizer.",
       requestBody: jsonBody("Tournament payload.", ref("TournamentCreateRequest")),
       responses: {
+        200: jsonResponse(
+          "An identical retry using the original key returned the earlier publication.",
+          ref("Tournament"),
+        ),
+        403: forbidden,
         201: jsonResponse("Created. Location header points at the new resource.", ref("Tournament")),
         400: errorResponse("Validation failed or JSON is malformed."),
         409: errorResponse("A tournament with the same slug already exists."),
@@ -656,6 +1090,7 @@ const paths: Record<string, Record<string, unknown>> = {
       description:
         "Returns the tournament with tier evaluation, visibility, normalized stream links, and its full revision history. Send `Accept: text/markdown` to receive an agent-friendly Markdown document instead of JSON.",
       parameters: [
+        queryParam("editing", enumOf(["1"]), "Return the Studio editing view and access type."),
         {
           name: "Accept",
           in: "header",
@@ -666,9 +1101,15 @@ const paths: Record<string, Record<string, unknown>> = {
       ],
       responses: {
         200: {
-          description: "Tournament detail as JSON, or Markdown when requested.",
+          description: "Tournament detail as JSON, the editing view, or Markdown when requested.",
+          headers: {
+            ETag: {
+              schema: { type: "string" },
+              description: "Quoted updatedAt. Pass this as If-Match when editing.",
+            },
+          },
           content: {
-            "application/json": { schema: ref("TournamentDetail") },
+            "application/json": { schema: { oneOf: [ref("TournamentDetail"), ref("EditView")] } },
             "text/markdown": { example: "# King of Europe 2027\n" },
           },
         },
@@ -678,10 +1119,14 @@ const paths: Record<string, Record<string, unknown>> = {
     patch: {
       tags: ["tournaments"],
       summary: "Partially update a tournament",
+      parameters: [ifMatch],
+      security: [{}, ...management],
       description:
-        "Merges the provided fields, recalculates the tier, appends a revision, and fires `tournament.updated` (or `match.score_updated` when `bracket` is included).",
+        "Use the owner or reviewer key for protected pages. Changes recalculate the tier and create a public revision. A changed bracket fires match.score_updated. Identical retries create no extra revision.",
       requestBody: jsonBody("Partial tournament payload.", ref("TournamentPatchRequest")),
       responses: {
+        403: forbidden,
+        412: stale,
         200: jsonResponse("Updated tournament.", ref("Tournament")),
         400: errorResponse("Validation failed, unknown field, or slug change attempted."),
         404: notFound,
@@ -691,7 +1136,13 @@ const paths: Record<string, Record<string, unknown>> = {
     delete: {
       tags: ["tournaments"],
       summary: "Delete a tournament",
+      description:
+        "Protected pages require an owner or reviewer key. Only reviewers can delete verified events.",
+      parameters: [ifMatch],
+      security: [{}, ...management],
       responses: {
+        403: forbidden,
+        412: stale,
         200: jsonResponse("Deleted.", {
           type: "object",
           properties: { deleted: { type: "boolean" }, slug: { type: "string" } },
@@ -742,7 +1193,11 @@ const paths: Record<string, Record<string, unknown>> = {
       description: "Every player profile sorted by name.",
       parameters: [
         queryParam("game", enumOf(GAMES_ENUM), "Filter by game slug."),
-        queryParam("region", { type: "string" }, "Exact region match, case-insensitive (e.g. Europe, The World)."),
+        queryParam(
+          "region",
+          { type: "string" },
+          "Exact region match, case-insensitive (e.g. Europe, The World).",
+        ),
         queryParam("q", { type: "string" }, "Search name, slug, and full name."),
       ],
       responses: {
@@ -757,10 +1212,12 @@ const paths: Record<string, Record<string, unknown>> = {
     post: {
       tags: ["players"],
       summary: "Create or update a player",
+      security: [reviewer],
       description:
         "Upserts the profile by slug: 201 with a Location header when the slug is new, 200 when an existing profile was replaced.",
       requestBody: jsonBody("Player profile.", ref("PlayerInput")),
       responses: {
+        403: forbidden,
         200: jsonResponse("Existing profile updated.", ref("Player")),
         201: jsonResponse("Profile created.", ref("Player")),
         400: errorResponse("Validation failed or JSON is malformed."),
@@ -791,7 +1248,11 @@ const paths: Record<string, Record<string, unknown>> = {
           schema: { type: "string", enum: ["application/json", "text/markdown"] },
           description: "Content negotiation. Responses carry `Vary: Accept`.",
         },
-        queryParam("format", enumOf(["markdown"]), "Force the Markdown dossier, e.g. for a plain browser link."),
+        queryParam(
+          "format",
+          enumOf(["markdown"]),
+          "Force the Markdown dossier, e.g. for a plain browser link.",
+        ),
       ],
       responses: {
         200: {
@@ -825,7 +1286,8 @@ const paths: Record<string, Record<string, unknown>> = {
     get: {
       tags: ["games"],
       summary: "List supported games",
-      description: "Game configurations with published prize benchmarks, homepage windows, and live tournament counts.",
+      description:
+        "Game configurations with published prize benchmarks, homepage windows, and live tournament counts.",
       responses: {
         200: jsonResponse("Games.", {
           type: "object",
@@ -872,7 +1334,11 @@ const paths: Record<string, Record<string, unknown>> = {
       summary: "Browse the public audit log",
       parameters: [
         queryParam("slug", { type: "string" }, "Limit to one tournament."),
-        queryParam("limit", { type: "number", minimum: 1, maximum: 200, default: 50 }, "Maximum entries, newest first."),
+        queryParam(
+          "limit",
+          { type: "number", minimum: 1, maximum: 200, default: 50 },
+          "Maximum entries, newest first.",
+        ),
       ],
       responses: {
         200: jsonResponse("Revisions.", {
@@ -888,7 +1354,7 @@ const paths: Record<string, Record<string, unknown>> = {
       tags: ["webhooks"],
       summary: "List webhook subscriptions",
       description:
-        "Returns every subscription with its url redacted to the origin plus first path segment (…/••••). Register a webhook to receive the full url.",
+        "Returns every subscription with its url redacted to the origin with a masked path (…/••••). Register a webhook to receive the full url.",
       responses: {
         200: jsonResponse("Subscriptions.", {
           type: "object",
@@ -903,7 +1369,11 @@ const paths: Record<string, Record<string, unknown>> = {
         "Registers an HTTPS endpoint for one or more events. Deliveries POST a WebhookDelivery body with a 3s timeout and are not retried.",
       requestBody: jsonBody("Subscription request.", ref("WebhookRegisterRequest")),
       responses: {
-        201: jsonResponse("Registered. The full url is returned once, here.", ref("WebhookRegisterResponse")),
+        409: errorResponse("There are already 24 active subscriptions."),
+        201: jsonResponse(
+          "Registered. Both the full URL and management key are returned once.",
+          ref("WebhookRegisterResponse"),
+        ),
         400: errorResponse("Validation failed or URL is not an allowed public HTTPS endpoint."),
         413: errorResponse("Request body exceeds 1 MB."),
       },
@@ -922,8 +1392,10 @@ const paths: Record<string, Record<string, unknown>> = {
     delete: {
       tags: ["webhooks"],
       summary: "Delete a webhook subscription",
-      description: "Unregisters the endpoint. No further deliveries are attempted.",
+      description: "Use the subscription management key as X-OpenBracket-Edit-Key or supply a reviewer key.",
+      security: management,
       responses: {
+        403: forbidden,
         200: jsonResponse("Deleted.", {
           type: "object",
           required: ["deleted", "id"],
@@ -943,7 +1415,7 @@ const paths: Record<string, Record<string, unknown>> = {
 };
 
 const WEBHOOK_SIGNATURE_NOTE =
-  "Outbound deliveries are signed with HMAC-SHA256 when OPENBRACKET_WEBHOOK_SECRET is configured: `X-OpenBracket-Signature: sha256=<hex of HMAC(secret, X-OpenBracket-Timestamp + \".\" + rawBody)>`.";
+  'Outbound deliveries are signed with HMAC-SHA256 when OPENBRACKET_WEBHOOK_SECRET is configured: `X-OpenBracket-Signature: sha256=<hex of HMAC(secret, X-OpenBracket-Timestamp + "." + rawBody)>`.';
 
 function buildSpec(origin: string): Record<string, unknown> {
   return {
@@ -952,14 +1424,47 @@ function buildSpec(origin: string): Record<string, unknown> {
       title: "OpenBracket Public API",
       version: "2026.1",
       description:
-        "Free, MIT-licensed REST API for the open-source esports encyclopedia, tournament calendar, and bracket platform. Every tier and homepage placement is computed by the published formula v2026.1. Send `Accept: text/markdown` to tournament endpoints for agent-friendly Markdown, subscribe to `/api/v1/calendar.ics`, and read `/llms.txt` for a machine-readable overview.",
+        "REST API for OpenBracket. The MIT license covers the software. Refer to the linked sources for third-party data terms. Every tier and homepage placement is computed by the published formula v2026.1. Send `Accept: text/markdown` to tournament endpoints for agent-friendly Markdown, subscribe to `/api/v1/calendar.ics`, and read `/llms.txt` for a machine-readable overview.",
       license: { name: "MIT", identifier: "MIT" },
       contact: { name: "OpenBracket", url: `${origin}/api-docs` },
     },
     servers: [{ url: origin, description: "This OpenBracket instance" }],
     tags,
     paths,
-    components: { schemas },
+    components: {
+      schemas,
+      securitySchemes: {
+        editor: {
+          type: "http",
+          scheme: "bearer",
+          description: "Private operator credential. Never expose this to a public client.",
+        },
+        owner: {
+          type: "apiKey",
+          in: "header",
+          name: "X-OpenBracket-Edit-Key",
+          description: "A private tournament or subscription key. 64 lowercase hexadecimal characters.",
+        },
+        replacement: {
+          type: "apiKey",
+          in: "header",
+          name: "X-OpenBracket-New-Edit-Key",
+          description: "A fresh 32-byte edit key as lowercase hex. Store privately before replacing access.",
+        },
+        scorer: {
+          type: "apiKey",
+          in: "header",
+          name: "X-OpenBracket-Score-Key",
+          description: "Time-limited scorekeeper key. Never send it in a URL.",
+        },
+        entry: {
+          type: "apiKey",
+          in: "header",
+          name: "X-OpenBracket-Entry-Key",
+          description: "32 random bytes as lowercase hex per application, distinct from the edit key.",
+        },
+      },
+    },
     webhooks: {
       "tournament.created": {
         post: {

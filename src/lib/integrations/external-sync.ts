@@ -1,187 +1,11 @@
 import crypto from "node:crypto";
-import type { ZodError } from "zod";
 import { listWebhooks } from "@/db/repository";
 import { exportTournamentMarkdown } from "@/lib/exporters/tournament-export";
-import { evaluateHomepageVisibility } from "@/lib/rules/homepage-visibility";
-import { calculateTier } from "@/lib/rules/tier-calculator";
-import type {
-  ExternalLinks,
-  RevisionRecord,
-  TierEvaluation,
-  TournamentRecord,
-  VisibilityEvaluation,
-  WebhookRecord,
-} from "@/lib/types";
+import type { TournamentRecord, WebhookRecord } from "@/lib/types";
+import type { PublicRevision, PublicTournament } from "./public-data";
 
-// ---------------------------------------------------------------------------
-// Public API response helpers shared by /api/v1 routes
-// ---------------------------------------------------------------------------
-
-export const PUBLIC_CACHE_CONTROL =
-  "public, max-age=60, stale-while-revalidate=300";
-export const FEED_CACHE_CONTROL =
-  "public, max-age=300, stale-while-revalidate=900";
-
-export function apiJson(
-  data: unknown,
-  options: { status?: number; cache?: string; headers?: Record<string, string> } = {}
-): Response {
-  return Response.json(data, {
-    status: options.status ?? 200,
-    headers: {
-      "Access-Control-Allow-Origin": "*",
-      "Cache-Control": options.cache ?? "no-store",
-      ...options.headers,
-    },
-  });
-}
-
-export function apiError(
-  status: number,
-  code: string,
-  message: string,
-  details?: unknown[]
-): Response {
-  return apiJson(
-    details ? { error: code, message, details } : { error: code, message },
-    { status }
-  );
-}
-
-export function apiText(
-  body: string,
-  options: {
-    contentType: string;
-    cache?: string;
-    headers?: Record<string, string>;
-  }
-): Response {
-  return new Response(body, {
-    headers: {
-      "Access-Control-Allow-Origin": "*",
-      "Cache-Control": options.cache ?? "no-store",
-      "Content-Type": options.contentType,
-      ...options.headers,
-    },
-  });
-}
-
-export function readQuery(request: Request): Record<string, string> {
-  const query: Record<string, string> = {};
-  for (const [key, value] of new URL(request.url).searchParams) {
-    if (value !== "" && !(key in query)) query[key] = value;
-  }
-  return query;
-}
-
-export function requestOrigin(request: Request): string {
-  return new URL(request.url).origin;
-}
-
-export function acceptsMarkdown(request: Request): boolean {
-  return Boolean(request.headers.get("accept")?.includes("text/markdown"));
-}
-
-export function optionsResponse(methods: string): Response {
-  return new Response(null, {
-    status: 204,
-    headers: {
-      "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": methods,
-      "Access-Control-Allow-Headers": "Content-Type, Accept",
-      "Access-Control-Max-Age": "86400",
-    },
-  });
-}
-
-export const MAX_JSON_BODY_BYTES = 1_048_576;
-
-const utf8Encoder = new TextEncoder();
-
-export async function parseJsonBody(
-  request: Request
-): Promise<{ ok: true; data: unknown } | { ok: false; response: Response }> {
-  const declaredLength = request.headers.get("content-length");
-  if (
-    declaredLength &&
-    /^\d+$/.test(declaredLength) &&
-    Number(declaredLength) > MAX_JSON_BODY_BYTES
-  ) {
-    return { ok: false, response: payloadTooLargeResponse() };
-  }
-  try {
-    const text = await request.text();
-    if (utf8Encoder.encode(text).length > MAX_JSON_BODY_BYTES) {
-      return { ok: false, response: payloadTooLargeResponse() };
-    }
-    return { ok: true, data: JSON.parse(text) };
-  } catch {
-    return {
-      ok: false,
-      response: apiError(400, "invalid_json", "Request body must be valid JSON."),
-    };
-  }
-}
-
-function payloadTooLargeResponse(): Response {
-  return apiError(
-    413,
-    "payload_too_large",
-    "Request body must be 1 MB or smaller."
-  );
-}
-
-export function validationErrorResponse(error: ZodError): Response {
-  return apiError(
-    400,
-    "validation_error",
-    "Request validation failed.",
-    error.issues.map((issue) => ({
-      path: issue.path.join("."),
-      message: issue.message,
-    }))
-  );
-}
-
-export function internalErrorResponse(error: unknown): Response {
-  console.error("[api] unexpected error", error);
-  return apiError(500, "internal_error", "Unexpected server error.");
-}
-
-export interface PublicTournament extends TournamentRecord {
-  tierEvaluation: TierEvaluation;
-  visibility: VisibilityEvaluation;
-}
-
-export function toPublicTournament(record: TournamentRecord): PublicTournament {
-  const tierEvaluation = calculateTier(record);
-  return {
-    ...record,
-    tierEvaluation,
-    visibility: evaluateHomepageVisibility({
-      game: record.game,
-      tier: tierEvaluation.tier,
-      startDate: record.startDate,
-      endDate: record.endDate,
-      status: record.status,
-    }),
-  };
-}
-
-export interface PublicRevision extends Omit<RevisionRecord, "diffJson"> {
-  diff: unknown;
-}
-
-export function toPublicRevision(revision: RevisionRecord): PublicRevision {
-  const { diffJson, ...rest } = revision;
-  let diff: unknown = {};
-  try {
-    diff = JSON.parse(diffJson);
-  } catch {
-    diff = { raw: diffJson };
-  }
-  return { ...rest, diff };
-}
+export * from "./api-http";
+export * from "./public-data";
 
 function mdCell(value: unknown): string {
   return String(value ?? "")
@@ -229,149 +53,6 @@ export function renderTournamentMarkdown(
   }
   const dossier = exportTournamentMarkdown(tournament, { baseUrl });
   return `${dossier.trimEnd()}\n\n${sections.join("\n")}`;
-}
-
-// ---------------------------------------------------------------------------
-// Stream & external link badges
-// ---------------------------------------------------------------------------
-
-export type StreamLinkKind =
-  | "twitch"
-  | "youtube"
-  | "matcherino"
-  | "discord"
-  | "website";
-
-export interface StreamLink {
-  kind: StreamLinkKind;
-  label: string;
-  badge: string;
-  url: string;
-  handle?: string;
-}
-
-function normalizeHttpUrl(raw: string): string | null {
-  let value = raw.trim();
-  if (!value) return null;
-  if (!/^[a-z][a-z0-9+.-]*:/i.test(value)) value = `https://${value}`;
-  try {
-    const url = new URL(value);
-    if (url.protocol !== "http:" && url.protocol !== "https:") return null;
-    return url.toString();
-  } catch {
-    return null;
-  }
-}
-
-function buildTwitchLink(raw: string): StreamLink | null {
-  const match = raw.match(
-    /^(?:https?:\/\/)?(?:www\.|m\.)?twitch\.tv\/([^/?#]+)/i
-  );
-  const channel = match?.[1] ?? (/^[a-z0-9_]{3,25}$/i.test(raw) ? raw : null);
-  if (!channel) return null;
-  return {
-    kind: "twitch",
-    label: channel,
-    badge: "LIVE",
-    url: `https://twitch.tv/${channel}`,
-    handle: channel,
-  };
-}
-
-function buildYoutubeLink(raw: string): StreamLink | null {
-  if (/^@[\w.-]{2,100}$/.test(raw)) {
-    return {
-      kind: "youtube",
-      label: raw,
-      badge: "VOD",
-      url: `https://youtube.com/${raw}`,
-      handle: raw,
-    };
-  }
-  const url = normalizeHttpUrl(raw);
-  if (!url) return null;
-  const parsed = new URL(url);
-  if (!/(^|\.)youtube\.com$/.test(parsed.hostname)) return null;
-  const channel = parsed.pathname.match(
-    /^\/(@[\w.-]+|channel\/[\w-]+|c\/[\w.-]+)/
-  )?.[1];
-  return {
-    kind: "youtube",
-    label: channel?.startsWith("@") ? channel : "YouTube",
-    badge: "VOD",
-    url: channel ? `https://youtube.com/${channel}` : url,
-    ...(channel?.startsWith("@") ? { handle: channel } : {}),
-  };
-}
-
-function buildMatcherinoLink(links: ExternalLinks): StreamLink | null {
-  const id = links.matcherinoId?.trim();
-  if (links.matcherinoUrl) {
-    const url = normalizeHttpUrl(links.matcherinoUrl);
-    if (url) {
-      return {
-        kind: "matcherino",
-        label: id ? `Matcherino #${id}` : "Matcherino",
-        badge: "FUND",
-        url,
-        ...(id ? { handle: id } : {}),
-      };
-    }
-  }
-  if (!id) return null;
-  return {
-    kind: "matcherino",
-    label: `Matcherino #${id}`,
-    badge: "FUND",
-    url: `https://matcherino.com/tournaments/${encodeURIComponent(id)}/overview`,
-    handle: id,
-  };
-}
-
-function buildDiscordLink(raw: string): StreamLink | null {
-  if (/^[a-z0-9-]{2,32}$/i.test(raw)) {
-    return {
-      kind: "discord",
-      label: "Discord",
-      badge: "CHAT",
-      url: `https://discord.gg/${raw}`,
-      handle: raw,
-    };
-  }
-  const url = normalizeHttpUrl(raw);
-  if (!url) return null;
-  if (!/(^|\.)discord\.(gg|com)$/.test(new URL(url).hostname)) return null;
-  return { kind: "discord", label: "Discord", badge: "CHAT", url };
-}
-
-function buildWebsiteLink(raw: string): StreamLink | null {
-  const url = normalizeHttpUrl(raw);
-  if (!url) return null;
-  const host = new URL(url).hostname.replace(/^www\./, "");
-  return { kind: "website", label: host, badge: "WEB", url };
-}
-
-export function buildStreamLinks(links: ExternalLinks): StreamLink[] {
-  const streamLinks: StreamLink[] = [];
-  if (links.twitch) {
-    const link = buildTwitchLink(links.twitch);
-    if (link) streamLinks.push(link);
-  }
-  if (links.youtube) {
-    const link = buildYoutubeLink(links.youtube);
-    if (link) streamLinks.push(link);
-  }
-  const matcherino = buildMatcherinoLink(links);
-  if (matcherino) streamLinks.push(matcherino);
-  if (links.discord) {
-    const link = buildDiscordLink(links.discord);
-    if (link) streamLinks.push(link);
-  }
-  if (links.website) {
-    const link = buildWebsiteLink(links.website);
-    if (link) streamLinks.push(link);
-  }
-  return streamLinks;
 }
 
 // ---------------------------------------------------------------------------
@@ -680,8 +361,7 @@ export function isPrivateWebhookAllowed(): boolean {
 const WEBHOOK_REDACTED_SEGMENT = "\u2022\u2022\u2022\u2022";
 
 /**
- * Keeps the origin and first path segment of a webhook URL so subscriptions
- * stay recognizable while bearer secrets in the path are never exposed.
+ * A receiver may put a bearer token in any path segment. Keep just the origin.
  */
 export function redactWebhookUrl(url: string): string {
   let parsed: URL;
@@ -690,8 +370,7 @@ export function redactWebhookUrl(url: string): string {
   } catch {
     return WEBHOOK_REDACTED_SEGMENT;
   }
-  const segment = parsed.pathname.split("/").find(Boolean);
-  return `${parsed.origin}/${segment ? `${segment}/` : ""}${WEBHOOK_REDACTED_SEGMENT}`;
+  return `${parsed.origin}/${WEBHOOK_REDACTED_SEGMENT}`;
 }
 
 export interface WebhookUrlCheck {
@@ -734,44 +413,24 @@ export interface WebhookDispatchResult {
 async function deliverWebhook(
   webhook: WebhookRecord,
   event: string,
-  payload: Record<string, unknown>,
-  secret: string | undefined
+  rawBody: string,
+  sharedHeaders: Record<string, string>
 ): Promise<boolean> {
   const check = checkWebhookUrl(webhook.url);
   if (!check.ok) {
     console.error(`[webhooks] skipping ${webhook.id}: ${check.reason}`);
     return false;
   }
-  const rawBody = JSON.stringify({
-    event,
-    sentAt: new Date().toISOString(),
-    data: payload,
-  });
-  const timestamp = Date.now();
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-    "User-Agent": "OpenBracket-Webhooks/1.0",
-    [WEBHOOK_EVENT_HEADER]: event,
-    [WEBHOOK_TIMESTAMP_HEADER]: String(timestamp),
-    [WEBHOOK_DELIVERY_HEADER]: crypto.randomUUID(),
-  };
-  if (secret) {
-    headers[WEBHOOK_SIGNATURE_HEADER] = signWebhookPayload(
-      secret,
-      timestamp,
-      rawBody
-    );
-  }
-
   try {
     const response = await fetch(webhook.url, {
       method: "POST",
-      headers,
+      headers: { ...sharedHeaders, [WEBHOOK_DELIVERY_HEADER]:crypto.randomUUID() },
       body: rawBody,
       signal: AbortSignal.timeout(WEBHOOK_TIMEOUT_MS),
       redirect: "manual",
       cache: "no-store",
     });
+    await response.body?.cancel();
     return response.ok;
   } catch {
     return false;
@@ -791,12 +450,35 @@ export async function dispatchWebhooks(
     return { matched: 0, delivered: 0, failed: 0 };
   }
 
+  if (!targets.length) return { matched:0, delivered:0, failed:0 };
+  // Serialize and sign a large draw once, even when many tools follow it.
   const secret = getWebhookSecret();
-  const outcomes = await Promise.all(
-    targets.map((webhook) =>
-      deliverWebhook(webhook, event, payload, secret)
-    )
-  );
+  const rawBody = JSON.stringify({
+    event,
+    sentAt: new Date().toISOString(),
+    data: payload,
+  });
+  const timestamp = Date.now();
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    "User-Agent": "OpenBracket-Webhooks/1.0",
+    [WEBHOOK_EVENT_HEADER]: event,
+    [WEBHOOK_TIMESTAMP_HEADER]: String(timestamp),
+  };
+  if (secret) {
+    headers[WEBHOOK_SIGNATURE_HEADER] = signWebhookPayload(
+      secret,
+      timestamp,
+      rawBody
+    );
+  }
+
+  const outcomes: boolean[] = [];
+  for (let i=0; i<targets.length; i+=5) {
+    outcomes.push(...await Promise.all(targets.slice(i,i+5).map(
+      webhook => deliverWebhook(webhook,event,rawBody,headers)
+    )));
+  }
   const delivered = outcomes.filter(Boolean).length;
   const failed = outcomes.length - delivered;
   if (failed > 0) {

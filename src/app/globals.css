@@ -5,6 +5,7 @@
   --surface: #121720;
   --elevated: #1a212e;
   --line: #263042;
+  --field: #354052;
   --chalk: #f3f1ea;
   --pewter: #9aa5b6;
   --meta: #7e8da3;
@@ -19,6 +20,7 @@
   --color-surface: var(--surface);
   --color-elevated: var(--elevated);
   --color-line: var(--line);
+  --color-field: var(--field);
   --color-chalk: var(--chalk);
   --color-pewter: var(--pewter);
   --color-meta: var(--meta);
@@ -133,4 +135,15 @@ body {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+.site-width {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 3.4vw, 48px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
 }

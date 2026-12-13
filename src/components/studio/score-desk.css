@@ -1,0 +1,116 @@
+.desk-auth {
+  max-width: 32rem;
+  margin-top: 1.75rem;
+}
+.desk-match,
+.desk-auth {
+  padding: clamp(16px, 2.4vw, 27px);
+  background: #10151d;
+  border: 1px solid #303948;
+  border-radius: 12px;
+}
+.desk-match {
+  display: grid;
+  min-width: 0;
+  gap: 13px;
+  align-content: start;
+  text-align: left;
+  padding: 16px 18px;
+}
+button.desk-match:hover,
+button.desk-match:focus-visible {
+  background: #151c27;
+  border-color: #d6a245;
+}
+.desk-filters {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  padding-block: 22px;
+}
+.desk-filters button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px 12px;
+  padding: 12px 16px;
+  border: 1px solid #303948;
+  background: #10151d;
+  border-radius: 8px;
+  color: var(--pewter);
+  font-size: 14px;
+}
+.desk-filters button[aria-pressed="true"],
+.desk-filters button:hover:not(:disabled) {
+  color: var(--amber);
+  border-color: #c89945;
+  background: #241e14;
+}
+.desk-filters b {
+  font-size: 19px;
+  color: var(--chalk);
+  font-variant-numeric: tabular-nums;
+}
+.desk-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 14px;
+}
+.desk-buttons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.desk-buttons button,
+.desk-buttons output {
+  display: grid;
+  place-items: center;
+  height: 48px;
+  width: 48px;
+  border-radius: 8px;
+}
+.desk-buttons button {
+  background: #1b2431;
+  border: 1px solid #404b5d;
+}
+.desk-buttons button:last-child {
+  background: #342916;
+  border-color: #8f6c30;
+  color: var(--amber);
+}
+.desk-buttons button:hover:not(:disabled) {
+  border-color: var(--amber);
+}
+.desk-buttons output {
+  font-weight: 700;
+  font-size: 30px;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 560px) {
+  .desk-filters {
+    gap: 5px;
+    padding-block: 16px;
+  }
+  .desk-filters button {
+    padding: 9px 3px;
+    flex-direction: column;
+    font-size: 12px;
+  }
+  .desk-search {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .desk-match {
+    padding: 14px;
+  }
+}
+
+@media (max-width: 639px) {
+  .desk-search[data-open="false"] {
+    display: none;
+  }
+  .desk-search {
+    margin-top: 10px;
+  }
+}

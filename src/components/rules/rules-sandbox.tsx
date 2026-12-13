@@ -17,7 +17,7 @@ import {
   RotateCcw,
   type LucideIcon,
 } from "lucide-react";
-import { Select } from "@/components/ui/select";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { GAMES, GAME_LIST } from "@/lib/games";
 import {
   VISIBILITY_RULE_REF,
@@ -248,15 +248,18 @@ export function RulesSandbox({
 
         <div className="mt-6 space-y-6">
           <Field label="Game" htmlFor="sandbox-game" value={game.name}>
-            <Select
+            <NativeSelect
               id="sandbox-game"
+              className="w-full"
               value={input.game}
-              onChange={(value) => update({ game: value as GameSlug })}
-              options={GAME_LIST.map((entry) => ({
-                value: entry.slug,
-                label: entry.name,
-              }))}
-            />
+              onChange={(e) => update({ game: e.currentTarget.value as GameSlug })}
+            >
+              {GAME_LIST.map((entry) => (
+                <NativeSelectOption key={entry.slug} value={entry.slug}>
+                  {entry.name}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
             <p className="mt-2 font-mono text-xs text-[#9aa5b6]">
               {game.shortName} ladder · C {formatUsd(game.prizeBenchmarksUsd.C)}{" "}
               · B {formatUsd(game.prizeBenchmarksUsd.B)} · A{" "}
@@ -387,33 +390,37 @@ export function RulesSandbox({
             </p>
           </Field>
 
-          <div className="grid gap-6 sm:grid-cols-2">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-6">
             <Field label="Bracket format" htmlFor="sandbox-format">
-              <Select
+              <NativeSelect
                 id="sandbox-format"
+                className="w-full"
                 value={input.format}
-                onChange={(value) => update({ format: value as TournamentFormat })}
-                options={TOURNAMENT_FORMATS.map((format) => ({
-                  value: format,
-                  label: TOURNAMENT_FORMAT_LABEL[format],
-                }))}
-              />
+                onChange={(e) => update({ format: e.currentTarget.value as TournamentFormat })}
+              >
+                {TOURNAMENT_FORMATS.map((format) => (
+                  <NativeSelectOption key={format} value={format}>
+                    {TOURNAMENT_FORMAT_LABEL[format]}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
             </Field>
             <Field
               label="Qualification model"
               htmlFor="sandbox-qualification"
             >
-              <Select
+              <NativeSelect
                 id="sandbox-qualification"
+                className="w-full"
                 value={input.qualificationModel}
-                onChange={(value) =>
-                  update({ qualificationModel: value as QualificationModel })
-                }
-                options={QUALIFICATION_MODELS.map((model) => ({
-                  value: model,
-                  label: QUALIFICATION_MODEL_LABEL[model],
-                }))}
-              />
+                onChange={(e) => update({ qualificationModel: e.currentTarget.value as QualificationModel })}
+              >
+                {QUALIFICATION_MODELS.map((model) => (
+                  <NativeSelectOption key={model} value={model}>
+                    {QUALIFICATION_MODEL_LABEL[model]}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
             </Field>
           </div>
 

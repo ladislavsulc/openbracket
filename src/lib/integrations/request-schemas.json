@@ -1,0 +1,2482 @@
+{
+  "TeamMember": {
+    "type": "object",
+    "properties": {
+      "eventOnly": {
+        "type": "boolean",
+        "const": true
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160
+      },
+      "country": {
+        "type": "string",
+        "maxLength": 8
+      },
+      "role": {
+        "type": "string",
+        "enum": [
+          "captain",
+          "player",
+          "substitute"
+        ]
+      },
+      "profileUrl": {
+        "type": "string",
+        "maxLength": 2000
+      }
+    },
+    "required": [
+      "name"
+    ],
+    "description": "Use an internal AoE2 tournament profile or ladder link. Substitutes do not count as starters."
+  },
+  "Participant": {
+    "type": "object",
+    "properties": {
+      "eventOnly": {
+        "type": "boolean",
+        "const": true
+      },
+      "members": {
+        "maxItems": 16,
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/TeamMember"
+        }
+      },
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160
+      },
+      "seed": {
+        "type": "string",
+        "maxLength": 32
+      },
+      "region": {
+        "type": "string",
+        "maxLength": 60
+      },
+      "country": {
+        "type": "string",
+        "maxLength": 8
+      },
+      "team": {
+        "type": "string",
+        "maxLength": 120
+      },
+      "avatarUrl": {
+        "type": "string",
+        "maxLength": 2000
+      },
+      "profileUrl": {
+        "type": "string",
+        "maxLength": 2000
+      },
+      "confirmed": {
+        "default": true,
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "id",
+      "name"
+    ]
+  },
+  "SeriesGame": {
+    "type": "object",
+    "properties": {
+      "map": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+      },
+      "civsA": {
+        "default": [],
+        "maxItems": 8,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "maxLength": 80
+        }
+      },
+      "civsB": {
+        "default": [],
+        "maxItems": 8,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "maxLength": 80
+        }
+      },
+      "winner": {
+        "type": "string",
+        "enum": [
+          "A",
+          "B"
+        ]
+      },
+      "seconds": {
+        "type": "integer",
+        "exclusiveMinimum": 0,
+        "maximum": 86399
+      },
+      "vod": {
+        "type": "string",
+        "maxLength": 1200
+      }
+    },
+    "required": [
+      "map",
+      "winner"
+    ]
+  },
+  "Entrant": {
+    "type": "object",
+    "properties": {
+      "label": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "seed": {
+        "type": "string",
+        "maxLength": 32
+      },
+      "country": {
+        "type": "string",
+        "maxLength": 8
+      },
+      "score": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "winner": {
+        "type": "boolean"
+      },
+      "from": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^[A-Za-z0-9._-]+$"
+          },
+          "result": {
+            "type": "string",
+            "enum": [
+              "winner",
+              "loser"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "result"
+        ]
+      }
+    },
+    "required": [
+      "label"
+    ],
+    "description": "The optional from object links this slot to an earlier match winner or loser."
+  },
+  "BracketMatch": {
+    "type": "object",
+    "properties": {
+      "playedOn": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "games": {
+        "maxItems": 15,
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/SeriesGame"
+        }
+      },
+      "playAll": {
+        "type": "boolean"
+      },
+      "ruling": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "forfeit"
+            ]
+          },
+          "winner": {
+            "type": "string",
+            "enum": [
+              "A",
+              "B"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "winner"
+        ]
+      },
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "pattern": "^[A-Za-z0-9._-]+$"
+      },
+      "roundId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "pattern": "^[A-Za-z0-9._-]+$"
+      },
+      "order": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+      },
+      "bestOf": {
+        "default": 3,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 15
+      },
+      "scheduledAt": {
+        "type": "string",
+        "maxLength": 64
+      },
+      "broadcastMinutes": {
+        "type": "integer",
+        "minimum": 5,
+        "maximum": 1440
+      },
+      "status": {
+        "default": "pending",
+        "type": "string",
+        "enum": [
+          "pending",
+          "live",
+          "completed"
+        ]
+      },
+      "entrantA": {
+        "$ref": "#/components/schemas/Entrant"
+      },
+      "entrantB": {
+        "$ref": "#/components/schemas/Entrant"
+      },
+      "group": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40
+      },
+      "nextMatchId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "pattern": "^[A-Za-z0-9._-]+$"
+      },
+      "streamUrl": {
+        "type": "string",
+        "maxLength": 2000
+      },
+      "note": {
+        "type": "string",
+        "maxLength": 500
+      }
+    },
+    "required": [
+      "id",
+      "roundId",
+      "order",
+      "entrantA",
+      "entrantB"
+    ],
+    "description": "Scheduled broadcasts need a UTC scheduledAt timestamp and broadcastMinutes. Use playedOn for results known only to the day. The game log must agree with the score."
+  },
+  "BracketRound": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "pattern": "^[A-Za-z0-9._-]+$"
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+      },
+      "dateLabel": {
+        "type": "string",
+        "maxLength": 120
+      },
+      "stage": {
+        "type": "string",
+        "enum": [
+          "upper",
+          "lower",
+          "group",
+          "league",
+          "swiss",
+          "playoffs",
+          "final"
+        ]
+      },
+      "bestOf": {
+        "default": 3,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 15
+      },
+      "matches": {
+        "maxItems": 256,
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/BracketMatch"
+        }
+      }
+    },
+    "required": [
+      "id",
+      "title",
+      "matches"
+    ]
+  },
+  "ScheduleSlot": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "pattern": "^[A-Za-z0-9._-]+$"
+      },
+      "dayLabel": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80
+      },
+      "startsAt": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64
+      },
+      "endsAt": {
+        "type": "string",
+        "maxLength": 64
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+      },
+      "stage": {
+        "type": "string",
+        "maxLength": 120
+      },
+      "bestOf": {
+        "type": "string",
+        "maxLength": 16
+      },
+      "streamChannel": {
+        "type": "string",
+        "maxLength": 200
+      }
+    },
+    "required": [
+      "id",
+      "dayLabel",
+      "startsAt",
+      "title"
+    ]
+  },
+  "MapPoolItem": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+      },
+      "mode": {
+        "type": "string",
+        "maxLength": 80
+      },
+      "note": {
+        "type": "string",
+        "maxLength": 500
+      },
+      "custom": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "name"
+    ]
+  },
+  "PrizeDistributionRow": {
+    "type": "object",
+    "properties": {
+      "placement": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 32
+      },
+      "players": {
+        "default": 1,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "amountUsd": {
+        "type": "number",
+        "minimum": 0
+      },
+      "sharePercent": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 100
+      }
+    },
+    "required": [
+      "placement",
+      "amountUsd"
+    ]
+  },
+  "ExternalLinks": {
+    "type": "object",
+    "properties": {
+      "website": {
+        "type": "string",
+        "maxLength": 2000
+      },
+      "matcherinoId": {
+        "type": "string",
+        "maxLength": 64
+      },
+      "matcherinoUrl": {
+        "type": "string",
+        "maxLength": 2000
+      },
+      "twitch": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "youtube": {
+        "type": "string",
+        "maxLength": 2000
+      },
+      "discord": {
+        "type": "string",
+        "maxLength": 2000
+      },
+      "liquipediaUrl": {
+        "type": "string",
+        "maxLength": 2000
+      },
+      "aoeEloUrl": {
+        "type": "string",
+        "maxLength": 2000,
+        "pattern": "^https:\\/\\/aoe-elo\\.com\\/tournament\\/[1-9]\\d{0,9}\\/[^\\s]*$"
+      },
+      "rulebookUrl": {
+        "type": "string",
+        "maxLength": 2000
+      }
+    }
+  },
+  "Registration": {
+    "oneOf": [
+      {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "const": "openbracket"
+          },
+          "deadline": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "instructions": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "mode",
+          "deadline"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "const": "external"
+          },
+          "deadline": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "instructions": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "mode",
+          "deadline",
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    ],
+    "description": "Open or mixed fields only. Deadline is UTC and must fall on or before the last tournament day. External forms require HTTPS."
+  },
+  "MatchRules": {
+    "type": "object",
+    "properties": {
+      "mode": {
+        "type": "string",
+        "enum": [
+          "Random Map",
+          "Empire Wars",
+          "Death Match",
+          "Regicide"
+        ]
+      },
+      "speed": {
+        "type": "string",
+        "enum": [
+          "Normal",
+          "Fast",
+          "Slow",
+          "Casual"
+        ]
+      },
+      "victory": {
+        "type": "string",
+        "enum": [
+          "Conquest",
+          "Standard"
+        ]
+      },
+      "population": {
+        "type": "integer",
+        "minimum": 25,
+        "maximum": 500
+      },
+      "delay": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 30
+      },
+      "hidden": {
+        "type": "boolean"
+      },
+      "transfers": {
+        "type": "string",
+        "enum": [
+          "See event rules",
+          "Allowed",
+          "Imperial Age only",
+          "Not allowed"
+        ]
+      },
+      "games": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 15
+      },
+      "maps": {
+        "type": "string",
+        "enum": [
+          "See event rules",
+          "Pool order",
+          "Draft"
+        ]
+      },
+      "opener": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+      },
+      "mapBans": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 8
+      },
+      "civilizations": {
+        "type": "string",
+        "enum": [
+          "See event rules",
+          "Free choice",
+          "No repeats per player",
+          "Draft"
+        ]
+      },
+      "civBans": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 8
+      },
+      "first": {
+        "type": "string",
+        "enum": [
+          "A",
+          "B"
+        ]
+      }
+    },
+    "required": [
+      "mode",
+      "speed",
+      "victory",
+      "population",
+      "delay",
+      "hidden",
+      "transfers",
+      "games",
+      "maps",
+      "mapBans",
+      "civilizations",
+      "civBans",
+      "first"
+    ],
+    "additionalProperties": false
+  },
+  "TournamentInput": {
+    "type": "object",
+    "properties": {
+      "slug": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 96,
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+      },
+      "name": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 140
+      },
+      "shortName": {
+        "type": "string",
+        "maxLength": 64
+      },
+      "game": {
+        "type": "string",
+        "enum": [
+          "aoe2",
+          "sc2",
+          "cs2",
+          "dota2",
+          "valorant"
+        ]
+      },
+      "gameVersion": {
+        "type": "string",
+        "maxLength": 80
+      },
+      "summary": {
+        "type": "string",
+        "minLength": 10,
+        "maxLength": 1000
+      },
+      "location": {
+        "default": "Online",
+        "type": "string",
+        "maxLength": 160
+      },
+      "isLan": {
+        "default": false,
+        "type": "boolean"
+      },
+      "organizerSlug": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 96
+      },
+      "organizers": {
+        "minItems": 1,
+        "maxItems": 16,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        }
+      },
+      "casters": {
+        "default": [],
+        "maxItems": 32,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        }
+      },
+      "admins": {
+        "default": [],
+        "maxItems": 32,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        }
+      },
+      "logoSvg": {
+        "type": "string",
+        "maxLength": 200000
+      },
+      "logoUrl": {
+        "type": "string",
+        "maxLength": 2000
+      },
+      "accentColor": {
+        "type": "string",
+        "maxLength": 32
+      },
+      "startDate": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "endDate": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "status": {
+        "default": "upcoming",
+        "type": "string",
+        "enum": [
+          "upcoming",
+          "live",
+          "completed",
+          "cancelled"
+        ]
+      },
+      "format": {
+        "default": "single-elimination",
+        "type": "string",
+        "enum": [
+          "single-elimination",
+          "double-elimination",
+          "swiss-playoffs",
+          "round-robin",
+          "groups-playoffs"
+        ]
+      },
+      "qualificationModel": {
+        "default": "invitational",
+        "type": "string",
+        "enum": [
+          "open-qualifier",
+          "mixed",
+          "invitational"
+        ]
+      },
+      "teamSize": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 8
+      },
+      "participantCount": {
+        "default": 16,
+        "type": "integer",
+        "minimum": 2,
+        "maximum": 512
+      },
+      "topRankedCount": {
+        "default": 0,
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 64
+      },
+      "prizePoolUsd": {
+        "default": 0,
+        "type": "number",
+        "minimum": 0
+      },
+      "crowdfundingEnabled": {
+        "default": false,
+        "type": "boolean"
+      },
+      "crowdfundingGoalUsd": {
+        "type": "number",
+        "minimum": 0
+      },
+      "participants": {
+        "default": [],
+        "maxItems": 512,
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Participant"
+        }
+      },
+      "bracket": {
+        "default": [],
+        "maxItems": 32,
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/BracketRound"
+        }
+      },
+      "schedule": {
+        "default": [],
+        "maxItems": 256,
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ScheduleSlot"
+        }
+      },
+      "mapPool": {
+        "default": [],
+        "maxItems": 64,
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/MapPoolItem"
+        }
+      },
+      "prizeDistribution": {
+        "default": [],
+        "maxItems": 64,
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/PrizeDistributionRow"
+        }
+      },
+      "specialRules": {
+        "default": [],
+        "maxItems": 64,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "maxLength": 500
+        }
+      },
+      "links": {
+        "default": {},
+        "$ref": "#/components/schemas/ExternalLinks"
+      },
+      "registration": {
+        "$ref": "#/components/schemas/Registration"
+      },
+      "matchRules": {
+        "$ref": "#/components/schemas/MatchRules"
+      },
+      "verifiedOrganizer": {
+        "default": false,
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "slug",
+      "name",
+      "game",
+      "summary",
+      "organizerSlug",
+      "organizers",
+      "startDate",
+      "endDate"
+    ],
+    "description": "Use calendar dates. The end must be on or after the start. Logos accept safe inline SVG shapes only. Only reviewers can verify an organizer."
+  },
+  "TournamentCreateRequest": {
+    "type": "object",
+    "properties": {
+      "slug": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 96,
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+      },
+      "name": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 140
+      },
+      "shortName": {
+        "type": "string",
+        "maxLength": 64
+      },
+      "game": {
+        "type": "string",
+        "enum": [
+          "aoe2",
+          "sc2",
+          "cs2",
+          "dota2",
+          "valorant"
+        ]
+      },
+      "gameVersion": {
+        "type": "string",
+        "maxLength": 80
+      },
+      "summary": {
+        "type": "string",
+        "minLength": 10,
+        "maxLength": 1000
+      },
+      "location": {
+        "default": "Online",
+        "type": "string",
+        "maxLength": 160
+      },
+      "isLan": {
+        "default": false,
+        "type": "boolean"
+      },
+      "organizerSlug": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 96
+      },
+      "organizers": {
+        "minItems": 1,
+        "maxItems": 16,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        }
+      },
+      "casters": {
+        "default": [],
+        "maxItems": 32,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        }
+      },
+      "admins": {
+        "default": [],
+        "maxItems": 32,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        }
+      },
+      "logoSvg": {
+        "type": "string",
+        "maxLength": 200000
+      },
+      "logoUrl": {
+        "type": "string",
+        "maxLength": 2000
+      },
+      "accentColor": {
+        "type": "string",
+        "maxLength": 32
+      },
+      "startDate": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "endDate": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "status": {
+        "default": "upcoming",
+        "type": "string",
+        "enum": [
+          "upcoming",
+          "live",
+          "completed",
+          "cancelled"
+        ]
+      },
+      "format": {
+        "default": "single-elimination",
+        "type": "string",
+        "enum": [
+          "single-elimination",
+          "double-elimination",
+          "swiss-playoffs",
+          "round-robin",
+          "groups-playoffs"
+        ]
+      },
+      "qualificationModel": {
+        "default": "invitational",
+        "type": "string",
+        "enum": [
+          "open-qualifier",
+          "mixed",
+          "invitational"
+        ]
+      },
+      "teamSize": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 8
+      },
+      "participantCount": {
+        "default": 16,
+        "type": "integer",
+        "minimum": 2,
+        "maximum": 512
+      },
+      "topRankedCount": {
+        "default": 0,
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 64
+      },
+      "prizePoolUsd": {
+        "default": 0,
+        "type": "number",
+        "minimum": 0
+      },
+      "crowdfundingEnabled": {
+        "default": false,
+        "type": "boolean"
+      },
+      "crowdfundingGoalUsd": {
+        "type": "number",
+        "minimum": 0
+      },
+      "participants": {
+        "default": [],
+        "maxItems": 512,
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Participant"
+        }
+      },
+      "bracket": {
+        "default": [],
+        "maxItems": 32,
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/BracketRound"
+        }
+      },
+      "schedule": {
+        "default": [],
+        "maxItems": 256,
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ScheduleSlot"
+        }
+      },
+      "mapPool": {
+        "default": [],
+        "maxItems": 64,
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/MapPoolItem"
+        }
+      },
+      "prizeDistribution": {
+        "default": [],
+        "maxItems": 64,
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/PrizeDistributionRow"
+        }
+      },
+      "specialRules": {
+        "default": [],
+        "maxItems": 64,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "maxLength": 500
+        }
+      },
+      "links": {
+        "default": {},
+        "$ref": "#/components/schemas/ExternalLinks"
+      },
+      "registration": {
+        "$ref": "#/components/schemas/Registration"
+      },
+      "matchRules": {
+        "$ref": "#/components/schemas/MatchRules"
+      },
+      "verifiedOrganizer": {
+        "default": false,
+        "type": "boolean"
+      },
+      "actor": {
+        "default": "Organizer",
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80
+      },
+      "action": {
+        "default": "create",
+        "type": "string",
+        "enum": [
+          "create",
+          "import"
+        ]
+      }
+    },
+    "required": [
+      "slug",
+      "name",
+      "game",
+      "summary",
+      "organizerSlug",
+      "organizers",
+      "startDate",
+      "endDate"
+    ],
+    "additionalProperties": false,
+    "description": "Use a new private edit key with this request. The actor is recorded in the public revision log."
+  },
+  "TournamentPatchRequest": {
+    "type": "object",
+    "properties": {
+      "slug": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 96,
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+      },
+      "name": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 140
+      },
+      "shortName": {
+        "anyOf": [
+          {
+            "type": "string",
+            "maxLength": 64
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "game": {
+        "type": "string",
+        "enum": [
+          "aoe2",
+          "sc2",
+          "cs2",
+          "dota2",
+          "valorant"
+        ]
+      },
+      "gameVersion": {
+        "anyOf": [
+          {
+            "type": "string",
+            "maxLength": 80
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "summary": {
+        "type": "string",
+        "minLength": 10,
+        "maxLength": 1000
+      },
+      "location": {
+        "type": "string",
+        "maxLength": 160
+      },
+      "isLan": {
+        "type": "boolean"
+      },
+      "organizerSlug": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 96
+      },
+      "organizers": {
+        "minItems": 1,
+        "maxItems": 16,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        }
+      },
+      "casters": {
+        "maxItems": 32,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        }
+      },
+      "admins": {
+        "maxItems": 32,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        }
+      },
+      "logoSvg": {
+        "anyOf": [
+          {
+            "type": "string",
+            "maxLength": 200000
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "logoUrl": {
+        "anyOf": [
+          {
+            "type": "string",
+            "maxLength": 2000
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "accentColor": {
+        "anyOf": [
+          {
+            "type": "string",
+            "maxLength": 32
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "startDate": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "endDate": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "upcoming",
+          "live",
+          "completed",
+          "cancelled"
+        ]
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "single-elimination",
+          "double-elimination",
+          "swiss-playoffs",
+          "round-robin",
+          "groups-playoffs"
+        ]
+      },
+      "qualificationModel": {
+        "type": "string",
+        "enum": [
+          "open-qualifier",
+          "mixed",
+          "invitational"
+        ]
+      },
+      "teamSize": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "participantCount": {
+        "type": "integer",
+        "minimum": 2,
+        "maximum": 512
+      },
+      "topRankedCount": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 64
+      },
+      "prizePoolUsd": {
+        "type": "number",
+        "minimum": 0
+      },
+      "crowdfundingEnabled": {
+        "type": "boolean"
+      },
+      "crowdfundingGoalUsd": {
+        "anyOf": [
+          {
+            "type": "number",
+            "minimum": 0
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "participants": {
+        "maxItems": 512,
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Participant"
+        }
+      },
+      "bracket": {
+        "maxItems": 32,
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/BracketRound"
+        }
+      },
+      "schedule": {
+        "maxItems": 256,
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ScheduleSlot"
+        }
+      },
+      "mapPool": {
+        "maxItems": 64,
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/MapPoolItem"
+        }
+      },
+      "prizeDistribution": {
+        "maxItems": 64,
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/PrizeDistributionRow"
+        }
+      },
+      "specialRules": {
+        "maxItems": 64,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "maxLength": 500
+        }
+      },
+      "links": {
+        "$ref": "#/components/schemas/ExternalLinks"
+      },
+      "registration": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/Registration"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "matchRules": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/MatchRules"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "verifiedOrganizer": {
+        "type": "boolean"
+      },
+      "editSummary": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 240
+      },
+      "actor": {
+        "default": "Organizer",
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80
+      }
+    },
+    "additionalProperties": false,
+    "description": "Send changed fields only. Arrays replace whole arrays. Omission preserves a value. Null clears a nullable property. Page slugs are permanent."
+  },
+  "PlayerLinks": {
+    "type": "object",
+    "properties": {
+      "lineupIds": {
+        "maxItems": 32,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        }
+      },
+      "sourceUrl": {
+        "type": "string",
+        "maxLength": 2000
+      },
+      "rankedId": {
+        "type": "integer",
+        "exclusiveMinimum": 0,
+        "maximum": 9999999999
+      },
+      "website": {
+        "type": "string",
+        "maxLength": 2000
+      },
+      "twitch": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "youtube": {
+        "type": "string",
+        "maxLength": 2000
+      },
+      "x": {
+        "type": "string",
+        "maxLength": 2000
+      },
+      "statsUrl": {
+        "type": "string",
+        "maxLength": 2000
+      },
+      "statsLabel": {
+        "type": "string",
+        "maxLength": 80
+      }
+    }
+  },
+  "PlayerInput": {
+    "type": "object",
+    "properties": {
+      "slug": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80
+      },
+      "fullName": {
+        "type": "string",
+        "maxLength": 120
+      },
+      "game": {
+        "type": "string",
+        "enum": [
+          "aoe2",
+          "sc2",
+          "cs2",
+          "dota2",
+          "valorant"
+        ]
+      },
+      "country": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 4
+      },
+      "countryName": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 80
+      },
+      "region": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 60
+      },
+      "team": {
+        "type": "string",
+        "maxLength": 80
+      },
+      "role": {
+        "type": "string",
+        "maxLength": 80
+      },
+      "bio": {
+        "type": "string",
+        "minLength": 10,
+        "maxLength": 1000
+      },
+      "achievements": {
+        "default": [],
+        "maxItems": 50,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      },
+      "earningsUsd": {
+        "type": "number",
+        "minimum": 0
+      },
+      "avatarUrl": {
+        "type": "string",
+        "maxLength": 2000
+      },
+      "links": {
+        "default": {},
+        "$ref": "#/components/schemas/PlayerLinks"
+      }
+    },
+    "required": [
+      "slug",
+      "name",
+      "game",
+      "country",
+      "countryName",
+      "region",
+      "bio"
+    ]
+  },
+  "ProfileProposal": {
+    "type": "object",
+    "properties": {
+      "slug": {
+        "type": "string",
+        "maxLength": 64,
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+      },
+      "stamp": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "eloId": {
+        "type": "integer",
+        "exclusiveMinimum": 0,
+        "maximum": 9999999999
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80
+      },
+      "bio": {
+        "type": "string",
+        "minLength": 10,
+        "maxLength": 1000
+      },
+      "country": {
+        "type": "string",
+        "maxLength": 80
+      },
+      "team": {
+        "type": "string",
+        "maxLength": 80
+      },
+      "achievements": {
+        "maxItems": 50,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      },
+      "website": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": ""
+          },
+          {
+            "type": "string",
+            "maxLength": 1200
+          }
+        ]
+      },
+      "evidence": {
+        "type": "string",
+        "maxLength": 1200
+      },
+      "lineupIds": {
+        "maxItems": 32,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        }
+      },
+      "rankedId": {
+        "type": "integer",
+        "exclusiveMinimum": 0,
+        "maximum": 9999999999
+      }
+    },
+    "required": [
+      "slug",
+      "stamp",
+      "name",
+      "bio",
+      "country",
+      "team",
+      "achievements",
+      "website",
+      "evidence"
+    ],
+    "additionalProperties": false,
+    "description": "Include a public HTTPS source. Use the existing updatedAt as stamp or null for a new page. DE and tournament IDs are independent."
+  },
+  "PageNote": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "minLength": 30,
+        "maxLength": 1600
+      },
+      "sources": {
+        "minItems": 1,
+        "maxItems": 4,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "maxLength": 1200
+        }
+      },
+      "spoilers": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "text",
+      "sources",
+      "spoilers"
+    ],
+    "additionalProperties": false,
+    "description": "Plain text and one to four public HTTPS sources. Use spoilers=true for results."
+  },
+  "PageProposal": {
+    "type": "object",
+    "properties": {
+      "page": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 256
+      },
+      "version": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1000000
+      },
+      "note": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/PageNote"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "reason": {
+        "type": "string",
+        "minLength": 8,
+        "maxLength": 240
+      },
+      "evidence": {
+        "type": "string",
+        "maxLength": 1200
+      },
+      "publishConsent": {
+        "type": "boolean",
+        "const": true
+      }
+    },
+    "required": [
+      "page",
+      "version",
+      "note",
+      "reason",
+      "publishConsent"
+    ],
+    "additionalProperties": false,
+    "description": "Use the canonical path and latest version. Supply a null note and private HTTPS evidence to propose a removal. The reason is private."
+  },
+  "Correction": {
+    "type": "object",
+    "properties": {
+      "category": {
+        "type": "string",
+        "enum": [
+          "Player",
+          "Tournament",
+          "Result",
+          "Team",
+          "Map",
+          "Civilization",
+          "Game update",
+          "Tech tree",
+          "Country"
+        ]
+      },
+      "subject": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 160
+      },
+      "change": {
+        "type": "string",
+        "minLength": 12,
+        "maxLength": 1200
+      },
+      "evidence": {
+        "type": "string",
+        "maxLength": 1200
+      }
+    },
+    "required": [
+      "category",
+      "subject",
+      "change",
+      "evidence"
+    ],
+    "additionalProperties": false,
+    "description": "Cite a public HTTPS source without credentials."
+  },
+  "CorrectionDecision": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "resolved",
+          "declined"
+        ]
+      },
+      "publishProfile": {
+        "type": "boolean",
+        "const": true
+      },
+      "publishNote": {
+        "type": "boolean",
+        "const": true
+      }
+    },
+    "required": [
+      "id",
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "Application": {
+    "type": "object",
+    "properties": {
+      "game": {
+        "type": "string",
+        "enum": [
+          "aoe2",
+          "sc2",
+          "cs2",
+          "dota2",
+          "valorant"
+        ]
+      },
+      "team": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80
+      },
+      "players": {
+        "minItems": 1,
+        "maxItems": 8,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "country": {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            },
+            "profile": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9999999999
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "game",
+      "players"
+    ],
+    "additionalProperties": false,
+    "description": "Provide one public handle per starter. Omit contact details. A profile identifies an AoE2 DE account."
+  },
+  "RegistrationRequest": {
+    "type": "object",
+    "properties": {
+      "application": {
+        "$ref": "#/components/schemas/Application"
+      },
+      "stamp": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+      },
+      "consent": {
+        "type": "boolean",
+        "const": true
+      }
+    },
+    "required": [
+      "application",
+      "stamp",
+      "consent"
+    ],
+    "additionalProperties": false
+  },
+  "RegistrationDecision": {
+    "oneOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "accepted"
+          },
+          "ids": {
+            "minItems": 1,
+            "maxItems": 32,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          "stamp": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "publish": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "status",
+          "ids",
+          "stamp",
+          "publish"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "declined"
+          },
+          "ids": {
+            "minItems": 1,
+            "maxItems": 32,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          "stamp": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "status",
+          "ids",
+          "stamp"
+        ],
+        "additionalProperties": false
+      }
+    ]
+  },
+  "EditAccessRequest": {
+    "type": "object",
+    "properties": {
+      "stamp": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+      },
+      "revokeScorekeepers": {
+        "type": "boolean",
+        "const": true
+      }
+    },
+    "required": [
+      "stamp",
+      "revokeScorekeepers"
+    ],
+    "additionalProperties": false,
+    "description": "Use the current event stamp and explicitly revoke outstanding scorekeeper keys. Supply the new key in the X-OpenBracket-New-Edit-Key header."
+  },
+  "ScorekeeperRequest": {
+    "type": "object",
+    "properties": {
+      "stamp": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+      },
+      "label": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 48
+      },
+      "hours": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 72
+      },
+      "matchId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "pattern": "^[A-Za-z0-9._-]+$"
+      }
+    },
+    "required": [
+      "stamp",
+      "label",
+      "hours"
+    ],
+    "additionalProperties": false
+  },
+  "ScorekeeperRevoke": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false
+  },
+  "ScoreRequest": {
+    "type": "object",
+    "properties": {
+      "stamp": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+      },
+      "matchId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "pattern": "^[A-Za-z0-9._-]+$"
+      },
+      "a": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 15
+      },
+      "b": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 15
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "live",
+          "completed"
+        ]
+      },
+      "games": {
+        "minItems": 1,
+        "maxItems": 15,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "map": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "civsA": {
+              "default": [],
+              "maxItems": 8,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 80
+              }
+            },
+            "civsB": {
+              "default": [],
+              "maxItems": 8,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 80
+              }
+            },
+            "winner": {
+              "type": "string",
+              "enum": [
+                "A",
+                "B"
+              ]
+            },
+            "seconds": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 86399
+            },
+            "vod": {
+              "type": "string",
+              "maxLength": 1200
+            }
+          },
+          "required": [
+            "map",
+            "winner"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "stamp",
+      "matchId",
+      "a",
+      "b",
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "TournamentSuggestion": {
+    "type": "object",
+    "properties": {
+      "stamp": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+      },
+      "summary": {
+        "type": "string",
+        "minLength": 8,
+        "maxLength": 240
+      },
+      "actor": {
+        "type": "string",
+        "maxLength": 80
+      },
+      "evidence": {
+        "type": "string",
+        "maxLength": 1200
+      },
+      "changes": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 140
+          },
+          "shortName": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "game": {
+            "type": "string",
+            "enum": [
+              "aoe2",
+              "sc2",
+              "cs2",
+              "dota2",
+              "valorant"
+            ]
+          },
+          "gameVersion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 1000
+          },
+          "location": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "isLan": {
+            "type": "boolean"
+          },
+          "organizerSlug": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96
+          },
+          "organizers": {
+            "minItems": 1,
+            "maxItems": 16,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            }
+          },
+          "casters": {
+            "maxItems": 32,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            }
+          },
+          "admins": {
+            "maxItems": 32,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            }
+          },
+          "logoSvg": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "logoUrl": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accentColor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 32
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "startDate": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "endDate": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "upcoming",
+              "live",
+              "completed",
+              "cancelled"
+            ]
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "single-elimination",
+              "double-elimination",
+              "swiss-playoffs",
+              "round-robin",
+              "groups-playoffs"
+            ]
+          },
+          "qualificationModel": {
+            "type": "string",
+            "enum": [
+              "open-qualifier",
+              "mixed",
+              "invitational"
+            ]
+          },
+          "teamSize": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 8
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "participantCount": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 512
+          },
+          "topRankedCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 64
+          },
+          "prizePoolUsd": {
+            "type": "number",
+            "minimum": 0
+          },
+          "crowdfundingEnabled": {
+            "type": "boolean"
+          },
+          "crowdfundingGoalUsd": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "participants": {
+            "maxItems": 512,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Participant"
+            }
+          },
+          "bracket": {
+            "maxItems": 32,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BracketRound"
+            }
+          },
+          "schedule": {
+            "maxItems": 256,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScheduleSlot"
+            }
+          },
+          "mapPool": {
+            "maxItems": 64,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MapPoolItem"
+            }
+          },
+          "prizeDistribution": {
+            "maxItems": 64,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PrizeDistributionRow"
+            }
+          },
+          "specialRules": {
+            "maxItems": 64,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          "links": {
+            "$ref": "#/components/schemas/ExternalLinks"
+          },
+          "registration": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Registration"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "matchRules": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MatchRules"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "stamp",
+      "summary",
+      "evidence",
+      "changes"
+    ],
+    "additionalProperties": false,
+    "description": "Send the current updatedAt as stamp, evidence as a public HTTPS URL and at least one changed field."
+  },
+  "SuggestionDecision": {
+    "oneOf": [
+      {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "status": {
+            "type": "string",
+            "const": "resolved"
+          },
+          "stamp": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "publish": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "stamp",
+          "publish"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "status": {
+            "type": "string",
+            "const": "declined"
+          }
+        },
+        "required": [
+          "id",
+          "status"
+        ],
+        "additionalProperties": false
+      }
+    ]
+  }
+}

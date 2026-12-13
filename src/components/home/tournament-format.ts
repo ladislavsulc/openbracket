@@ -1,15 +1,5 @@
-import type {
-  TierEvaluation,
-  TournamentRecord,
-  TournamentStatus,
-  VisibilityEvaluation,
-} from "@/lib/types";
-
-export interface ExplorerItem {
-  tournament: TournamentRecord;
-  tier: TierEvaluation;
-  visibility: VisibilityEvaluation;
-}
+import type { TournamentStatus } from "@/lib/types";
+export type { ExplorerItem, ListedTournament } from "@/lib/home-items";
 
 export type ExplorerView = "cards" | "table";
 
@@ -17,13 +7,13 @@ export const VIEW_STORAGE_KEY = "openbracket:tournaments-view:v2";
 
 export const STATUS_LABELS: Record<TournamentStatus, string> = {
   upcoming: "Upcoming",
-  live: "Live",
+  live: "In progress",
   completed: "Completed",
   cancelled: "Cancelled",
 };
 
 export const STATUS_STYLES: Record<TournamentStatus, string> = {
-  live: "border-crimson/50 bg-crimson/15 text-[#ff7a80]",
+  live: "border-emerald/40 bg-emerald/10 text-emerald",
   upcoming: "border-ice/50 bg-ice/15 text-ice",
   completed: "border-line bg-elevated text-pewter",
   cancelled: "border-line bg-elevated text-meta",

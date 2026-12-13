@@ -1,8 +1,10 @@
+import type { BracketMatch } from "@/lib/types";
+import { toPublicAppearance, type PublicPlayerAppearance } from "@/db/player-record";
+export type { PublicPlayerAppearance } from "@/db/player-record";
 import {
   getPlayerBySlug,
   getPlayerTournamentHistory,
 } from "@/db/players-repository";
-import type { PlayerTournamentAppearance } from "@/db/players-repository";
 import { GAMES } from "@/lib/games";
 import {
   PUBLIC_CACHE_CONTROL,
@@ -14,7 +16,6 @@ import {
   requestOrigin,
 } from "@/lib/integrations/external-sync";
 import type {
-  BracketMatch,
   GameSlug,
   PlayerLinks,
   PlayerRecord,
@@ -121,40 +122,6 @@ export function buildPlayerLinks(
   }
 
   return result;
-}
-
-export interface PublicPlayerAppearance {
-  slug: string;
-  name: string;
-  game: GameSlug;
-  startDate: string;
-  endDate: string;
-  status: TournamentStatus;
-  tier: PlayerTournamentAppearance["tournament"]["computedTier"];
-  prizePoolUsd: number;
-  seed: string | null;
-  region: string | null;
-  confirmed: boolean;
-  matches: BracketMatch[];
-}
-
-function toPublicAppearance(
-  appearance: PlayerTournamentAppearance
-): PublicPlayerAppearance {
-  return {
-    slug: appearance.tournament.slug,
-    name: appearance.tournament.name,
-    game: appearance.tournament.game,
-    startDate: appearance.tournament.startDate,
-    endDate: appearance.tournament.endDate,
-    status: appearance.tournament.status,
-    tier: appearance.tournament.computedTier,
-    prizePoolUsd: appearance.tournament.prizePoolUsd,
-    seed: appearance.seed ?? null,
-    region: appearance.region ?? null,
-    confirmed: appearance.confirmed,
-    matches: appearance.matches,
-  };
 }
 
 function formatUsd(amount: number): string {
@@ -267,9 +234,9 @@ export function renderPlayerMarkdown(
           match.status === "pending"
             ? "—"
             : `${match.entrantA.score ?? "?"}–${match.entrantB.score ?? "?"}`;
-        const when = match.scheduledAt ?? appearance.startDate;
+        const when = match.playedOn ?? match.scheduledAt ?? appearance.startDate;
         lines.push(
-          `| ${mdCell(formatDate(when))} | ${mdCell(roundLabel(match.roundId))} | ${mdCell(match.entrantA.label)} vs ${mdCell(match.entrantB.label)} | Bo${match.bestOf} | ${score} | ${MATCH_STATUS_LABEL[match.status]} |`
+          `| ${mdCell(formatDate(when))} | ${mdCell(roundLabel(match.roundId))} | ${mdCell(match.entrantA.label)} vs ${mdCell(match.entrantB.label)} | ${match.playAll ? "All " : "Bo"}${match.bestOf}${match.ruling ? " · " + match.ruling.type : ""} | ${score} | ${MATCH_STATUS_LABEL[match.status]} |`
         );
       }
     }

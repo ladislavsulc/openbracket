@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import {
   ArrowRight,
   Braces,
@@ -9,15 +8,14 @@ import {
   Copy,
   Download,
   Eraser,
-  ExternalLink,
   Globe,
   LoaderCircle,
   Sparkles,
   TriangleAlert,
-  Upload,
 } from "lucide-react";
+import { storeImport } from "@/lib/studio/storage";
 import { useMemo, useState } from "react";
-import { Select } from "@/components/ui/select";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import type { TierEvaluation } from "@/lib/types";
 import { GAME_LIST, GAMES } from "@/lib/games";
 import { calculateTier, TIER_FORMULA_VERSION } from "@/lib/rules/tier-calculator";
@@ -26,34 +24,15 @@ import {
   exportTournamentMarkdown,
   exportTournamentYaml,
 } from "@/lib/exporters/tournament-export";
-import {
-  parseLiquipediaWikitext,
-  SAMPLE_KING_OF_EUROPE_WIKITEXT,
-} from "@/lib/importers/liquipedia-wikitext";
-import {
-  TIERS,
-  tournamentInputSchema,
-} from "@/lib/types";
-import type {
-  GameSlug,
-  Tier,
-  TournamentInput,
-  TournamentRecord,
-  TournamentStatus,
-} from "@/lib/types";
+import { parseLiquipediaWikitext, SAMPLE_KING_OF_EUROPE_WIKITEXT } from "@/lib/importers/liquipedia-wikitext";
+import { tournamentInputSchema } from "@/lib/types";
+import type { GameSlug, TournamentInput, TournamentRecord, TournamentStatus } from "@/lib/types";
 import { GamePill } from "@/components/ui/game-pill";
 import { CountryFlag } from "@/components/ui/country-flag";
 import { TierBadge } from "@/components/ui/tier-badge";
 import { getCountryName } from "@/lib/countries";
 
 type PreviewTab = "structured" | "yaml" | "json" | "markdown";
-
-type PublishState =
-  | { status: "idle" }
-  | { status: "publishing" }
-  | { status: "success"; slug: string; tier: Tier; score: number }
-  | { status: "conflict"; slug: string; message: string }
-  | { status: "error"; message: string };
 
 const TABS: { id: PreviewTab; label: string }[] = [
   { id: "structured", label: "Structured preview" },
@@ -94,10 +73,7 @@ function formatUsd(value: number): string {
   return `US$${value.toLocaleString("en-US")}`;
 }
 
-function toPreviewRecord(
-  draft: TournamentInput,
-  evaluation: TierEvaluation
-): TournamentRecord {
+function toPreviewRecord(draft: TournamentInput, evaluation: TierEvaluation): TournamentRecord {
   const now = new Date().toISOString();
   return {
     ...draft,
@@ -107,41 +83,6 @@ function toPreviewRecord(
     createdAt: now,
     updatedAt: now,
   };
-}
-
-function extractRecord(
-  payload: unknown
-): Record<string, unknown> | null {
-  if (!payload || typeof payload !== "object") return null;
-  const record = payload as Record<string, unknown>;
-  for (const candidate of [record.tournament, record.data, record]) {
-    if (candidate && typeof candidate === "object" && "slug" in candidate) {
-      return candidate as Record<string, unknown>;
-    }
-    if (
-      candidate &&
-      typeof candidate === "object" &&
-      "tournament" in candidate &&
-      candidate.tournament &&
-      typeof candidate.tournament === "object"
-    ) {
-      return candidate.tournament as Record<string, unknown>;
-    }
-  }
-  return null;
-}
-
-function payloadMessage(payload: unknown, fallback: string): string {
-  if (!payload || typeof payload !== "object") return fallback;
-  const record = payload as Record<string, unknown>;
-  for (const key of ["message", "error"]) {
-    const value = record[key];
-    if (typeof value === "string" && value) return value;
-    if (value && typeof value === "object" && typeof (value as { message?: unknown }).message === "string") {
-      return (value as { message: string }).message;
-    }
-  }
-  return fallback;
 }
 
 function downloadText(filename: string, content: string, mime: string): void {
@@ -156,19 +97,11 @@ function downloadText(filename: string, content: string, mime: string): void {
   URL.revokeObjectURL(url);
 }
 
-function SectionTitle({
-  children,
-  count,
-}: {
-  children: React.ReactNode;
-  count?: number;
-}) {
+function SectionTitle({ children, count }: { children: React.ReactNode; count?: number }) {
   return (
     <h4 className="mb-2 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-meta">
       {children}
-      {count !== undefined ? (
-        <span className="ml-2 tabular-nums text-pewter">{count}</span>
-      ) : null}
+      {count !== undefined ? <span className="ml-2 tabular-nums text-pewter">{count}</span> : null}
     </h4>
   );
 }
@@ -215,16 +148,13 @@ export function WikitextImporter() {
   const [gameFallback, setGameFallback] = useState<GameSlug>("aoe2");
   const [tab, setTab] = useState<PreviewTab>("structured");
   const [slugOverride, setSlugOverride] = useState<string | null>(null);
-  const [publish, setPublish] = useState<PublishState>({ status: "idle" });
+  const [draftError, setDraftError] = useState("");
   const [copied, setCopied] = useState(false);
 
-  const parsed = useMemo(
-    () => parseLiquipediaWikitext(wikitext, { gameFallback }),
-    [wikitext, gameFallback]
-  );
+  const parsed = useMemo(() => parseLiquipediaWikitext(wikitext, { gameFallback }), [wikitext, gameFallback]);
   const draft = useMemo(
     () => (slugOverride === null ? parsed.draft : { ...parsed.draft, slug: slugOverride }),
-    [parsed.draft, slugOverride]
+    [parsed.draft, slugOverride],
   );
   const validation = useMemo(() => tournamentInputSchema.safeParse(draft), [draft]);
   const evaluation = useMemo(() => calculateTier(draft), [draft]);
@@ -243,22 +173,19 @@ export function WikitextImporter() {
   }, [tab, previewRecord]);
 
   const hasText = wikitext.trim().length > 0;
-  const canPublish = hasText && validation.success && publish.status !== "publishing";
   const slugValid = draft.slug.length >= 2 && draft.slug.length <= 96 && SLUG_PATTERN.test(draft.slug);
-  const firstIssue = validation.success
-    ? null
-    : validation.error.issues[0]?.message ?? "Draft is invalid.";
+  const firstIssue = validation.success ? null : (validation.error.issues[0]?.message ?? "Draft is invalid.");
   const game = GAMES[draft.game];
 
   const loadSample = () => {
     setSlugOverride(null);
-    setPublish({ status: "idle" });
+    setDraftError("");
     setWikitext(SAMPLE_KING_OF_EUROPE_WIKITEXT);
   };
 
   const clearAll = () => {
     setSlugOverride(null);
-    setPublish({ status: "idle" });
+    setDraftError("");
     setFetchError(null);
     setSourceUrl("");
     setWikitext("");
@@ -270,7 +197,7 @@ export function WikitextImporter() {
     if (!trimmed || fetchingUrl) return;
     setFetchingUrl(true);
     setFetchError(null);
-    setPublish({ status: "idle" });
+    setDraftError("");
     try {
       const response = await fetch("/api/v1/import/liquipedia", {
         method: "POST",
@@ -285,9 +212,7 @@ export function WikitextImporter() {
       } | null;
       if (!response.ok || !payload?.wikitext) {
         setFetchError(
-          payload?.message ??
-            payload?.error ??
-            `Could not fetch Liquipedia page (HTTP ${response.status}).`
+          payload?.message ?? payload?.error ?? `Could not fetch Liquipedia page (HTTP ${response.status}).`,
         );
         return;
       }
@@ -297,79 +222,20 @@ export function WikitextImporter() {
       setSlugOverride(null);
       setWikitext(payload.wikitext);
     } catch (error) {
-      setFetchError(
-        error instanceof Error
-          ? error.message
-          : "Network error while fetching Liquipedia page."
-      );
+      setFetchError(error instanceof Error ? error.message : "Network error while fetching Liquipedia page.");
     } finally {
       setFetchingUrl(false);
     }
   };
 
-  const attemptPublish = async (slug: string): Promise<PublishState> => {
-    const body = { ...draft, slug, action: "import", actor: "Liquipedia Import" };
+  const openDraft = () => {
     try {
-      const response = await fetch("/api/v1/tournaments", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
-      const payload: unknown = await response.json().catch(() => null);
-      const record = extractRecord(payload);
-      if (response.ok) {
-        const tier = TIERS.includes(record?.computedTier as Tier)
-          ? (record?.computedTier as Tier)
-          : evaluation.tier;
-        const score =
-          typeof record?.tierScore === "number" ? record.tierScore : evaluation.totalScore;
-        return {
-          status: "success",
-          slug: typeof record?.slug === "string" ? record.slug : slug,
-          tier,
-          score,
-        };
-      }
-      if (response.status === 409) {
-        return {
-          status: "conflict",
-          slug,
-          message: payloadMessage(payload, `Slug "${slug}" is already published.`),
-        };
-      }
-      return {
-        status: "error",
-        message: payloadMessage(payload, `Publishing failed (HTTP ${response.status}).`),
-      };
+      window.location.assign(storeImport({ ...draft, verifiedOrganizer: false }, "wikitext"));
     } catch (error) {
-      return {
-        status: "error",
-        message: error instanceof Error ? error.message : "Network error while publishing.",
-      };
+      setDraftError(
+        error instanceof Error ? error.message : "Couldn’t save locally. Download the JSON file instead.",
+      );
     }
-  };
-
-  const handlePublish = async () => {
-    setPublish({ status: "publishing" });
-    setPublish(await attemptPublish(draft.slug));
-  };
-
-  const handlePublishUnique = async () => {
-    setPublish({ status: "publishing" });
-    const base = draft.slug.replace(/-\d+$/, "");
-    for (let attempt = 2; attempt <= 12; attempt++) {
-      const suffix = `-${attempt}`;
-      const slug = `${base.slice(0, 96 - suffix.length)}${suffix}`;
-      const state = await attemptPublish(slug);
-      if (state.status !== "conflict") {
-        setPublish(state);
-        return;
-      }
-    }
-    setPublish({
-      status: "error",
-      message: "No free slug was found after 11 attempts. Edit the slug and try again.",
-    });
   };
 
   const handleCopy = async () => {
@@ -389,7 +255,7 @@ export function WikitextImporter() {
     downloadText(
       `${draft.slug}.${format}`,
       content,
-      format === "yaml" ? "text/yaml; charset=utf-8" : "application/json; charset=utf-8"
+      format === "yaml" ? "text/yaml; charset=utf-8" : "application/json; charset=utf-8",
     );
   };
 
@@ -422,10 +288,7 @@ export function WikitextImporter() {
             </GhostButton>
           </div>
         </header>
-        <form
-          onSubmit={handleFetchUrl}
-          className="border-b border-line bg-ground/50 px-5 py-3"
-        >
+        <form onSubmit={handleFetchUrl} className="border-b border-line bg-ground/50 px-5 py-3">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <label htmlFor="liquipedia-url" className="sr-only">
               Liquipedia tournament page URL
@@ -443,7 +306,7 @@ export function WikitextImporter() {
                   setSourceUrl(event.target.value);
                   if (fetchError) setFetchError(null);
                 }}
-                placeholder="https://liquipedia.net/ageofempires/The_Garrison/2026"
+                placeholder="Tournament page URL"
                 className="w-full rounded-sm border border-line bg-surface py-1.5 pr-3 pl-8 font-mono text-xs text-chalk placeholder:text-meta focus:border-amber focus:outline-none"
               />
             </div>
@@ -460,9 +323,7 @@ export function WikitextImporter() {
               {fetchingUrl ? "Fetching…" : "Fetch from Liquipedia"}
             </button>
           </div>
-          {fetchError ? (
-            <p className="mt-2 text-xs text-[#ff7a80]">{fetchError}</p>
-          ) : null}
+          {fetchError ? <p className="mt-2 text-xs text-[#ff7a80]">{fetchError}</p> : null}
         </form>
         <label htmlFor="wikitext-source" className="sr-only">
           Liquipedia wikitext source
@@ -473,7 +334,7 @@ export function WikitextImporter() {
           onChange={(event) => {
             setWikitext(event.target.value);
             setSlugOverride(null);
-            setPublish({ status: "idle" });
+            setDraftError("");
           }}
           placeholder={PLACEHOLDER}
           spellCheck={false}
@@ -482,15 +343,17 @@ export function WikitextImporter() {
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-3">
           <label className="flex items-center gap-2 text-xs text-meta">
             Game fallback
-            <Select
+            <NativeSelect
               size="sm"
               value={gameFallback}
-              onChange={setGameFallback}
-              options={GAME_LIST.map((entry) => ({
-                value: entry.slug,
-                label: entry.shortName,
-              }))}
-            />
+              onChange={(e) => setGameFallback(e.currentTarget.value as GameSlug)}
+            >
+              {GAME_LIST.map((entry) => (
+                <NativeSelectOption key={entry.slug} value={entry.slug}>
+                  {entry.shortName}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
           </label>
           <p className="font-mono text-xs tabular-nums text-meta">
             {parsed.detectedTemplates.length} templates · {parsed.rawFieldsCount} fields ·{" "}
@@ -521,9 +384,7 @@ export function WikitextImporter() {
                   aria-controls={`panel-${entry.id}`}
                   onClick={() => setTab(entry.id)}
                   className={`rounded-sm px-3 py-1.5 font-mono text-xs transition-colors ${
-                    selected
-                      ? "bg-elevated text-chalk"
-                      : "text-meta hover:bg-elevated/60 hover:text-pewter"
+                    selected ? "bg-elevated text-chalk" : "text-meta hover:bg-elevated/60 hover:text-pewter"
                   }`}
                 >
                   {entry.label}
@@ -537,7 +398,11 @@ export function WikitextImporter() {
               onClick={handleCopy}
               className="inline-flex items-center gap-1.5 rounded-sm border border-line bg-elevated px-2 py-1 font-mono text-xs text-pewter hover:border-pewter hover:text-chalk"
             >
-              {copied ? <Check className="size-3.5 text-emerald" aria-hidden="true" /> : <Copy className="size-3.5" aria-hidden="true" />}
+              {copied ? (
+                <Check className="size-3.5 text-emerald" aria-hidden="true" />
+              ) : (
+                <Copy className="size-3.5" aria-hidden="true" />
+              )}
               {copied ? "Copied" : "Copy"}
             </button>
           ) : null}
@@ -555,8 +420,8 @@ export function WikitextImporter() {
               <div>
                 <p className="font-display text-lg font-semibold text-chalk">Nothing to parse yet</p>
                 <p className="mt-1 max-w-sm text-sm text-pewter">
-                  Paste a Liquipedia page source on the left, or load the real King of Europe sample to
-                  see a full migration with bracket, schedule and broadcast crew.
+                  Paste a Liquipedia page source on the left, or load the real King of Europe sample to see a
+                  full migration with bracket, schedule and broadcast crew.
                 </p>
               </div>
               <button
@@ -593,15 +458,16 @@ export function WikitextImporter() {
                   </p>
                 </div>
                 <div className="shrink-0 text-right">
-                  <p className="font-mono text-2xl tabular-nums text-amber">
-                    {formatUsd(draft.prizePoolUsd)}
-                  </p>
+                  <p className="font-mono text-2xl tabular-nums text-amber">{formatUsd(draft.prizePoolUsd)}</p>
                   <p className="text-xs text-meta">prize pool</p>
                 </div>
               </div>
 
               <div>
-                <label htmlFor="draft-slug" className="mb-1 block font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-meta">
+                <label
+                  htmlFor="draft-slug"
+                  className="mb-1 block font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-meta"
+                >
                   Slug (editable)
                 </label>
                 <div className="flex items-center gap-2">
@@ -652,7 +518,12 @@ export function WikitextImporter() {
                 </MetaRow>
                 <MetaRow label="Matcherino">
                   {draft.links.matcherinoId ? (
-                    <a href={draft.links.matcherinoUrl} target="_blank" rel="noopener noreferrer" className="text-ice hover:underline">
+                    <a
+                      href={draft.links.matcherinoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-ice hover:underline"
+                    >
                       #{draft.links.matcherinoId}
                     </a>
                   ) : (
@@ -664,13 +535,16 @@ export function WikitextImporter() {
               <div className="rounded-sm border border-line bg-elevated/40 p-4">
                 <div className="flex items-center justify-between gap-3">
                   <SectionTitle>Deterministic tier score</SectionTitle>
-                  <Link href="/rules" className="font-mono text-[11px] text-ice hover:underline">
+                  <a href="/rules" className="font-mono text-[11px] text-ice hover:underline">
                     formula v{TIER_FORMULA_VERSION} → /rules
-                  </Link>
+                  </a>
                 </div>
                 <ul className="space-y-2">
                   {evaluation.criteria.map((criterion) => (
-                    <li key={criterion.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 text-xs">
+                    <li
+                      key={criterion.id}
+                      className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 text-xs"
+                    >
                       <div className="min-w-0">
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-pewter">{criterion.label}</span>
@@ -731,10 +605,7 @@ export function WikitextImporter() {
                             <CountryFlag
                               code={participant.country}
                               size="xs"
-                              title={
-                                getCountryName(participant.country) ??
-                                participant.country
-                              }
+                              title={getCountryName(participant.country) ?? participant.country}
                             />
                             {participant.country}
                           </span>
@@ -751,7 +622,10 @@ export function WikitextImporter() {
                     <SectionTitle count={draft.bracket.length}>Bracket rounds</SectionTitle>
                     <ul className="space-y-1.5 text-xs">
                       {draft.bracket.map((round) => (
-                        <li key={round.id} className="flex items-center justify-between gap-2 border-b border-line/60 py-1.5 last:border-b-0">
+                        <li
+                          key={round.id}
+                          className="flex items-center justify-between gap-2 border-b border-line/60 py-1.5 last:border-b-0"
+                        >
                           <span className="text-chalk">{round.title}</span>
                           <span className="font-mono tabular-nums text-meta">
                             {round.matches.length} · BO{round.bestOf}
@@ -764,7 +638,10 @@ export function WikitextImporter() {
                     <SectionTitle count={draft.schedule.length}>Schedule</SectionTitle>
                     <ul className="space-y-1.5 text-xs">
                       {draft.schedule.slice(0, 6).map((slot) => (
-                        <li key={slot.id} className="flex items-start justify-between gap-2 border-b border-line/60 py-1.5 last:border-b-0">
+                        <li
+                          key={slot.id}
+                          className="flex items-start justify-between gap-2 border-b border-line/60 py-1.5 last:border-b-0"
+                        >
                           <span className="min-w-0 truncate text-chalk">{slot.title}</span>
                           <span className="shrink-0 font-mono tabular-nums text-meta">
                             {slot.startsAt.slice(5, 16).replace("T", " ")}
@@ -784,7 +661,9 @@ export function WikitextImporter() {
                       {draft.prizeDistribution.map((row) => (
                         <tr key={row.placement} className="border-b border-line/60 last:border-b-0">
                           <td className="py-1.5 font-mono text-pewter">{row.placement}</td>
-                          <td className="py-1.5 text-meta">{row.players} player{row.players === 1 ? "" : "s"}</td>
+                          <td className="py-1.5 text-meta">
+                            {row.players} player{row.players === 1 ? "" : "s"}
+                          </td>
                           <td className="py-1.5 text-right font-mono tabular-nums text-chalk">
                             {formatUsd(row.amountUsd)}
                           </td>
@@ -825,16 +704,11 @@ export function WikitextImporter() {
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
-              onClick={handlePublish}
-              disabled={!canPublish}
+              onClick={openDraft}
+              disabled={!hasText}
               className="inline-flex items-center gap-2 rounded-sm bg-amber px-4 py-2 text-sm font-semibold text-ground transition-colors hover:bg-amber/90 disabled:cursor-not-allowed disabled:opacity-40"
             >
-              {publish.status === "publishing" ? (
-                <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
-              ) : (
-                <Upload className="size-4" aria-hidden="true" />
-              )}
-              {publish.status === "publishing" ? "Publishing…" : "Publish to OpenBracket"}
+              Review in Studio <ArrowRight className="size-4" aria-hidden />
             </button>
             <GhostButton onClick={() => handleDownload("yaml")} disabled={!hasText || !validation.success}>
               <Download className="size-3.5" aria-hidden="true" />
@@ -844,9 +718,7 @@ export function WikitextImporter() {
               <Download className="size-3.5" aria-hidden="true" />
               Download JSON
             </GhostButton>
-            <span className="ml-auto hidden text-xs text-meta sm:inline">
-              POST /api/v1/tournaments · action: import
-            </span>
+            <span className="ml-auto hidden text-xs text-meta sm:inline">Saves a draft on this device</span>
           </div>
           {!validation.success && hasText ? (
             <p className="flex items-center gap-2 text-xs text-crimson">
@@ -854,48 +726,11 @@ export function WikitextImporter() {
               {firstIssue}
             </p>
           ) : null}
-          {publish.status === "success" ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-sm border border-emerald/50 bg-emerald/10 px-4 py-3 text-sm text-chalk" role="status">
-              <span className="inline-flex items-center gap-2">
-                <Check className="size-4 text-emerald" aria-hidden="true" />
-                Published <span className="font-semibold">{draft.name}</span> as{" "}
-                <span className="font-mono tabular-nums">{publish.tier}-Tier · {publish.score}/100</span>
-              </span>
-              <Link
-                href={`/tournaments/${publish.slug}`}
-                className="inline-flex items-center gap-1.5 rounded-sm border border-emerald/50 px-3 py-1.5 text-xs font-semibold text-emerald hover:bg-emerald/10"
-              >
-                Open tournament page
-                <ArrowRight className="size-3.5" aria-hidden="true" />
-              </Link>
-            </div>
-          ) : null}
-          {publish.status === "conflict" ? (
-            <div className="rounded-sm border border-amber/50 bg-amber/10 px-4 py-3 text-sm" role="alert">
-              <p className="inline-flex items-center gap-2 text-chalk">
-                <TriangleAlert className="size-4 text-amber" aria-hidden="true" />
-                {publish.message}
-              </p>
-              <div className="mt-2 flex flex-wrap gap-2">
-                <Link
-                  href={`/tournaments/${publish.slug}`}
-                  className="inline-flex items-center gap-1.5 rounded-sm border border-line bg-elevated px-3 py-1.5 text-xs font-medium text-pewter hover:border-pewter hover:text-chalk"
-                >
-                  <ExternalLink className="size-3.5" aria-hidden="true" />
-                  Open existing /tournaments/{publish.slug}
-                </Link>
-                <GhostButton onClick={handlePublishUnique}>
-                  Publish as {`${draft.slug.replace(/-\d+$/, "")}-2`}
-                </GhostButton>
-              </div>
-            </div>
-          ) : null}
-          {publish.status === "error" ? (
-            <p className="flex items-center gap-2 rounded-sm border border-crimson/50 bg-crimson/10 px-4 py-3 text-sm text-chalk" role="alert">
-              <CircleAlert className="size-4 shrink-0 text-crimson" aria-hidden="true" />
-              {publish.message}
+          {draftError && (
+            <p className="text-sm text-red-300" role="alert">
+              {draftError}
             </p>
-          ) : null}
+          )}
         </footer>
       </section>
     </div>

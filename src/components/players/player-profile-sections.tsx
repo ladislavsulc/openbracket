@@ -7,7 +7,6 @@ import {
   Trophy,
   type LucideIcon,
 } from "lucide-react";
-import Link from "next/link";
 import { useId, useMemo, useState, useSyncExternalStore } from "react";
 import { CountryFlag } from "@/components/ui/country-flag";
 import { TierBadge } from "@/components/ui/tier-badge";
@@ -78,12 +77,12 @@ function Opponent({
         />
       )}
       {slug ? (
-        <Link
+        <a
           href={`/players/${slug}`}
           className="truncate font-medium text-chalk transition-colors hover:text-amber"
         >
           {name}
-        </Link>
+        </a>
       ) : (
         <span className="truncate font-medium text-chalk">{name}</span>
       )}
@@ -226,7 +225,7 @@ function MatchList({ matches }: { matches: ProfileMatch[] }) {
           <MatchStatusChip status={match.status} />
           <span className="min-w-0 flex-1 basis-48">
             <span className="block font-mono text-[11px] text-meta">
-              {match.roundTitle} · Bo{match.bestOf}
+              {match.roundTitle} · {match.playAll ? "All " : "Bo"}{match.bestOf}{match.ruling && (match.ruling.type === "admin" ? " · Admin decision" : " · Forfeit")}
             </span>
             <span className="flex items-center gap-1.5 text-pewter">
               <span className="text-meta">vs</span>
@@ -309,12 +308,12 @@ function TournamentsTable({ results }: { results: TournamentResult[] }) {
                       />
                     </button>
                     <span className="min-w-0">
-                      <Link
+                      <a
                         href={`/tournaments/${result.slug}`}
                         className="block max-w-[22rem] truncate font-display text-sm font-semibold text-chalk transition-colors hover:text-amber sm:text-[15px]"
                       >
                         {result.name}
-                      </Link>
+                      </a>
                       <span className="mt-1.5 flex flex-wrap items-center gap-2">
                         <TierBadge tier={result.tier} compact />
                         <LanBadge isLan={result.isLan} />
@@ -414,12 +413,12 @@ function MatchesTable({ matches }: { matches: ProfileMatch[] }) {
               </td>
               <td className="max-w-[20rem] px-3 py-3 align-middle sm:px-4">
                 <span className="flex flex-wrap items-center gap-2">
-                  <Link
+                  <a
                     href={`/tournaments/${match.tournamentSlug}`}
                     className="truncate font-medium text-chalk transition-colors hover:text-amber"
                   >
                     {match.tournamentName}
-                  </Link>
+                  </a>
                   <TierBadge tier={match.tournamentTier} compact />
                 </span>
               </td>
@@ -437,7 +436,7 @@ function MatchesTable({ matches }: { matches: ProfileMatch[] }) {
                 </span>
               </td>
               <td className="px-3 py-3 align-middle font-mono text-xs whitespace-nowrap text-pewter sm:px-4">
-                Bo{match.bestOf}
+                {match.playAll ? "All " : "Bo"}{match.bestOf}{match.ruling && (match.ruling.type === "admin" ? " · Admin decision" : " · Forfeit")}
               </td>
               <td className="px-3 py-3 text-right align-middle sm:px-4">
                 <Score match={match} />
@@ -638,18 +637,18 @@ export function MatchSpotlight({ nextMatch }: { nextMatch: NextMatch }) {
             {nextMatch.isLive ? "Live now" : "Up next"}
           </p>
           <h2 className="mt-3 font-display text-2xl leading-tight font-semibold text-chalk">
-            <Link
+            <a
               href={`/tournaments/${nextMatch.tournamentSlug}#bracket`}
               className="transition-colors hover:text-amber"
             >
               {nextMatch.tournamentName}
-            </Link>
+            </a>
           </h2>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <TierBadge tier={nextMatch.tournamentTier} />
             <LanBadge isLan={nextMatch.isLan} />
             <span className="text-sm text-pewter">
-              {match.roundTitle} · Bo{match.bestOf}
+              {match.roundTitle} · {match.playAll ? "All " : "Bo"}{match.bestOf}{match.ruling && (match.ruling.type === "admin" ? " · Admin decision" : " · Forfeit")}
             </span>
           </div>
           <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-base text-pewter">
@@ -663,12 +662,12 @@ export function MatchSpotlight({ nextMatch }: { nextMatch: NextMatch }) {
                 />
               )}
               {match.opponentSlug ? (
-                <Link
+                <a
                   href={`/players/${match.opponentSlug}`}
                   className="truncate transition-colors hover:text-amber"
                 >
                   {match.opponent}
-                </Link>
+                </a>
               ) : (
                 <span className="truncate">{match.opponent}</span>
               )}
@@ -697,13 +696,13 @@ export function MatchSpotlight({ nextMatch }: { nextMatch: NextMatch }) {
               )}
             </>
           )}
-          <Link
+          <a
             href={`/tournaments/${nextMatch.tournamentSlug}#bracket`}
             className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-amber hover:underline"
           >
             Open bracket
             <span aria-hidden="true">→</span>
-          </Link>
+          </a>
         </div>
       </div>
     </section>

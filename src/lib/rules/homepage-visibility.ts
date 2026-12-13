@@ -1,4 +1,4 @@
-import { GAME_LIST, GAMES } from "@/lib/games";
+import { GAME_LIST, GAMES } from "../games";
 import type {
   GameSlug,
   Tier,
@@ -159,7 +159,9 @@ function describeDayOffset(days: number): string {
 
 export function evaluateHomepageVisibility(
   input: VisibilityInput,
-  now: Date = new Date()
+  now: Date = process.env.OPENBRACKET_RENDER_DAY
+    ? new Date(process.env.OPENBRACKET_RENDER_DAY)
+    : new Date()
 ): VisibilityEvaluation {
   const game = GAMES[input.game];
   const windowDaysForTier = game.homepageWindowDays[input.tier];

@@ -1,48 +1,42 @@
+import { StructuredData } from "@/components/structured-data";
+import { pageMetadata, siteDescription, siteTitle } from "@/lib/social";
+import { CurrentHome } from "@/components/runtime/current-home";
 import type { Metadata } from "next";
 import { TournamentExplorer } from "@/components/home/tournament-explorer";
 import { listTournaments } from "@/db/repository";
-import { isGameSlug } from "@/lib/games";
-import { evaluateHomepageVisibility } from "@/lib/rules/homepage-visibility";
-import { calculateTier } from "@/lib/rules/tier-calculator";
+import { players, civs, events } from "@/lib/aoe2/catalog";
+import { calendarKeys, gameCalendar } from "@/lib/aoe2/listings";
+import { homeItems } from "@/lib/home-items";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  alternates: {
-    canonical: "/",
-  },
-  openGraph: {
-    url: "https://openbrackets.org",
-  },
-};
+export const metadata: Metadata = pageMetadata({
+  title: siteTitle,
+  description: siteDescription,
+  alternates: { canonical: "/" },
+});
 
-interface HomePageProps {
-  searchParams: Promise<{ game?: string; view?: string }>;
-}
+export default async function HomePage() {
+  if (process.env.OPENBRACKET_RENDER_SHELL)
+    return (
+      <>
+        <StructuredData />
+        <CurrentHome calendar={calendarKeys(events)} players={players.length} civs={civs.length} />
+      </>
+    );
+  const tournaments = await listTournaments();
+  const today = process.env.OPENBRACKET_RENDER_DAY || new Date().toISOString().slice(0, 10);
 
-export default async function HomePage({ searchParams }: HomePageProps) {
-  const [{ game, view }, tournaments] = await Promise.all([
-    searchParams,
-    listTournaments(),
-  ]);
-
-  const items = tournaments.map((tournament) => {
-    const tier = calculateTier(tournament);
-    const visibility = evaluateHomepageVisibility({
-      game: tournament.game,
-      tier: tier.tier,
-      startDate: tournament.startDate,
-      endDate: tournament.endDate,
-      status: tournament.status,
-    });
-    return { tournament, tier, visibility };
-  });
-
+  const items = homeItems(tournaments, today);
+  const local = items.flatMap((item) => item.calendar ?? []);
   return (
-    <TournamentExplorer
-      items={items}
-      initialGame={game && isGameSlug(game) ? game : undefined}
-      initialView={view === "table" ? "table" : view === "cards" ? "cards" : undefined}
-    />
+    <>
+      <StructuredData />
+      <TournamentExplorer
+        items={items}
+        today={today}
+        feature={{ players: players.length, events: gameCalendar(events, local).length, civs: civs.length }}
+      />
+    </>
   );
 }

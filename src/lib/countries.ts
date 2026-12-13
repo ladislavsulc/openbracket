@@ -1,3 +1,5 @@
+import extraNames from "@/content/flag-names.json";
+
 /**
  * Country metadata shared by the inline flag system, player profiles, brackets,
  * and the directory. Codes are ISO 3166-1 alpha-2 plus the esports conventions
@@ -77,9 +79,15 @@ export const COUNTRY_NAMES: Readonly<Record<string, string>> = {
   ZA: "South Africa",
 };
 
+export const SUPPLEMENTAL_FLAGS:Readonly<Record<string,string>> = extraNames;
 export const NAMED_COUNTRY_CODES: readonly string[] = Object.keys(COUNTRY_NAMES);
 
 const CODE_PATTERN = /^[A-Z]{2,3}$/;
+// Region labels for these codes differ between Node and browser ICU releases.
+// Keep the server-rendered country filters stable during hydration.
+const STABLE_REGION_NAMES: Readonly<Record<string, string>> = {
+  HK: "Hong Kong", MO: "Macao", PS: "Palestinian Territories",
+};
 const NON_STANDARD_CODES = new Set(["EU", "INT"]);
 
 let regionNames: Intl.DisplayNames | null | undefined;
@@ -198,8 +206,11 @@ function normalizeCountryNameKey(value: string): string {
 
 const COUNTRY_NAME_TO_CODE: ReadonlyMap<string, string> = (() => {
   const map = new Map<string, string>();
-  for (const [code, name] of Object.entries(COUNTRY_NAMES)) {
+  for (const [code, name] of Object.entries({...SUPPLEMENTAL_FLAGS,...COUNTRY_NAMES})) {
     map.set(normalizeCountryNameKey(name), code);
+  }
+  for (const [code,name] of Object.entries(STABLE_REGION_NAMES)) {
+    map.set(normalizeCountryNameKey(name),code);
   }
   for (const [name, code] of Object.entries(EXTRA_COUNTRY_NAME_TO_CODE)) {
     map.set(normalizeCountryNameKey(name), code);
@@ -280,7 +291,7 @@ export function resolveCountryCode(value: string | null | undefined): string | n
 export function getCountryName(code: string | null | undefined): string | null {
   const normalized = normalizeCountryCode(code);
   if (!normalized) return null;
-  const explicit = COUNTRY_NAMES[normalized];
+  const explicit = COUNTRY_NAMES[normalized] ?? STABLE_REGION_NAMES[normalized] ?? SUPPLEMENTAL_FLAGS[normalized];
   if (explicit) return explicit;
   if (NON_STANDARD_CODES.has(normalized)) return null;
   const names = getRegionNames();
@@ -298,24 +309,35 @@ const EUROPE_CODES = new Set([
   "AL", "AT", "BA", "BE", "BG", "BY", "CH", "CY", "CZ", "DE", "DK", "EE", "ES",
   "EU", "FI", "FR", "GB", "GR", "HR", "HU", "IE", "IS", "IT", "LT", "LU", "LV",
   "MD", "ME", "MK", "MT", "NL", "NO", "PL", "PT", "RO", "RS", "RU", "SE", "SI",
-  "SK", "TR", "UA", "XK",
+  "SK", "TR", "UA", "XK", "AD", "FO", "GG", "GI", "IM", "JE", "LI", "MC", "SM", "VA",
 ]);
 
 const AMERICAS_CODES = new Set([
   "AR", "BO", "BR", "CA", "CL", "CO", "CR", "CU", "DO", "EC", "GT", "HN", "MX",
   "NI", "PA", "PE", "PR", "PY", "SV", "US", "UY", "VE",
+  "AG", "AI", "AW", "BB", "BL", "BM", "BQ", "BS", "BZ", "CW", "DM", "FK", "GD", "GF",
+  "GL", "GP", "GY", "HT", "JM", "KN", "KY", "LC", "MF", "MQ", "MS", "PM", "SR", "SX",
+  "TC", "TT", "VC", "VG", "VI",
 ]);
 
 const ASIA_CODES = new Set([
   "BD", "CN", "HK", "ID", "IN", "JP", "KG", "KH", "KR", "KZ", "LA", "LK", "MM",
-  "MN", "MY", "NP", "PH", "PK", "SG", "TH", "TW", "UZ", "VN",
+  "MN", "MY", "NP", "PH", "PK", "SG", "TH", "TW", "UZ", "VN", "AF", "AM", "AZ", "BN",
+  "BT", "GE", "KP", "MO", "MV", "TJ", "TL", "TM",
 ]);
 
-const OCEANIA_CODES = new Set(["AU", "NZ"]);
+const OCEANIA_CODES = new Set([
+  "AU", "NZ", "AS", "CK", "FJ", "FM", "GU", "KI", "MH", "MP", "NC", "NF", "NR", "NU",
+  "PF", "PG", "PN", "PW", "SB", "TK", "TO", "TV", "VU", "WF", "WS",
+]);
 
 const MENA_AFRICA_CODES = new Set([
   "AE", "BH", "DZ", "EG", "IL", "IQ", "IR", "JO", "KW", "LB", "MA", "OM", "QA",
-  "SA", "TN", "ZA",
+  "SA", "TN", "ZA", "PS", "SY", "YE", "AO", "BF", "BI", "BJ", "BW", "CD", "CF", "CG",
+  "CI", "CM", "CV", "DJ", "EH", "ER", "ET", "GA", "GH", "GM", "GN", "GQ", "GW", "KE",
+  "KM", "LR", "LS", "LY", "MG", "ML", "MR", "MU", "MW", "MZ", "NA", "NE", "NG", "RE",
+  "RW", "SC", "SD", "SL", "SN", "SO", "SS", "ST", "SZ", "TD", "TG", "TZ", "UG", "YT",
+  "ZM", "ZW",
 ]);
 
 /** Infers a broad competitive region from a country code or name. */

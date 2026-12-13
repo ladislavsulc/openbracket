@@ -1,0 +1,201 @@
+.pick-board {
+  --side-a: #85d1f6;
+  --side-b: #f3bb63;
+}
+.pick-board > header {
+  align-items: center;
+}
+.pick-board .page-title {
+  letter-spacing: -0.04em;
+}
+.pick-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(315px, 29%, 420px);
+  align-items: start;
+  gap: clamp(22px, 3vw, 48px);
+  padding-top: 26px;
+  border-top: 1px solid var(--rule);
+}
+.pick-heading {
+  font:
+    700 clamp(22px, 2.1vw, 30px)/1.14 var(--font-display),
+    sans-serif;
+  letter-spacing: -0.03em;
+  outline: none;
+  scroll-margin-top: 128px;
+  overflow-wrap: anywhere;
+}
+.pick-controls {
+  position: sticky;
+  top: 61px;
+  padding-block: 8px;
+  margin-block: -8px;
+  z-index: 2;
+  background: var(--ground);
+}
+.pick-option {
+  scroll-margin-block: 195px 30px;
+}
+.pick-layout [data-side="A"] {
+  --side: var(--side-a);
+}
+.pick-layout [data-side="B"] {
+  --side: var(--side-b);
+}
+.pick-name,
+.pick-tag {
+  color: var(--side);
+  overflow-wrap: anywhere;
+}
+.pick-summary {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+  position: sticky;
+  top: 96px;
+  border-left: 1px solid var(--rule);
+  padding-left: clamp(20px, 2.5vw, 36px);
+  max-height: calc(100dvh - 116px);
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.pick-side {
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-top: 3px solid transparent;
+  border-radius: 8px;
+  padding: 13px;
+  overflow-wrap: anywhere;
+}
+.pick-side h3 {
+  font-weight: 650;
+  font-size: 17px;
+  line-height: 1.25;
+}
+.pick-side[data-active="true"] {
+  border-top-color: var(--side);
+}
+.pick-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(185px, 100%), 1fr));
+  align-items: stretch;
+}
+.pick-grid[data-pool="civilizations"] {
+  grid-template-columns: repeat(auto-fill, minmax(min(160px, 100%), 1fr));
+  gap: 8px;
+}
+.pick-option {
+  background: var(--surface);
+  border: 1px solid #354052;
+  border-radius: 9px;
+  min-width: 0;
+  overflow: hidden;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+}
+.pick-option:enabled:is(:hover, :focus-visible) {
+  border-color: var(--amber);
+  background: var(--elevated);
+}
+.pick-option:enabled:active {
+  background: #283140;
+}
+.pick-option:disabled {
+  cursor: default;
+  border-color: var(--rule);
+  background: transparent;
+}
+.pick-option:disabled > :first-child:not(.pick-caption) {
+  opacity: 0.4;
+  filter: saturate(0.6);
+}
+.pick-option:disabled strong {
+  color: var(--quiet);
+  font-weight: 500;
+}
+.pick-caption {
+  display: block;
+  font-size: 15px;
+  line-height: 1.3;
+  width: 100%;
+  overflow-wrap: anywhere;
+  padding: 11px 13px;
+}
+.pick-tag {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  line-height: 1.3;
+  margin-top: 4px;
+}
+.pick-tag svg {
+  flex-shrink: 0;
+}
+.pick-layout [role="group"] .control {
+  justify-content: center;
+  width: 42px;
+  padding: 4px;
+}
+@media (min-width: 931px) {
+  .pick-board .pick-review {
+    display: none;
+  }
+}
+@media (max-width: 930px) {
+  .pick-layout[data-active="true"] > .pick-summary {
+    display: none;
+  }
+  .pick-review[hidden] {
+    display: none;
+  }
+  .pick-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+  .pick-summary {
+    max-height: none;
+    overflow: visible;
+    position: static;
+    border-left: 0;
+    padding-left: 0;
+  }
+  .pick-board > header {
+    gap: 12px;
+  }
+}
+@media (max-height: 580px) {
+  .pick-controls {
+    position: static;
+  }
+}
+@media (max-width: 625px) {
+  .pick-grid[data-pool] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .pick-caption {
+    padding: 9px 10px;
+    font-size: 14px;
+  }
+  .pick-layout {
+    padding-top: 16px;
+  }
+  .pick-board > header {
+    padding-block: 17px;
+  }
+  .pick-layout [role="group"] {
+    gap: 1px;
+  }
+  .pick-layout [role="group"] .control {
+    border: 0;
+    width: 38px;
+    min-height: 40px;
+  }
+  .pick-heading {
+    scroll-margin-top: 105px;
+  }
+}

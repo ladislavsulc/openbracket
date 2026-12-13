@@ -371,10 +371,10 @@ describe("SSRF-safe webhook URLs", () => {
     }
   });
 
-  it("redacts webhook URLs to origin plus the first path segment", () => {
-    expect(redactWebhookUrl("https://hooks.example.com/openbracket/whsec_abc123?token=x")).toBe("https://hooks.example.com/openbracket/\u2022\u2022\u2022\u2022");
-    expect(redactWebhookUrl("https://hooks.example.com:8443/openbracket")).toBe("https://hooks.example.com:8443/openbracket/\u2022\u2022\u2022\u2022");
-    expect(redactWebhookUrl("https://hooks.example.com/openbracket/")).toBe("https://hooks.example.com/openbracket/\u2022\u2022\u2022\u2022");
+  it("redacts the full path and query even when the first segment contains a secret", () => {
+    expect(redactWebhookUrl("https://hooks.example.com/openbracket/whsec_abc123?token=x")).toBe("https://hooks.example.com/\u2022\u2022\u2022\u2022");
+    expect(redactWebhookUrl("https://hooks.example.com:8443/openbracket")).toBe("https://hooks.example.com:8443/\u2022\u2022\u2022\u2022");
+    expect(redactWebhookUrl("https://hooks.example.com/openbracket/")).toBe("https://hooks.example.com/\u2022\u2022\u2022\u2022");
     expect(redactWebhookUrl("https://hooks.example.com/?secret=1")).toBe("https://hooks.example.com/\u2022\u2022\u2022\u2022");
     expect(redactWebhookUrl("not a url")).toBe("\u2022\u2022\u2022\u2022");
     expect(redactWebhookUrl("https://hooks.example.com/openbracket/whsec_abc123")).not.toContain("whsec_abc123");
