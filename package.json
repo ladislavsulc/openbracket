@@ -31,6 +31,7 @@
     "aoe2:search": "node scripts/aoe2/ranked-search.mjs",
     "aoe2:stats": "node scripts/aoe2/ranked-stats.mjs",
     "aoe2:status": "tsx scripts/aoe2/status.ts",
+    "aoe2:sync-hosted": "tsx scripts/aoe2/sync-hosted.ts",
     "aoe2:tech": "node scripts/aoe2/civilizations.mjs",
     "cf:check": "node scripts/check-site.mjs",
     "cf:usage": "node scripts/usage.mjs",

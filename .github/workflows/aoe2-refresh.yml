@@ -138,3 +138,29 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       - name: Verify the deployed build on both public domains
         run: pnpm cf:verify
+
+  sync-hosted:
+    needs: [refresh, deploy]
+    if: always() && needs.refresh.result == 'success' && (needs.deploy.result == 'success' || needs.deploy.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: production
+      url: https://openbrackets.org
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.refresh.outputs.sha || 'main' }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Sync hosted tournament brackets and statuses
+        run: pnpm aoe2:sync-hosted --origin https://openbrackets.org
+        env:
+          OPENBRACKET_EDITOR_KEY: ${{ secrets.OPENBRACKET_EDITOR_KEY }}
