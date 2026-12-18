@@ -123,7 +123,7 @@ export default {
     if (url.pathname.startsWith("/_rendered/")) return new Response(null, { status: 404 });
 
     if (url.pathname === "/api/v1/aoe2/feed/scores")
-      return serveScores(request, env, ctx, snapshot.activeScores ?? []);
+      return serveScores(request, env, ctx, snapshot.activeScores ?? [], snapshot.activePlayers);
     if (url.pathname.startsWith("/api/v1/aoe2/feed/"))
       return serveFeed(request, env, ctx, url.pathname.slice("/api/v1/aoe2/feed/".length));
 

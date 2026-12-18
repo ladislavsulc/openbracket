@@ -10,7 +10,9 @@ import {
   type TournamentResults,
 } from "./series";
 
-export type ScoreUpdate = Pick<ScoreSheet, "id" | "checked" | "rows">;
+export type ScoreUpdate = Pick<ScoreSheet, "id" | "checked" | "rows"> & {
+  people?: [number, string][];
+};
 export type ActiveSource = {
   id: number;
   name: string;
@@ -53,7 +55,20 @@ export function readScoreUpdates(value: unknown, now = Date.now()): ScoreUpdate[
       Date.parse(e.checked) > now + 300000 ||
       !Array.isArray(e.rows) ||
       e.rows.length > 128 ||
-      !e.rows.every(validRow)
+      !e.rows.every(validRow) ||
+      (e.people !== undefined &&
+        (!Array.isArray(e.people) ||
+          e.people.length > 256 ||
+          !e.people.every(
+            (entry: unknown) =>
+              Array.isArray(entry) &&
+              entry.length === 2 &&
+              validId(entry[0]) &&
+              typeof entry[1] === "string" &&
+              entry[1].length >= 1 &&
+              entry[1].length <= 120 &&
+              !/[<>]/.test(entry[1]),
+          )))
     )
       return [];
     ids.add(e.id);
@@ -98,6 +113,9 @@ export function refreshMatches(
     const next = changes.find((row) => row.id === source.id);
     if (!next || next.checked <= source.checked || next.rows.length < source.count) continue;
     const people = new Map(source.people.map((person) => [person.id, person]));
+    for (const [id, name] of next.people ?? []) {
+      if (!people.has(id)) people.set(id, { id, name });
+    }
     if (next.rows.some((r) => !people.has(r[3]) || !people.has(r[4]))) continue;
     const current = matches.filter((m) => m.eventId === source.id);
     const previous = source.slots ?? current.map((m): ScoreSlot => [m.left.id, m.right.id, m.unscored ? 0 : 1]);

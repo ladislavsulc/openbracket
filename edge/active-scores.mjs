@@ -57,11 +57,12 @@ const numeric = (raw) => {
   return /^[+-]?\d{1,5}$/.test(value) ? Number(value) : null;
 };
 const player = (raw) => Number(raw.match(/\bhref="\/player\/(\d+)\//)?.[1]);
+const playerName = (raw) => label(raw.match(/<a\b[^>]*>([\s\S]{1,200})<\/a>/)?.[1] ?? "");
 const win = (raw) => /\btext-match-win\b/.test(raw);
 
 // The offline importer uses a full HTML parser. This limited projection only
 // recognizes its known table layout, rejects mismatches, and never emits HTML.
-export function readSheet(html, source, now) {
+export function readSheet(html, source, now, knownPlayers) {
   if (
     typeof html !== "string" ||
     html.length > maxBytes ||
@@ -78,7 +79,9 @@ export function readSheet(html, source, now) {
   const count = Number(html.slice(stat, stat + 128).match(/^<p [^>]+>(\d+)</)?.[1]);
   if (!count || count < source.recorded || count > maxSeries) return;
   const rows = [];
-  const members = new Set(source.roster);
+  const roster = new Set(source.roster);
+  const members = knownPlayers ? new Set([...source.roster, ...knownPlayers]) : roster;
+  const extra = new Map();
   let date = null,
     stage = null,
     bestOf = null;
@@ -109,6 +112,16 @@ export function readSheet(html, source, now) {
     const a = player(cells[2]),
       b = player(cells[5]);
     if (a === b || !members.has(a) || !members.has(b)) return;
+    for (const [id, cell] of [
+      [a, cells[2]],
+      [b, cells[5]],
+    ]) {
+      if (!roster.has(id) && !extra.has(id)) {
+        const name = playerName(cell);
+        if (!name || name.length > 120 || /[<>]/.test(name)) return;
+        extra.set(id, name);
+      }
+    }
     const winA = win(cells[3]),
       winB = win(cells[4]);
     const winner = winA !== winB ? (winA ? a : b) : null;
@@ -145,7 +158,12 @@ export function readSheet(html, source, now) {
     ]);
   }
   if (rows.length !== count || lostMeetings(source.slots ?? [], slotsFor(rows)).length) return;
-  return { id: source.id, checked: new Date(now).toISOString(), rows };
+  return {
+    id: source.id,
+    checked: new Date(now).toISOString(),
+    rows,
+    ...(extra.size ? { people: [...extra.entries()] } : {}),
+  };
 }
 
 async function limitedText(response) {
@@ -216,7 +234,7 @@ export async function activeScores(db, sources, target, options = {}) {
           redirect: "manual",
           signal: AbortSignal.timeout(8000),
         });
-        const result = readSheet(await limitedText(response), item, now);
+        const result = readSheet(await limitedText(response), item, now, options.knownPlayers);
         if (result) {
           const saved = await db
             .prepare("SELECT value FROM site_meta WHERE key=?1")
@@ -238,7 +256,7 @@ export async function activeScores(db, sources, target, options = {}) {
     .first("items");
 }
 
-export async function serveScores(request, env, ctx, sources) {
+export async function serveScores(request, env, ctx, sources, knownPlayers) {
   const url = new URL(request.url);
   const id = url.searchParams.get("event");
   const target = id === null ? 0 : Number(id);
@@ -254,7 +272,7 @@ export async function serveScores(request, env, ctx, sources) {
   try {
     const cached = await caches.default.match(key);
     if (cached) return cached;
-    const data = await activeScores(env.DB, sources, target);
+    const data = await activeScores(env.DB, sources, target, { knownPlayers });
     const response = new Response(data ?? "[]", {
       headers: {
         "Content-Type": "application/json; charset=utf-8",

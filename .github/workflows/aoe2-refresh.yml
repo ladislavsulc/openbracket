@@ -1,0 +1,140 @@
+name: AoE2 Refresh
+
+on:
+  schedule:
+    # Run daily after UTC midnight daily match files settle.
+    - cron: "30 4 * * *"
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Source subset to refresh"
+        type: choice
+        default: all
+        options:
+          - all
+          - competition
+          - calendar
+          - releases
+          - ranked
+      limit:
+        description: "Maximum due tournament result tables to fetch"
+        type: string
+        default: "50"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aoe2-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    outputs:
+      changed: ${{ steps.commit.outputs.changed }}
+      sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Restore AoE2 collector cache
+        uses: actions/cache@v4
+        with:
+          path: data/aoe2-cache
+          key: aoe2-cache-${{ github.run_id }}
+          restore-keys: |
+            aoe2-cache-
+      - name: Refresh AoE2 competition catalog
+        if: (inputs.only || 'all') == 'all' || inputs.only == 'competition'
+        run: pnpm aoe2:refresh --only competition --limit "${{ inputs.limit || '50' }}" --changes
+      - name: Refresh AoE2 official calendar
+        if: (inputs.only || 'all') == 'all' || inputs.only == 'calendar'
+        continue-on-error: ${{ (inputs.only || 'all') == 'all' }}
+        run: pnpm aoe2:refresh --only calendar --changes
+      - name: Refresh AoE2 official releases
+        if: (inputs.only || 'all') == 'all' || inputs.only == 'releases'
+        continue-on-error: ${{ (inputs.only || 'all') == 'all' }}
+        run: pnpm aoe2:refresh --only releases --changes
+      - name: Refresh AoE2 ranked ladders and stats
+        if: (inputs.only || 'all') == 'all' || inputs.only == 'ranked'
+        continue-on-error: ${{ (inputs.only || 'all') == 'all' }}
+        run: pnpm aoe2:refresh --only ranked --changes
+      - name: Check for data changes
+        id: diff
+        run: |
+          if [ -n "$(git status --porcelain src/content/aoe2 public/aoe2)" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Validate updated snapshot
+        if: steps.diff.outputs.changed == 'true'
+        run: pnpm validate
+      - name: Commit and push refreshed AoE2 data
+        id: commit
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/content/aoe2 public/aoe2
+          git commit -m "Refresh AoE2 encyclopedia data ($(date -u +%Y-%m-%d))"
+          git push origin HEAD:main
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: refresh
+    if: needs.refresh.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    concurrency:
+      group: openbracket-refs/heads/main
+      cancel-in-progress: false
+    environment:
+      name: production
+      url: https://openbrackets.org
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.refresh.outputs.sha }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm cf:build
+      - name: Render live tournament snapshots
+        run: pnpm cf:render
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      - run: pnpm cf:check
+      - name: Refuse to publish a superseded commit
+        run: |
+          head=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
+          if [ "$head" != "${{ needs.refresh.outputs.sha }}" ]; then
+            echo "::error::This revision is no longer main. Check the latest main run."
+            exit 1
+          fi
+      - name: Publish the checked Worker and assets
+        working-directory: edge
+        run: pnpm exec cf deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      - name: Verify the deployed build on both public domains
+        run: pnpm cf:verify

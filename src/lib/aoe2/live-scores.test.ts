@@ -67,6 +67,9 @@ describe("active tournament updates", () => {
     }
     const strangers = { ...source, people: source.people.slice(0, 2) };
     expect(refreshMatches(original, [strangers], [live]).matches).toBe(original);
+    const withSeeded = { ...live, people: [[3, "C"]] as [number, string][] };
+    expect(readScoreUpdates([withSeeded], now)).toEqual([withSeeded]);
+    expect(refreshMatches(original, [strangers], [withSeeded]).matches[0].left.name).toBe("C");
     for (const invalid of [
       "bad",
       null,
@@ -76,6 +79,9 @@ describe("active tournament updates", () => {
       [{ ...live, rows: [[1]] }],
       [{ ...live, rows: [[...row.slice(0, 7), 999, ...row.slice(8)]] }],
       [{ ...live, rows: [[row[0], "<b>Final</b>", ...row.slice(2)]] }],
+      [{ ...live, people: [[3, "<b>C</b>"]] }],
+      [{ ...live, people: [[0, "C"]] }],
+      [{ ...live, people: [[3, ""]] }],
     ]) {
       expect(readScoreUpdates(invalid, now)).toEqual([]);
     }

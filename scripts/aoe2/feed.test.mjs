@@ -177,6 +177,14 @@ test("bounded live projection requires release identities, matching counts and a
     assert.equal(read(bad), undefined);
   }
   assert.equal(readSheet(html, { ...active[0], slots: [[10, 30, 1]] }, epoch), undefined);
+  const seededHtml = html.replace("/player/20/b\">DEF", "/player/99/c\">Seeded");
+  assert.equal(readSheet(seededHtml, active[0], epoch, [10, 20]), undefined);
+  assert.deepEqual(readSheet(seededHtml, active[0], epoch, [10, 20, 99]), {
+    id: 1,
+    checked: new Date(epoch).toISOString(),
+    rows: [["2026-12-10", "Opening Round", 3, 10, 99, 1, 2, 99, 2100, 1950, -3, 3, "forfeit"]],
+    people: [[99, "Seeded"]],
+  });
   assert.equal(scoreSources({ events: active }, "2026-12-01").length, active.length);
   assert.equal(scoreSources({ events: [{ ...active[0], path: "//example.org/" }] }, "2026-12-01").length, 0);
 });

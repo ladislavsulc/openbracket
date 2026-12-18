@@ -167,6 +167,7 @@ try {
   const catalog = JSON.parse(readFileSync(assets + "/_rendered/aoe2.json", "utf8"));
   const scoreArchive = JSON.parse(readFileSync(assets + "/_rendered/aoe2-series.json", "utf8"));
   const activeScores = scoreSources(catalog, new Date().toISOString().slice(0, 10), scoreArchive.events);
+  const activePlayers = catalog.players.map((player) => player.id);
   const scores = Object.fromEntries(catalog.events.map((event) => [event.id, event.recorded ?? null]));
   for (const name of ["robots.txt", "manifest.webmanifest", "icon.svg"])
     copyFileSync(".next/server/app/" + name + ".body", assets + "/" + name);
@@ -210,6 +211,7 @@ try {
       templates,
       scores,
       activeScores,
+      activePlayers,
       etags: Object.fromEntries(results[0].results.map((row) => [row.slug, row.updated_at])),
     }),
   );
