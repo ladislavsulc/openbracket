@@ -17,6 +17,12 @@ Existing unverified events without owner hashes allow direct edits. This also ap
 
 An owner key is device-local unless backed up. Use **Organizers** on another device and enter the event address and its saved key. If the owner has lost all copies, independently confirm control of the event before a reviewer assists. There is no email reset and no public claim-by-name flow.
 
+### Hosted tournament sync
+
+The Worker and the GitHub Actions `production` environment need the same `OPENBRACKET_EDITOR_KEY`. If the Worker already has one, copy the existing value from the approved password manager into the GitHub environment secret. For a first installation, generate a random 32-byte key, save it securely and set the GitHub environment secret. Run **CI** on `main` with **Initialize editor key** selected. The upload checks Cloudflare secret names and refuses to replace an existing key. Regular deployments leave the Worker key alone.
+
+Preview pending updates with `pnpm aoe2:sync-hosted --dry-run` without any credentials. Run **AoE2 Refresh** on `main` with `only=hosted` to retry just the hosted updates. The sync checks reviewer access with a bearer token before writing. Missing or rejected credentials fail the job. A concurrent edit skips that tournament until the next run. Check the update count and public revision history.
+
 ## Replace a key or hand over an event
 
 1. Open **Edit access** in Studio. Verify the event name and use **Check access** with the current owner key. If the event has no owner or all copies are lost, a site reviewer must first confirm the organizer through a trusted channel. Reviewer credentials stay in memory.

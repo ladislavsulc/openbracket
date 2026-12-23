@@ -4,6 +4,7 @@ import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { reviewedEventId } from "../../src/lib/aoe2/calendar";
 import type { ScoreSheet, TournamentResults } from "../../src/lib/aoe2/series";
+import { editAccessApi } from "../../src/lib/studio/policy";
 import { compareSheet, importSheet } from "../../src/lib/studio/score-import";
 import type { BracketRound, TournamentRecord } from "../../src/lib/types";
 
@@ -86,13 +87,85 @@ export function planHostedSync(
   return plans;
 }
 
-async function fetchJson<T>(url: string): Promise<T> {
-  const response = await fetch(url, {
-    headers: { Accept: "application/json", "User-Agent": "OpenBracket-Sync/0.1 (+https://openbrackets.org)" },
-    signal: AbortSignal.timeout(15000),
-  });
-  if (!response.ok) throw new Error(`GET ${url} failed with HTTP ${response.status}`);
-  return (await response.json()) as T;
+export async function syncHosted(
+  origin: string,
+  sheets: ReadonlyMap<number, ScoreSheet>,
+  { today, dryRun, editorKey }: { today: string; dryRun: boolean; editorKey?: string },
+) {
+  const site = new URL(origin);
+  const local = ["localhost", "127.0.0.1", "[::1]"].includes(site.hostname);
+  if (site.origin !== origin || !(site.protocol === "https:" || (local && site.protocol === "http:")))
+    throw new Error("Use an HTTPS origin or a local development server.");
+  const key = dryRun ? undefined : editorKey?.trim();
+  if (!dryRun && !key) throw new Error("Set OPENBRACKET_EDITOR_KEY for hosted sync or use --dry-run.");
+
+  const reviewer: Record<string, string> = key ? { Authorization: `Bearer ${key}` } : {};
+  async function request(path: string, init: RequestInit = {}) {
+    const response = await fetch(origin + path, {
+      ...init,
+      redirect: "error",
+      headers: {
+        Accept: "application/json",
+        "User-Agent": "OpenBracket-Sync/0.1 (+https://openbrackets.org)",
+        ...init.headers,
+      },
+      signal: AbortSignal.timeout(15000),
+    });
+    if (response.status === 401 || response.status === 403)
+      throw new Error(`Hosted sync denied (HTTP ${response.status}). Check OPENBRACKET_EDITOR_KEY on both sides.`);
+    if (!response.ok && !(init.method === "PATCH" && response.status === 412))
+      throw new Error(`${init.method ?? "GET"} ${path} failed with HTTP ${response.status}`);
+    return response;
+  }
+
+  const list = await request("/api/v1/tournaments");
+  const listed = await list.json();
+  const summaries: TournamentRecord[] = Array.isArray(listed) ? listed : listed.tournaments;
+  // Verify reviewer access even on quiet days, before any public or protected writes.
+  if (key && summaries.length) {
+    const access = await request(editAccessApi(summaries[0].slug), { headers: reviewer });
+    if (typeof (await access.json()).stamp !== "string") throw new Error("Cannot verify reviewer access.");
+  }
+  const records: TournamentRecord[] = [];
+  for (const item of summaries) {
+    const detail = await request(`/api/v1/tournaments/${encodeURIComponent(item.slug)}?editing=1`);
+    records.push((await detail.json()).tournament);
+  }
+
+  const plans = planHostedSync(records, sheets, today);
+  if (!plans.length) {
+    console.log(`Checked ${records.length} hosted tournaments (${today}) · no updates needed.`);
+    return;
+  }
+
+  let applied = 0;
+  let skipped = 0;
+  for (const plan of plans) {
+    if (dryRun) {
+      console.log(`[dry-run] ${plan.slug}: ${plan.summary}`);
+      continue;
+    }
+    const response = await request(`/api/v1/tournaments/${encodeURIComponent(plan.slug)}`, {
+      method: "PATCH",
+      headers: {
+        ...reviewer,
+        "Content-Type": "application/json",
+        "If-Match": JSON.stringify(plan.updatedAt),
+      },
+      body: JSON.stringify({ actor: "OpenBracket AoE2 Sync", editSummary: plan.summary, ...plan.patch }),
+    });
+    if (response.status === 412) {
+      skipped++;
+      console.log(`Skipped ${plan.slug} (modified concurrently): ${plan.summary}`);
+    } else {
+      applied++;
+      console.log(`Updated ${plan.slug}: ${plan.summary}`);
+    }
+  }
+
+  if (!dryRun) {
+    console.log(`Hosted sync complete · ${applied} updated · ${skipped} skipped.`);
+  }
 }
 
 async function run() {
@@ -104,70 +177,13 @@ async function run() {
       results: { type: "string", default: "src/content/aoe2/results.json" },
     },
   });
-
-  const origin = values.origin.replace(/\/+$/, "");
-  const editorKey = process.env.OPENBRACKET_EDITOR_KEY?.trim() || "";
   const archive = JSON.parse(readFileSync(values.results, "utf8")) as TournamentResults;
   const sheets = new Map(archive.events.map((sheet) => [sheet.id, sheet]));
-
-  const listed = await fetchJson<{ tournaments?: TournamentRecord[] } | TournamentRecord[]>(
-    `${origin}/api/v1/tournaments`,
-  );
-  const summaries = Array.isArray(listed) ? listed : (listed.tournaments ?? []);
-  const records: TournamentRecord[] = [];
-  for (const item of summaries) {
-    records.push(await fetchJson<TournamentRecord>(`${origin}/api/v1/tournaments/${item.slug}`));
-  }
-
-  const plans = planHostedSync(records, sheets, values.today);
-  if (!plans.length) {
-    console.log(`Checked ${records.length} hosted tournaments (${values.today}) · no updates needed.`);
-    return;
-  }
-
-  let applied = 0;
-  let skipped = 0;
-  for (const plan of plans) {
-    if (values["dry-run"]) {
-      console.log(`[dry-run] ${plan.slug}: ${plan.summary}`);
-      continue;
-    }
-    const headers: Record<string, string> = {
-      "Content-Type": "application/json",
-      "If-Match": JSON.stringify(plan.updatedAt),
-      "User-Agent": "OpenBracket-Sync/0.1 (+https://openbrackets.org)",
-    };
-    if (editorKey) headers["X-OpenBracket-Editor-Key"] = editorKey;
-
-    const response = await fetch(`${origin}/api/v1/tournaments/${plan.slug}`, {
-      method: "PATCH",
-      headers,
-      body: JSON.stringify({
-        actor: "OpenBracket AoE2 Sync",
-        editSummary: plan.summary,
-        ...plan.patch,
-      }),
-      signal: AbortSignal.timeout(15000),
-    });
-
-    if (response.ok) {
-      applied++;
-      console.log(`Updated ${plan.slug}: ${plan.summary}`);
-    } else if (response.status === 403) {
-      skipped++;
-      console.log(`Skipped ${plan.slug} (protected — set OPENBRACKET_EDITOR_KEY): ${plan.summary}`);
-    } else if (response.status === 412) {
-      skipped++;
-      console.log(`Skipped ${plan.slug} (modified concurrently): ${plan.summary}`);
-    } else {
-      const text = await response.text().catch(() => "");
-      throw new Error(`PATCH ${plan.slug} failed with HTTP ${response.status}: ${text.slice(0, 300)}`);
-    }
-  }
-
-  if (!values["dry-run"]) {
-    console.log(`Hosted sync complete · ${applied} updated · ${skipped} skipped.`);
-  }
+  await syncHosted(values.origin.replace(/\/+$/, ""), sheets, {
+    today: values.today,
+    dryRun: values["dry-run"],
+    editorKey: process.env.OPENBRACKET_EDITOR_KEY,
+  });
 }
 
 const isMain = Boolean(process.argv[1]) && pathToFileURL(resolve(process.argv[1])).href === import.meta.url;

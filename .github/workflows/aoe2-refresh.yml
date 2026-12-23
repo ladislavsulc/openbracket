@@ -16,6 +16,7 @@ on:
           - calendar
           - releases
           - ranked
+          - hosted
       limit:
         description: "Maximum due tournament result tables to fetch"
         type: string
@@ -30,6 +31,7 @@ concurrency:
 
 jobs:
   refresh:
+    if: inputs.only != 'hosted'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
@@ -58,7 +60,9 @@ jobs:
             aoe2-cache-
       - name: Refresh AoE2 competition catalog
         if: (inputs.only || 'all') == 'all' || inputs.only == 'competition'
-        run: pnpm aoe2:refresh --only competition --limit "${{ inputs.limit || '50' }}" --changes
+        env:
+          LIMIT: ${{ inputs.limit || '50' }}
+        run: pnpm aoe2:refresh --only competition --limit "$LIMIT" --changes
       - name: Refresh AoE2 official calendar
         if: (inputs.only || 'all') == 'all' || inputs.only == 'calendar'
         continue-on-error: ${{ (inputs.only || 'all') == 'all' }}
@@ -141,7 +145,10 @@ jobs:
 
   sync-hosted:
     needs: [refresh, deploy]
-    if: always() && needs.refresh.result == 'success' && (needs.deploy.result == 'success' || needs.deploy.result == 'skipped')
+    if: >-
+      !cancelled() &&
+      (inputs.only == 'hosted' ||
+       (needs.refresh.result == 'success' && (needs.deploy.result == 'success' || needs.deploy.result == 'skipped')))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
