@@ -1,5 +1,5 @@
 {
-  "checked": "2026-12-22",
+  "checked": "2026-12-23",
   "player": {
     "linked": 1765,
     "indexed": 1765,
@@ -8,9 +8,9 @@
     "extra": []
   },
   "tournament": {
-    "linked": 902,
-    "indexed": 898,
-    "matched": 898,
+    "linked": 904,
+    "indexed": 900,
+    "matched": 900,
     "missing": [],
     "extra": []
   },

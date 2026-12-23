@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { dateLeads, dateCheckPath } from "./date-leads";
 import { searchCatalog } from "./client";
-import { seriesByNotice } from "./tournament-series";
+import { seriesByEvent, seriesByNotice } from "./tournament-series";
 import { events } from "./catalog";
 import { byListing, gameCalendar, listings, listingPath } from "./listings";
 import { listingReview } from "./coverage";
@@ -44,14 +44,29 @@ describe("organizer and community calendars", () => {
     }
   });
 
-  it("lists the Gold qualifier separately and keeps all five winter Rusaoc dates untimed", () => {
+  it("links the Gold qualifier to its results once, outside the main league titles", () => {
     const qualifier = "t90-titans-league-6-gold-replacement-qualifier";
-    expect(seriesByNotice.get(qualifier)?.slug).toEqual("t90-titans-league");
-    expect(calendar.find((row) => row.listing === qualifier)).toMatchObject({
+    const item = byListing.get(qualifier)!;
+    const group = seriesByEvent.get(923)!;
+    expect(group?.slug).toBe("t90-titans-league");
+    expect(group.other).toContain(923);
+    expect(group.main).not.toContain(923);
+    expect(group.notices).not.toContain(qualifier);
+    const rows = calendar.filter((row) => row.listing === qualifier || row.eloId === 923);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({
+      listing: qualifier,
+      eloId: 923,
+      href: "/games/aoe2/tournaments/923",
       start: "2026-12-12",
       end: "2026-12-20",
     });
-    expect(byListing.get(qualifier)?.supportingSource?.href).toMatch(/^https:\/\/www.youtube.com\//);
+    const index = { asOf: "2026-12-23", players: [], events, listings, civs: [] };
+    expect(searchCatalog(index, item.name).map((hit) => hit.href)).toEqual([rows[0].href]);
+    expect(item.supportingSource?.href).toMatch(/^https:\/\/www.youtube.com\//);
+  });
+
+  it("keeps all five winter Rusaoc dates untimed", () => {
     const dates = ["2026-12-19", "2027-01-09", "2027-01-16", "2027-01-23", "2027-01-30"];
     dates.forEach((start, i) => {
       const slug = "rusaoc-cup-" + (196 + i);
@@ -61,6 +76,26 @@ describe("organizer and community calendars", () => {
       expect(event.time).toBeUndefined();
       expect(calendarLines(event, stamp)).toContain("DTSTART;VALUE=DATE:" + start.replaceAll("-", ""));
     });
+  });
+
+  it("keeps a new archive record separate until its link to an announcement is reviewed", () => {
+    const event = {
+      id: 99999,
+      name: show.name,
+      start: show.start,
+      end: show.end,
+      path: "/tournament/99999/Showmatch",
+      state: "incomplete",
+      series: null,
+      roster: [],
+      checked: null,
+    };
+    const rows = gameCalendar([event], []).filter((row) => row.name === show.name);
+    expect(rows).toHaveLength(2);
+    expect(rows.find((row) => row.listing === show.slug)?.href).toBe(listingPath(show));
+    const archive = rows.find((row) => row.eloId === event.id)!;
+    expect(archive.href).toBe("/games/aoe2/tournaments/99999");
+    expect(archive.listing).toBeUndefined();
   });
 
   it("uses unique stable pages and resolves the source for every announced stage", () => {

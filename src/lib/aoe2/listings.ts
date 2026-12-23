@@ -95,7 +95,7 @@ const announcements: Listing[] = [
     name: "T90 Titans League 6: Gold Replacement Qualifier",
     start: "2026-12-12",
     end: "2026-12-20",
-    checked: "2026-12-13",
+    checked: "2026-12-23",
     kind: "community",
     sourceName: "Esports Charts",
     source: "https://escharts.com/tournaments/aoe/t90-titans-league-6-gold-replacement-qualifier",
@@ -106,6 +106,7 @@ const announcements: Listing[] = [
     host: "T90Official",
     format: "1v1 qualifier",
     size: 1,
+    archive: 923,
     related: "t90s-titans-league-season-6",
     note: "This qualifying bracket fills a place in Gold League. The Bronze League draw for the same week has its own results.",
   },
@@ -415,15 +416,21 @@ export const listingByArchive = new Map(
 export const listingPath = (item: Listing) =>
   item.archive ? archiveEvent(item.archive) : HUB + "/tournaments/" + item.slug;
 
+export function sameNameAndStart(item: Listing, row: Pick<CalendarEntry, "name" | "start">) {
+  return item.start === row.start && slugifyName(item.name) === slugifyName(row.name);
+}
+
 export function listingMatches(item: Listing, row: CalendarEntry) {
+  // A new archive row needs a reviewed ID before it can replace an announcement's URL.
+  if (!row.slug) return !!item.archive && item.archive === row.eloId;
   if (!canRepresentListing(row)) return false;
-  if (row.slug && item.native && row.slug !== item.native) return false;
+  if (item.native && row.slug !== item.native) return false;
   if (item.archive && row.eloId && item.archive !== row.eloId) return false;
   return (
-    (!!item.native && item.native === row.slug) ||
+    item.native === row.slug ||
     (!!item.archive && item.archive === row.eloId) ||
-    (!!row.slug && row.slug === item.slug) ||
-    (item.start === row.start && slugifyName(item.name) === slugifyName(row.name))
+    row.slug === item.slug ||
+    sameNameAndStart(item, row)
   );
 }
 

@@ -194,8 +194,10 @@ try {
   const appRoots = [
     ...new Set([...routes.staticRoutes, ...routes.dynamicRoutes].map((r) => r.page.split("/")[1])),
   ];
+  // Redirects within a known root still reach Next. A pattern outside those
+  // roots could match an apparent 404, so disable the shortcut in that case.
   const roots =
-    routes.redirects?.some((r) => !r.internal) ||
+    routes.redirects?.some((r) => !r.internal && !appRoots.includes(r.source.split("/")[1])) ||
     Object.values(routes.rewrites ?? {}).some((r) => r.length) ||
     appRoots.some((root) => root.startsWith("["))
       ? null

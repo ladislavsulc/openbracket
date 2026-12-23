@@ -32,7 +32,7 @@ import {
   ranked,
   patch,
 } from "../../src/lib/aoe2/catalog";
-import { listings, byListing, officialChecked } from "../../src/lib/aoe2/listings";
+import { listings, byListing, officialChecked, sameNameAndStart } from "../../src/lib/aoe2/listings";
 import { ageDays, competitionCoverage, deCoverage, listingReview } from "../../src/lib/aoe2/coverage";
 import { readLocalArchive } from "../../src/lib/aoe2/results.server";
 import { boards, ladderDate, ladderProfiles } from "../../src/lib/aoe2/ladder";
@@ -69,6 +69,13 @@ for (const [group, source, records] of [
 }
 if (ageDays(today, sourceAudit.checked) > 1) checks.push("Compare the public sitemap with the API");
 const notices = listingReview(listings, today);
+for (const item of listings) {
+  if (item.archive) continue;
+  for (const event of events) {
+    if (!event.emptyRecord && sameNameAndStart(item, event))
+      checks.push(`Review possible archive link for ${item.slug} and tournament #${event.id}`);
+  }
+}
 if (
   byListing.size !== listings.length ||
   listings.some(

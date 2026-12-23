@@ -37,8 +37,8 @@ export const tournamentSeries: TournamentSeries[] = [
     name: "T90 Titans League",
     aliases: ["TTL", "T90’s Titans League"],
     main: [867, 780, 604, 513, 24],
-    other: [918, 857, 856, 846, 847, 773, 772, 775, 590, 579, 512, 505, 25],
-    notices: ["t90s-titans-league-season-6", "t90-titans-league-6-gold-replacement-qualifier"],
+    other: [923, 918, 857, 856, 846, 847, 773, 772, 775, 590, 579, 512, 505, 25],
+    notices: ["t90s-titans-league-season-6"],
     note: "Season titles count the Platinum League. Find Gold, Silver and Bronze results and replacement qualifiers in the other events list.",
   },
   {
