@@ -716,6 +716,30 @@ test("team ladder profiles load their own activity separately", async ({ page })
   await accessibility(page);
 });
 
+test("King of Europe shows the official map previews and opens the complete pool in order", async ({ page }) => {
+  await page.goto("/tournaments/king-of-europe-2027#maps-rules");
+  const pool = page.getByRole("region", { name: "Map pool", exact: true });
+  await expect(pool.getByRole("link", { name: /King of Europe Maps by TWest6709/ })).toHaveAttribute(
+    "href", "https://www.ageofempires.com/mods/details/615693/",
+  );
+  const cards = pool.getByRole("listitem");
+  await expect(cards).toHaveCount(9);
+  await expect(pool.getByText("Random Map", { exact: true })).toHaveCount(9);
+  await expect(page.getByText(/Use standard 1v1 Random Map \(Conquest\)/)).toBeVisible();
+  const names = await cards.locator("p:first-child").allTextContents();
+  for (const card of await cards.all()) {
+    const image = card.locator("img");
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(920);
+  }
+  await fits(page);
+  await accessibility(page, "section[aria-labelledby=maps-heading]");
+  await pool.getByRole("link", { name: /Explore this map pool/ }).click();
+  await page.getByRole("button", { name: "Pool · 9" }).click();
+  const shared = page.getByRole("dialog", { name: "Map pool · 9" });
+  await expect(shared.getByRole("listitem").getByRole("link")).toHaveText(names);
+});
+
 test("map pools survive filtering, reordering, a shared link and Studio reload", async ({ page }) => {
   await page.goto(hub + "/maps");
   await page.getByRole("button", { name: "Add Arabia to map pool" }).click();

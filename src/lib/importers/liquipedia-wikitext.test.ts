@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { kingOfEuropeMapPool } from "@/lib/aoe2/map-packs";
 import { calculateTier } from "@/lib/rules/tier-calculator";
 import { TIERS, tournamentInputSchema } from "@/lib/types";
 import {
@@ -43,19 +44,13 @@ describe("parseLiquipediaWikitext · King of Europe sample", () => {
     expect(draft.links.website).toBe("https://kingofeurope.site/");
   });
 
-  it("parses the nine-map pool including Vítkov Ridge", () => {
-    expect(draft.mapPool.map((map) => map.name)).toEqual([
-      "Acropolis",
-      "Arena",
-      "Fortress",
-      "Four Lakes",
-      "Hideout",
-      "Lombardia",
-      "Mediterranean",
-      "Steppe",
-      "Vítkov Ridge",
-    ]);
-    expect(draft.mapPool[2]).toMatchObject({ name: "Fortress", mode: "Regicide" });
+  it("imports the current King of Europe pool in order with the correct modes and custom flags", () => {
+    expect(draft.mapPool).toEqual(kingOfEuropeMapPool.map(({ name, mode, custom }) => ({ name, mode, custom })));
+  });
+
+  it("still recognizes Regicide for other tournaments", () => {
+    const { draft } = parseLiquipediaWikitext("{{Infobox league|name=Fort Cup|map1=Fortress|map1mode=reg}}");
+    expect(draft.mapPool).toEqual([{ name: "Fortress", mode: "Regicide" }]);
   });
 
   it("captures organizers, casters and admins", () => {
@@ -166,7 +161,7 @@ describe("parseLiquipediaWikitext · King of Europe sample", () => {
     }
     expect(result.rawFieldsCount).toBeGreaterThan(100);
     expect(result.warnings).toContain(
-      "Ignored infobox fields with no OpenBracket mapping: image, icon, map9image."
+      "Ignored infobox fields with no OpenBracket mapping: image, icon, map1image."
     );
     expect(result.warnings.join(" ")).toMatch(/Liquipedia tier "2" ignored/);
     expect(result.warnings.join(" ")).not.toMatch(/No start date|No organizer|No participants/);

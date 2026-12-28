@@ -33,6 +33,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { poolLink, readMapPool } from "@/lib/aoe2/map-pool";
+import { tournamentMapPack } from "@/lib/aoe2/map-packs";
 import { mapSlugFromName } from "@/lib/maps";
 import { profilePath, rankedId } from "@/lib/aoe2/identity";
 import type { Participant, RevisionRecord, TournamentRecord } from "@/lib/types";
@@ -423,6 +424,7 @@ function ParticipantsPanel({ tournament }: { tournament: TournamentRecord }) {
 }
 
 function MapsRulesPanel({ tournament, preview }: { tournament: TournamentRecord; preview?: boolean }) {
+  const pack = tournamentMapPack(tournament);
   const reusable =
     tournament.game === "aoe2"
       ? readMapPool(tournament.mapPool.map((m) => mapSlugFromName(m.name)).join(","))
@@ -445,9 +447,23 @@ function MapsRulesPanel({ tournament, preview }: { tournament: TournamentRecord;
       {tournament.matchRules && <PlayerGuide t={tournament} preview={preview} />}
       <section aria-labelledby="maps-heading">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 id="maps-heading" className="text-lg font-semibold text-chalk">
-            Map pool
-          </h3>
+          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <h3 id="maps-heading" className="text-lg font-semibold text-chalk">
+              Map pool
+            </h3>
+            {pack && (
+              <a
+                href={pack.url}
+                className="inline-flex items-center gap-1 text-sm text-amber hover:underline"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {pack.name}
+                <ExternalLink size={14} aria-hidden />
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            )}
+          </div>
           {!!reusable.length && (
             <a href={poolLink(reusable)} className="text-sm text-amber hover:underline">
               {reusable.length === tournament.mapPool.length
@@ -481,8 +497,9 @@ function MapsRulesPanel({ tournament, preview }: { tournament: TournamentRecord;
                     name={map.name}
                     game={tournament.game}
                     custom={map.custom}
+                    imageUrl={pack?.preview(map.name)}
                     variant="compact"
-                    className="mb-3"
+                    className={pack ? "mb-3 aspect-[2/1] p-2" : "mb-3"}
                   />
                   <div className="flex items-start justify-between gap-2">
                     <p className="font-semibold text-chalk transition-colors group-hover:text-amber">

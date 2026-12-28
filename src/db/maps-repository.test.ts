@@ -152,9 +152,7 @@ describe("maps repository", () => {
     expect(vitkov?.description).toBe(MAP_CATALOG.find((entry) => entry.slug === "vitkov-ridge")?.description);
     expect(vitkov?.tournaments.map((t) => t.slug)).toEqual(["king-of-europe-2027"]);
     expect(vitkov?.tournaments[0]).toMatchObject({ custom: true, mode: "Random Map" });
-    expect(vitkov?.notes).toEqual([
-      "Signature custom tournament map inspired by the 1420 Battle of Vítkov Hill",
-    ]);
+    expect(vitkov?.notes).toEqual(["Open land · Ridge fortress"]);
   });
 
   it("filters by game and searches names, categories, and modes", async () => {

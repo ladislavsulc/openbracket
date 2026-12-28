@@ -185,6 +185,34 @@ function sketch(name: string, layout: keyof typeof terrains) {
 export const AOE2_MAP_ART: Readonly<Record<string, string>> = {
   ...Object.fromEntries(maps.map(([name, layout]) => [slugifyName(name), sketch(name, layout)])),
 
+  basmo: bg("#8ca657") + plateau(80, 50, 19, "#75904b") + grove(80, 49, 13, 7, 9)
+    + dia(61, 65, 15, "#beaf76", SHORE) + dia(99, 35, 15, "#beaf76", SHORE)
+    + dia(54, 39, 12, "#537d42", SHORE) + dia(106, 61, 12, "#537d42", SHORE)
+    + stone(54, 39) + stone(106, 61) + bases([61, 65], [99, 35]),
+
+  "double-meadow": bg("#98b65e") + water(80, 50, 12)
+    + dots("#fff4d8", 1, [74, 50], [77, 47], [80, 50], [83, 53], [86, 50])
+    + grove(81, 26, 13, 6, 9) + grove(79, 74, 13, 6, 9)
+    + bases([59, 39], [101, 61]) + bases([46, 51], [114, 49]),
+
+  drumlin: bg("#427342") + oval(80, 50, 47, "#6aacca", SHORE) + oval(80, 50, 43, "#8fa957", SHORE)
+    + grove(42, 42, 7, 4, 6) + grove(118, 58, 7, 4, 6)
+    + oval(74, 39, 13, "#c8ac72", SHORE) + oval(86, 61, 13, "#c8ac72", SHORE)
+    + bases([74, 39], [86, 61]),
+
+  "le-grand-fosse": bg("#85a257") + grove(48, 48, 9, 6, 6) + grove(112, 52, 9, 6, 6)
+    + dia(72, 45, 15, "#bcaf78", SHORE) + dia(88, 55, 15, "#bcaf78", SHORE)
+    + wall([65, 59, 95, 41], "#75b5d5") + bases([88, 56], [72, 44])
+    + towers([80, 20], [80, 81], [30, 50], [130, 50]),
+
+  mauerfall: bg("#91ad61") + ridge([46, 70, 111, 28, 114, 30, 49, 72], "#d2ad79", SAND)
+    + wall([49, 70, 72, 55]) + wall([88, 45, 111, 30]) + stone(62, 59) + stone(98, 41)
+    + grove(79, 27, 8, 4, 6) + grove(81, 73, 8, 4, 6) + bases([106, 55], [54, 45]),
+
+  shorelines: bg("#89a659") + ridge([28, 41, 69, 16, 117, 55, 93, 70, 57, 52, 39, 52], "#306fa9", SAND)
+    + dia(86, 51, 22, "#92b565", SHORE) + grove(87, 52, 11, 6, 6) + stone(79, 48)
+    + dots("#add6e5", 1, [48, 38], [55, 44], [63, 30], [65, 39]) + bases([105, 38], [61, 68]),
+
   arabia: `${bg("#cfae63")}${oval(70, 62, 10, "#dcbd74")}${oval(92, 38, 10, "#dcbd74")}${oval(80, 50, 7, "#b8945a")}${grove(30, 36, 8, 5, 6)}${grove(130, 64, 8, 5, 6)}${grove(64, 22, 9, 4, 6)}${grove(96, 78, 9, 4, 6)}${gold(58, 42)}${gold(102, 58)}${stone(56, 60)}${stone(104, 40)}${bases([44, 50], [116, 50])}`,
 
   arena: `${bg("#bfa862")}${oval(80, 50, 14, "#aaa55c")}${wall([44, 39, 58, 50, 44, 61, 30, 50, 44, 39])}${wall([116, 39, 130, 50, 116, 61, 102, 50, 116, 39])}${bases([44, 50], [116, 50])}${dia(80, 50, 3, "#f0e6c8", 'stroke="#c9a23a" stroke-width=".8"')}${grove(70, 26, 8, 4, 5)}${grove(90, 74, 8, 4, 5)}`,

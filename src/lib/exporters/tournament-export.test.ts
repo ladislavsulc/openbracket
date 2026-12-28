@@ -114,7 +114,9 @@ describe("exportTournamentMarkdown", () => {
     expect(md).toContain("| E1 | Liereyy | AT | — | Europe | Yes |");
     expect(md).toContain("| W8 | Nicov | AR | — | The World | Yes |");
     expect(md).toContain("## Map Pool");
-    expect(md).toContain("| 9 | Vítkov Ridge | Random Map | Yes | Signature custom tournament map inspired by the 1420 Battle of Vítkov Hill |");
+    expect(md).toContain("| 1 | Vítkov Ridge | Random Map | Yes | Open land · Ridge fortress |");
+    expect(md).toContain("| 7 | Mauerfall | Random Map | Yes | Open · Divided road |");
+    expect(md).toContain("| 9 | Thames | Random Map | — | Water · River crossing |");
   });
 
   it("renders prize distribution, schedule, bracket summary and links", () => {
@@ -127,7 +129,8 @@ describe("exportTournamentMarkdown", () => {
     expect(md).toContain("### Round of 16\n\n_Fri 8 Jan · BO3 · 8 matches_");
     expect(md).toContain("| 1 | Liereyy | – | Nicov | pending | 2027-01-08 15:30:00 UTC | QF-1 | — |");
     expect(md).toContain("| 1 | Winner SF-1 | – | Winner SF-2 | pending | 2027-01-10 17:30:00 UTC | — | Starts 0–0 · First to 4 wins |");
-    expect(md).toContain("## Special Rules\n\n- Europe representatives draft exclusively");
+    expect(md).toContain("## Special Rules\n\n- Use standard 1v1 Random Map (Conquest) for all nine maps.");
+    expect(md).toContain("Europe and the World currently have 25 civilizations each.");
     expect(md).toContain("- Default 3D terrain required for all players; flat green/2D terrain mods prohibited.\n");
     expect(md).toContain("## Links\n\n- website: https://kingofeurope.site/\n- matcherinoId: 227509");
     expect(md).toContain(`- OpenBracket: https://openbrackets.org/tournaments/king-of-europe-2027`);

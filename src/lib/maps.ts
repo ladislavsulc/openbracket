@@ -161,7 +161,61 @@ const RAW_CATALOG: readonly Omit<MapCatalogEntry, "slug">[] = [
     category: "Custom tournament map",
     custom: true,
     description:
-      "Custom European tournament map featuring a decisive central ridge overlooking split flanks, rewarding elevation control and coordinated Castle Age timing pushes.",
+      "Capture Žižka’s hilltop fortress for vision and a steady supply of gold. The two Fortified Outposts speed up friendly units nearby, including villagers working the mines.",
+  },
+  {
+    name: "Basmo",
+    game: "aoe2",
+    defaultMode: "Random Map",
+    category: "Closed land",
+    custom: true,
+    description:
+      "Two stone compounds flank a wooded hill. One protects your Town Center, while the other secures a forest and eight tiles of stone.",
+  },
+  {
+    name: "Double Meadow",
+    game: "aoe2",
+    defaultMode: "Random Map",
+    category: "Open land",
+    custom: true,
+    description:
+      "Each player starts with two hilltop Town Centers. Five relics sit in the central pond, and villagers can fish in the corners.",
+  },
+  {
+    name: "Drumlin",
+    game: "aoe2",
+    defaultMode: "Random Map",
+    category: "Closed land",
+    custom: true,
+    description:
+      "Fortified palisades shelter four starting farms on a hill. Cross the shallow stream to reach the pine forest, or fish along the way.",
+  },
+  {
+    name: "Le Grand Fosse",
+    game: "aoe2",
+    defaultMode: "Random Map",
+    category: "Closed land",
+    custom: true,
+    description:
+      "A rocky ditch divides the palisaded village. Villagers can fish along its banks, but docks cannot be built there. Four Roman camps guard gold and relics.",
+  },
+  {
+    name: "Mauerfall",
+    game: "aoe2",
+    defaultMode: "Random Map",
+    category: "Open land",
+    custom: true,
+    description:
+      "Gaps in the central wall open routes into each player’s base. Every stone mine lies along the divide, so securing a crossing also protects your stone supply.",
+  },
+  {
+    name: "Shorelines",
+    game: "aoe2",
+    defaultMode: "Random Map",
+    category: "Water",
+    custom: true,
+    description:
+      "Both players get an accelerated start on the bay. Protect your fishing fleet and watch the island shallows for raiders.",
   },
 
   ...additionalMaps.map(([name, layout, description]) => ({

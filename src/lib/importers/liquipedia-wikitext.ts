@@ -57,15 +57,15 @@ export const SAMPLE_KING_OF_EUROPE_WIKITEXT = `{{Infobox league
 |twitch=twestaoe
 |youtube=TWestYT
 |player_number=16
-|map1=Acropolis
-|map2=Arena
-|map3=Fortress|map3mode=reg
-|map4=Four Lakes
-|map5=Hideout
-|map6=Lombardia
-|map7=Mediterranean
-|map8=Steppe
-|map9=Vítkov Ridge|map9image=Vitkov Ridge AoE2 Map.png
+|map1=Vítkov Ridge|map1mode=rm|map1custom=yes|map1image=Vitkov Ridge AoE2 Map.png
+|map2=Arabian Desert|map2mode=rm
+|map3=Basmo|map3mode=rm|map3custom=yes
+|map4=Double Meadow|map4mode=rm|map4custom=yes
+|map5=Drumlin|map5mode=rm|map5custom=yes
+|map6=Le Grand Fosse|map6mode=rm|map6custom=yes
+|map7=Mauerfall|map7mode=rm|map7custom=yes
+|map8=Shorelines|map8mode=rm|map8custom=yes
+|map9=Thames|map9mode=rm
 }}
 
 '''King of Europe''' is an [[Age of Empires II]] 1v1 invitational tournament organized and personally funded by Ladislav Šulc and Kvetys. Eight European players face eight challengers from the rest of the World in a 16-player single-elimination bracket over one weekend, 8–10 January 2027.<ref name="site">{{cite web|url=https://kingofeurope.site/|title=King of Europe — Winter 2027|date=2026-12-05}}</ref>

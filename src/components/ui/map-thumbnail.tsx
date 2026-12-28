@@ -167,8 +167,9 @@ export function MapThumbnail({
         <img
           src={image}
           alt=""
+          loading="lazy"
           referrerPolicy="no-referrer"
-          className="h-full w-full object-cover"
+          className="h-full w-full object-contain"
         />
       ) : (
         <svg

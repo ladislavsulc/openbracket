@@ -1,5 +1,8 @@
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { MAP_CATALOG } from "@/lib/maps";
+import { SEED_TOURNAMENTS } from "@/db/seed-data";
+import { MAP_CATALOG, mapSlugFromName } from "@/lib/maps";
+import { tournamentMapPack } from "./map-packs";
 import keys from "@/content/aoe2/map-keys.json";
 import { stats, teamStats } from "./stats";
 import { releases } from "./news";
@@ -17,6 +20,24 @@ import {
 const entries = MAP_CATALOG.filter((m) => m.game === "aoe2");
 const all = new Map(entries.map((m) => [m.name, m]));
 describe("map activity and map pools", () => {
+  it("keeps all nine King of Europe maps reusable and scopes the official previews to this edition", () => {
+    const event = SEED_TOURNAMENTS.find((t) => t.slug === "king-of-europe-2027")!;
+    const pack = tournamentMapPack(event)!;
+    const slugs = event.mapPool.map((m) => mapSlugFromName(m.name));
+    expect(slugs).toEqual([
+      "vitkov-ridge", "arabian-desert", "basmo", "double-meadow", "drumlin",
+      "le-grand-fosse", "mauerfall", "shorelines", "thames",
+    ]);
+    expect(readMapPool(slugs.join(",")).map(asPoolItem)).toEqual(
+      event.mapPool.map(({ name, custom }) => ({ name, custom, mode: "Random Map" })),
+    );
+    for (const map of event.mapPool) {
+      expect(map.mode).toBe("Random Map");
+      expect(existsSync("public" + pack.preview(map.name)), map.name).toBe(true);
+    }
+    expect(tournamentMapPack({ ...event, slug: "another-tournament" })).toBeUndefined();
+    expect(tournamentMapPack({ ...event, mapPool: [{ name: "Arena" }] })).toBeUndefined();
+  });
   it("uses each public identifier once and routes all patches and ranked games to catalog maps", () => {
     expect(new Set(Object.values(keys)).size).toBe(Object.keys(keys).length);
     expect(

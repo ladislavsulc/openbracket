@@ -1,3 +1,4 @@
+import { kingOfEuropeMapPool } from "@/lib/aoe2/map-packs";
 import { playerSlugFromName } from "@/lib/types";
 import type { OrganizerRecord, TournamentInput } from "@/lib/types";
 
@@ -238,17 +239,7 @@ export const SEED_TOURNAMENTS: TournamentInput[] = [
       { id: "s6", dayLabel: "Sunday 10 January", startsAt: "2027-01-10T12:00:00Z", title: "Semifinal 1 (12:00 GMT) & Semifinal 2 (14:30 GMT)", stage: "Semifinals", bestOf: "BO5", streamChannel: "twestaoe" },
       { id: "s7", dayLabel: "Sunday 10 January", startsAt: "2027-01-10T17:30:00Z", title: "Grand Final", stage: "Grand Final", bestOf: "BO7", streamChannel: "twestaoe" },
     ],
-    mapPool: [
-      { name: "Acropolis", mode: "Random Map" },
-      { name: "Arena", mode: "Random Map" },
-      { name: "Fortress", mode: "Regicide", note: "Regicide victory rules" },
-      { name: "Four Lakes", mode: "Random Map" },
-      { name: "Hideout", mode: "Random Map" },
-      { name: "Lombardia", mode: "Random Map" },
-      { name: "Mediterranean", mode: "Random Map" },
-      { name: "Steppe", mode: "Random Map" },
-      { name: "Vítkov Ridge", mode: "Random Map", custom: true, note: "Signature custom tournament map inspired by the 1420 Battle of Vítkov Hill" },
-    ],
+    mapPool: kingOfEuropeMapPool,
     prizeDistribution: [
       { placement: "1st", players: 1, amountUsd: 1500 },
       { placement: "2nd", players: 1, amountUsd: 1000 },
@@ -257,7 +248,8 @@ export const SEED_TOURNAMENTS: TournamentInput[] = [
       { placement: "9th–16th", players: 8, amountUsd: 100 },
     ],
     specialRules: [
-      "Europe representatives draft exclusively from the 22-civilization Europe pool; World representatives draft from the 28-civilization World pool.",
+      "Use standard 1v1 Random Map (Conquest) for all nine maps. Choose Tiny, Dark Age, Default resources and 200 population. Leave all secondary game-mode checkboxes off.",
+      "Players draft from their own region’s pool even when facing an opponent from the same region. Europe and the World currently have 25 civilizations each.",
       "Default 3D terrain required for all players; flat green/2D terrain mods prohibited.",
       "All 16 participants receive a guaranteed payout plus a proportional share of net Matcherino crowdfunding.",
     ],
