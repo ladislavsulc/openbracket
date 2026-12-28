@@ -2,7 +2,6 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import { SEED_TOURNAMENTS } from "../../src/db/seed-data";
 import { reviewedEventId } from "../../src/lib/aoe2/calendar";
 import type { ScoreSheet, TournamentResults } from "../../src/lib/aoe2/series";
 import { editAccessApi } from "../../src/lib/studio/policy";
@@ -20,8 +19,6 @@ export interface HostedSyncPlan {
   patch: {
     bracket?: BracketRound[];
     status?: TournamentRecord["status"];
-    mapPool?: TournamentRecord["mapPool"];
-    specialRules?: TournamentRecord["specialRules"];
   };
 }
 
@@ -136,27 +133,6 @@ export async function syncHosted(
   }
 
   const plans = planHostedSync(records, sheets, today);
-
-  // One reviewed publication against the original hosted revision. A later
-  // organizer edit (including a restoration) must always win. Retire after use.
-  const event = records.find((t) => t.slug === "king-of-europe-2027");
-  if (
-    (dryRun || process.env.GITHUB_EVENT_NAME === "workflow_dispatch") &&
-    origin === "https://openbrackets.org" &&
-    event?.id === "a4cde37d-6313-475c-bdaa-8675bf22e3ee" &&
-    event.updatedAt === "2026-12-08T04:39:53.593Z" &&
-    event.game === "aoe2" && event.status === "upcoming" && event.verifiedOrganizer
-  ) {
-    if (plans.length) throw Error("Review other pending changes separately before publishing the maps.");
-    const { mapPool, specialRules } = SEED_TOURNAMENTS.find((t) => t.slug === event.slug)!;
-    plans.push({
-      slug: event.slug,
-      updatedAt: event.updatedAt,
-      importedCount: 0,
-      summary: "Updated all nine maps, Random Map lobby settings and regional civilization pools from https://kingofeurope.site/#maps.",
-      patch: { mapPool, specialRules },
-    });
-  }
   if (!plans.length) {
     console.log(`Checked ${records.length} hosted tournaments (${today}) · no updates needed.`);
     return;
