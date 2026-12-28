@@ -738,6 +738,9 @@ test("King of Europe shows the official map previews and opens the complete pool
   await page.getByRole("button", { name: "Pool · 9" }).click();
   const shared = page.getByRole("dialog", { name: "Map pool · 9" });
   await expect(shared.getByRole("listitem").getByRole("link")).toHaveText(names);
+  const start = shared.getByRole("link", { name: "Start tournament" });
+  await expect(start).toBeVisible();
+  await expect.poll(() => start.evaluate((link) => link.scrollWidth <= link.clientWidth)).toBe(true);
 });
 
 test("map pools survive filtering, reordering, a shared link and Studio reload", async ({ page }) => {

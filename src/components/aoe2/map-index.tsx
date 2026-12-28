@@ -167,7 +167,7 @@ function PoolDetails({ maps, update, close }: PoolProps) {
           <a className="control" href={"/games/aoe2/draft?pool=" + poolParam(maps)}>
             Practice picks & bans
           </a>
-          <a className="control primary flex-1 justify-center" href={createWithPool(maps)}>
+          <a className="control primary flex-auto justify-center" href={createWithPool(maps)}>
             Start tournament <ArrowRight size={16} aria-hidden />
           </a>
         </div>
